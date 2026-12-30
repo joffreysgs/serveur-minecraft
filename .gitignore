@@ -3,3 +3,4 @@ node_modules/
 serveur/launchers/launcher.exe
 serveur/launchers/launcher-mac
 pack/cabane.jar
+__pycache__/
