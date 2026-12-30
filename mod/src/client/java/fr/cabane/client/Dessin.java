@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -46,7 +46,7 @@ final class Dessin {
 	}
 
 	static void icone(GuiGraphicsExtractor g, String nom, int x, int y, int t) {
-		g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath("cabane", "textures/icone/" + nom + ".png"), x, y, 0, 0, t, t, 12, 12, 12, 12);
+		g.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("cabane", "textures/icone/" + nom + ".png"), x, y, 0, 0, t, t, 12, 12, 12, 12);
 	}
 
 	static int etiquette(GuiGraphicsExtractor g, String s, int x, int y, String fond, String encre) {
@@ -67,8 +67,8 @@ final class Dessin {
 		PlayerInfo i = CabaneClient.jeu().getConnection() == null ? null : CabaneClient.jeu().getConnection().getPlayerInfo(id);
 		if (i == null) { bloc(g, x, y, t, t, CLAIR); return; }
 		Identifier peau = i.getSkin().body().texturePath();
-		g.blit(RenderPipelines.GUI_TEXTURED, peau, x, y, 8, 8, t, t, 8, 8, 64, 64);
-		g.blit(RenderPipelines.GUI_TEXTURED, peau, x, y, 40, 8, t, t, 8, 8, 64, 64);
+		g.blit(GuiPipeline.TEXTURED, peau, x, y, 8, 8, t, t, 8, 8, 64, 64);
+		g.blit(GuiPipeline.TEXTURED, peau, x, y, 40, 8, t, t, 8, 8, 64, 64);
 	}
 
 	static ItemStack objet(String id) { return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id))); }
