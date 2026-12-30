@@ -1,0 +1,73 @@
+SERVEUR SURVIE - MODE D'EMPLOI
+Minecraft Java 26.4.1, Fabric. PC Windows 64 bits, 16 Go de RAM conseillés.
+
+1. INSTALLER (une fois)
+   Mets ce dossier à un endroit fixe, par exemple C:\Serveur Minecraft
+   (pas dans OneDrive, pas dans Program Files).
+   Double-clique sur Serveur.exe et réponds aux questions.
+   Windows affiche un avertissement, car le programme n'est pas signé :
+   Informations complémentaires > Exécuter quand même.
+   Quand le serveur est prêt, « Mon launcher.exe » apparaît à côté :
+   c'est le tien, il ne marche que sur ce PC.
+
+2. OUVRIR AUX AMIS (une fois)
+   Sur https://playit.gg, crée un compte, installe leur programme et crée
+   un tunnel « Minecraft Java » vers le port 25565.
+   Dans la fenêtre du serveur, tape :   adresse xxxx.joinmc.link
+   Le dossier « Pour tes amis » apparaît, avec un launcher Windows et un Mac.
+
+3. INVITER QUELQU'UN
+   Tape :   whitelist add SonPseudo
+   Envoie-lui le launcher. Il lui faut un compte Minecraft Java et le
+   launcher officiel, ouvert au moins une fois.
+   Sur Mac, au premier lancement : Réglages Système > Confidentialité et
+   sécurité > Ouvrir quand même.
+
+4. ARRÊTER
+   Tape :   stop
+   Le serveur n'est en ligne que si le PC est allumé, avec Serveur.exe et
+   playit ouverts.
+
+COMMANDES DES JOUEURS
+   /sethome  /home  /homes      maisons (3 par joueur)
+   /tpa Pseudo  /tpaccept       se téléporter chez quelqu'un
+   /warps  /warp nom            lieux publics
+   Parcelles protégées : ouvre le menu Open Parties and Claims dans le jeu
+   (touche à voir dans Options > Contrôles)
+   À ta mort, tes objets restent dans une tombe.
+
+COMMANDES ADMIN
+   /ff Pseudo                   ouvre le menu de modération : aller le voir,
+                                inventaire, geler, soigner, avertir, mute,
+                                expulser, bannir (raison et durée au choix)
+   /unban Pseudo  /unmute Pseudo  annuler une sanction
+   /vanish                      invisible
+   /view inv Pseudo             voir un inventaire  (/view echest : coffre de l'Ender)
+   /ledger inspect              clique un bloc pour savoir qui l'a touché
+   /ledger rollback ...         annuler du grief
+   /fly  /heal  /godmode  /setwarp nom  /broadcast message
+   /kick  /ban  /pardon
+   Dans la fenêtre du serveur :  modo Pseudo   donne le menu /ff complet
+   à un modérateur, sanctions comprises. Il ne devient pas opérateur.
+
+SAUVEGARDES
+   À chaque démarrage puis toutes les 6 heures, les 5 dernières sont gardées
+   dans « sauvegardes ». Pour en restaurer une : arrête le serveur, renomme
+   le dossier world, puis copie celui de l'archive à sa place.
+   Copie de temps en temps une archive sur un autre disque.
+
+MISES À JOUR
+   Automatiques. Serveur.exe et les launchers vérifient à chaque ouverture.
+   Après une mise à jour, redémarre le serveur (stop, puis Serveur.exe) pour
+   que tout le monde ait les mêmes mods.
+   Sur Mac, range le launcher dans Applications, sinon il ne peut pas se
+   mettre à jour.
+
+RÉGLAGES
+   config.json          mémoire (ram_go), nom, adresse
+   server.properties    difficulté, nombre de joueurs, distance de vue
+   Garde online-mode et white-list sur true : c'est ce qui protège le serveur.
+
+EN CAS DE PLANTAGE
+   Envoie-moi logs\latest.log et, s'il existe, le dernier fichier de
+   crash-reports.

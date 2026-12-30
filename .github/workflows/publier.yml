@@ -1,0 +1,23 @@
+# Chaque envoi sur main publie une version. Les programmes déjà installés la prennent à leur prochain démarrage.
+name: Publier
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: publier
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.run_number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: npm ci --prefix icone
+      - run: ./construire.sh
+      - run: gh release create "v$VERSION" dist/Serveur.exe dist/launcher.exe dist/launcher-mac --title "Version $VERSION" --notes "${{ github.sha }}"
