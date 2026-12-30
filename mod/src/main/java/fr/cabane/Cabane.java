@@ -188,7 +188,7 @@ public final class Cabane implements ModInitializer {
 		return Commands.argument(nom, StringArgumentType.word()).suggests(s).executes(c -> { e.faire(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, nom)); return 1; });
 	}
 
-	private static Collection<String> joueurs(CommandContext<CommandSourceStack> c) { return c.getSource().onlinePlayerNames(); }
+	private static Collection<String> joueurs(CommandContext<CommandSourceStack> c) { return Outils.serveur.getPlayerList().getPlayers().stream().map(Outils::nom).toList(); }
 
 	private static Collection<String> maisons(CommandContext<CommandSourceStack> c) {
 		ServerPlayer p = c.getSource().getPlayer();

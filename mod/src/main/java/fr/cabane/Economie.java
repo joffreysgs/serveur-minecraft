@@ -40,9 +40,13 @@ final class Economie {
 		new Quete("monstre", "Battre 25 monstres", 25, 110), new Quete("creeper", "Battre 4 creepers", 4, 90), new Quete("squelette", "Battre 8 squelettes", 8, 80),
 		new Quete("duel", "Jouer un duel", 1, 60), new Quete("boss", "Vaincre un boss", 1, 250));
 
-	static int niveau(int xp) { return (int) Math.sqrt(xp / 25.0); }
+	static final int NIVEAU_MAX = 20;
+	/** Exigence par métier, réglée pour viser environ 25 h jusqu'au niveau 20 (estimations : 900, 1 500, 2 500 et 450 xp par heure). */
+	private static final int[] EXIGENCE = {55, 95, 155, 30};
 
-	static int palier(int niveau) { return niveau * niveau * 25; }
+	static int niveau(int metier, int xp) { return Math.min(NIVEAU_MAX, (int) Math.sqrt(xp / (double) EXIGENCE[metier])); }
+
+	static int palier(int metier, int niveau) { return niveau * niveau * EXIGENCE[metier]; }
 
 	static void gagner(ServerPlayer p, long n) { Donnees.de(p).pieces += n; }
 
@@ -55,9 +59,9 @@ final class Economie {
 
 	static void travailler(ServerPlayer p, int metier, int xp) {
 		Donnees.Joueur j = Donnees.de(p);
-		int avant = j.metiers.getOrDefault(METIERS[metier], 0), n = niveau(avant);
+		int avant = j.metiers.getOrDefault(METIERS[metier], 0), n = niveau(metier, avant);
 		j.metiers.put(METIERS[metier], avant + xp);
-		if (niveau(avant + xp) > n) {
+		if (niveau(metier, avant + xp) > n) {
 			int gain = 20 + 10 * (n + 1);
 			gagner(p, gain);
 			p.sendSystemMessage(Outils.texte(METIERS[metier] + " niveau " + (n + 1) + ". Tu gagnes " + gain + " pièces.", "#8fc255"));
@@ -189,12 +193,13 @@ final class Economie {
 	static void remplirProgres(ServerPlayer p, JsonObject o) {
 		Donnees.Joueur j = aujourdhui(p);
 		JsonArray m = new JsonArray(), q = new JsonArray();
-		for (String nom : METIERS) {
-			int xp = j.metiers.getOrDefault(nom, 0), n = niveau(xp);
+		for (int i = 0; i < METIERS.length; i++) {
+			String nom = METIERS[i];
+			int xp = j.metiers.getOrDefault(nom, 0), n = niveau(i, xp);
 			JsonObject x = new JsonObject();
 			x.addProperty("nom", nom);
 			x.addProperty("niveau", n);
-			x.addProperty("part", (xp - palier(n)) / (float) (palier(n + 1) - palier(n)));
+			x.addProperty("part", n == NIVEAU_MAX ? 1f : (xp - palier(i, n)) / (float) (palier(i, n + 1) - palier(i, n)));
 			m.add(x);
 		}
 		List<Quete> qs = quetes(p.getUUID());
