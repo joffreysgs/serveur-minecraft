@@ -69,7 +69,7 @@ abstract class Ecran extends Screen {
 	public boolean mouseClicked(MouseButtonEvent e, boolean deux) {
 		int x = (int) vers(e.x(), width, L), y = (int) vers(e.y(), height, H);
 		for (Zone z : List.copyOf(zones)) if (x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h) {
-			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
+			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 			z.clic.run();
 			return true;
 		}
