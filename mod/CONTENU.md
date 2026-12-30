@@ -18,7 +18,9 @@
 Broyeur (2 lingots par minerai), Forge, Marteau (3 x 3).
 
 ## Lieux
-Spawn (constructions/spawn.py) et Cryptes (constructions/donjon.py) : 5 salles, 1 à 4 joueurs, 3 difficultés, une instance par équipe.
+Spawn (constructions/spawn.py) : île posée haut dans le vrai monde (pas une dimension à part). On saute de l'île pour aller s'installer, sans dégâts de chute jusqu'au premier atterrissage.
+Zone sûre : 64 blocs (4 chunks) autour du centre, sur toute la hauteur. Joueurs invincibles, faim figée, aucun PvP (ni depuis la zone vers l'extérieur), aucune construction ni destruction, pas de monstres, pas de parcelle ni de faction. Entrée et /spawn refusés pendant 15 s après un combat. Les duels et les boss gardent leurs propres règles dans leur monde d'arènes.
+Cryptes (constructions/donjon.py) : 5 salles, 1 à 4 joueurs, 3 difficultés, une instance par équipe.
 
 ## Factions
 Guerres sur rendez-vous par défaut, tant que rien d'autre n'est demandé.
