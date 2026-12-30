@@ -28,9 +28,6 @@ import (
 //go:embed launchers
 var launchers embed.FS
 
-//go:embed all:menu/fichiers
-var menu embed.FS
-
 const (
 	fichierConfig = "config.json"
 	monLauncher   = "Mon launcher.exe"
@@ -45,7 +42,6 @@ type config struct {
 	Pseudo string `json:"pseudo"`
 	RamGo  int    `json:"ram_go"`
 	Pret   bool   `json:"premier_demarrage_fait"`
-	Modo   int    `json:"droits_modo"`
 }
 
 func (c config) sauver() error {
@@ -115,8 +111,8 @@ func lancer(entree *bufio.Reader) error {
 	if err := ecrireProprietes(c); err != nil {
 		return err
 	}
-	if err := installerMenu(); err != nil {
-		return fmt.Errorf("menu /ff : %w", err)
+	if err := retirerAncienMenu(); err != nil {
+		return err
 	}
 	// Un launcher ouvert est verrouillé par Windows : ça ne doit pas empêcher le serveur de démarrer.
 	if err := launcherWindows(monLauncher, pack.Config{Nom: c.Nom, Adresse: "localhost"}); err != nil {
@@ -279,25 +275,11 @@ func decompresser(src, dest string) error {
 	return nil
 }
 
-// installerMenu dépose les commandes et le datapack du menu /ff (source : menu/generer.py).
-func installerMenu() error {
-	racine, err := fs.Sub(menu, "menu/fichiers")
-	if err != nil {
-		return err
-	}
-	return fs.WalkDir(racine, ".", func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return err
-		}
-		b, err := fs.ReadFile(racine, p)
-		if err != nil {
-			return err
-		}
-		if err := os.MkdirAll(filepath.Dir(filepath.FromSlash(p)), 0o755); err != nil {
-			return err
-		}
-		return os.WriteFile(filepath.FromSlash(p), b, 0o644)
-	})
+// retirerAncienMenu enlève les fichiers du premier menu /ff, remplacé par le mod maison.
+func retirerAncienMenu() error {
+	return errors.Join(os.RemoveAll(filepath.Join("world", "datapacks", "ff")),
+		os.RemoveAll(filepath.Join("config", "melius-commands", "commands", "ff.json")),
+		os.RemoveAll(filepath.Join("config", "melius-commands", "modifiers", "ff.json")))
 }
 
 // launcherWindows écrit le launcher avec sa config collée à la fin.
@@ -418,7 +400,8 @@ const aide = `
   adresse <adresse>          définit l'adresse publique et refait les launchers
   sauvegarde                 sauvegarde tout de suite
   whitelist add <pseudo>     autorise un joueur
-  modo <pseudo>              donne le menu /ff et les outils de modération (le joueur doit être déjà venu)
+  modo <pseudo>              donne le grade Modo et le menu /ff (le joueur doit être déjà venu)
+  grade <pseudo> <grade>     fondateur, admin, modo, batisseur, habitue ou joueur
   stop                       arrête proprement le serveur
 `
 
@@ -516,16 +499,6 @@ func tourner(entree *bufio.Reader, c config, java, jar string) error {
 				fmt.Println(err)
 			}
 		}
-		// Une seule fois par version, pour respecter les droits retirés à la main ensuite.
-		if c.Modo < droitsModo {
-			envoyer("lp creategroup modo")
-			for _, p := range permissionsModo {
-				envoyer("lp group modo permission set " + p + " true")
-			}
-			if err := modifier(func() { c.Modo = droitsModo }); err != nil {
-				fmt.Println(err)
-			}
-		}
 		verrou.Lock()
 		sansAdresse := c.Adresse == ""
 		verrou.Unlock()
@@ -560,7 +533,7 @@ func tourner(entree *bufio.Reader, c config, java, jar string) error {
 				go sauver()
 			case "modo":
 				if pseudoOK.MatchString(reste) {
-					envoyer("lp user " + reste + " parent add modo")
+					envoyer("grade " + reste + " modo")
 				} else {
 					fmt.Println("Exemple : modo Steve")
 				}
@@ -601,14 +574,4 @@ func signaler(c chan bool) {
 	case c <- true:
 	default:
 	}
-}
-
-// À augmenter quand permissionsModo change.
-const droitsModo = 2
-
-var permissionsModo = []string{
-	"ff.modo",
-	"vanish.command.vanish", "vanish.feature.view",
-	"invview.command.root", "invview..command.root", "invview.command.inv", "invview.command.echest",
-	"ledger.commands.root", "ledger.commands.inspect", "ledger.commands.search", "ledger.commands.preview", "ledger.commands.rollback",
 }

@@ -50,7 +50,7 @@ func TestInstallerMods(t *testing.T) {
 		t.Fatal("ancien mod du pack encore là")
 	}
 	j, _ := filepath.Glob(filepath.Join(d, "*.jar"))
-	if len(j) != len(Mods("serveur"))+1 {
+	if len(j) != len(Mods("serveur"))+2 {
 		t.Fatal(len(j))
 	}
 	mauvais = true

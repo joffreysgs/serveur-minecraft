@@ -12,6 +12,14 @@ jar tf "$(echo "$CP" | tr ':' '\n' | grep -m1 'minecraft-client')" 2>/dev/null |
 
 ./gradlew build --console=plain > ../rapport/compilation.txt 2>&1 || { tail -c 60000 ../rapport/compilation.txt > ../rapport/c && mv ../rapport/c ../rapport/compilation.txt; exit 1; }
 cp build/libs/*.jar ../rapport/ 2>/dev/null
+
+# Le vrai serveur, avec tous les mods, installé par notre programme.
+( cd ..; cp mod/build/libs/cabane-1.0.0.jar pack/cabane.jar; : > serveur/launchers/launcher.exe; : > serveur/launchers/launcher-mac
+  mkdir -p /tmp/srv && go build -o /tmp/srv/Serveur ./serveur && cd /tmp/srv
+  { printf 'La Cabane\nTesteur\noui\n'; for i in $(seq 200); do sleep 2; grep -q 'Serveur pr' sortie.txt 2>/dev/null && break; done
+    sleep 8; printf 'grade Testeur modo\nadresse exemple.joinmc.link\nsauvegarde\nlocate structure #mvs:x\n'; sleep 20; echo stop; sleep 30; echo; } | timeout 600 ./Serveur > sortie.txt 2>&1
+  echo "code $?" >> sortie.txt; tail -c 60000 sortie.txt > "$OLDPWD/rapport/serveur.txt" )
+
 xvfb-run -a ./gradlew runClientGameTest --console=plain > ../rapport/jeu.txt 2>&1; R=$?
 tail -c 80000 ../rapport/jeu.txt > ../rapport/j && mv ../rapport/j ../rapport/jeu.txt
 find . -path '*screenshots*' -name '*.png' -exec cp {} ../rapport/ \;

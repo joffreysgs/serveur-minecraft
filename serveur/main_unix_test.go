@@ -5,7 +5,6 @@ package main
 import (
 	"archive/zip"
 	"bufio"
-	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -70,7 +69,7 @@ while read l; do echo "$l" >> recu; case "$l" in
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile("recu")
-	for _, x := range []string{"lp user Zoe parent add modo", "lp group modo permission set ff.modo true", "save-off\nsave-all flush\nsave-on"} {
+	for _, x := range []string{"grade Zoe modo", "save-off\nsave-all flush\nsave-on"} {
 		if !strings.Contains(string(b), x) {
 			t.Errorf("%q absent de %s", x, b)
 		}
@@ -96,70 +95,5 @@ func TestMonLauncher(t *testing.T) {
 	b, _ := os.ReadFile(monLauncher)
 	if want := `{"nom":"N","adresse":"localhost"}` + "\x21\x00\x00\x00SURVIECF"; !strings.HasSuffix(string(b), want) {
 		t.Fatalf("%q", b[len(b)-60:])
-	}
-}
-
-// Chaque fenêtre doit rester du JSON valide une fois le pseudo inséré, et chaque bouton viser une commande qui existe.
-func TestMenu(t *testing.T) {
-	t.Chdir(t.TempDir())
-	if err := installerMenu(); err != nil {
-		t.Fatal(err)
-	}
-	type noeud struct {
-		ID, Type            string
-		Literals, Arguments []noeud
-		Executes            []any
-	}
-	var cmds []noeud
-	b, _ := os.ReadFile("config/melius-commands/commands/ff.json")
-	if err := json.Unmarshal(b, &cmds); err != nil {
-		t.Fatal(err)
-	}
-	var existe func(n noeud, mots []string) bool
-	existe = func(n noeud, mots []string) bool {
-		if len(mots) == 0 {
-			return len(n.Executes) > 0
-		}
-		for _, l := range n.Literals {
-			if l.ID == mots[0] {
-				return existe(l, mots[1:])
-			}
-		}
-		for _, a := range n.Arguments {
-			if a.Type == "brigadier:string greedy" {
-				return true
-			}
-			return existe(a, mots[1:])
-		}
-		return false
-	}
-	boutons := 0
-	for _, f := range []string{"afficher", "sanctions_afficher"} {
-		b, err := os.ReadFile("world/datapacks/ff/data/ff/function/" + f + ".mcfunction")
-		if err != nil {
-			t.Fatal(err)
-		}
-		l := strings.NewReplacer("$(p)", "Zoe_1", "$(s)", "$", "$(gel)", "Geler", "$(spec)", "S").Replace(string(b))
-		var d struct {
-			Actions []struct {
-				Action struct{ Command, Template string }
-			}
-		}
-		if err := json.Unmarshal([]byte(strings.TrimPrefix(l, "$dialog show @s ")), &d); err != nil {
-			t.Fatal(f, err)
-		}
-		for _, a := range d.Actions {
-			c := a.Action.Command + a.Action.Template
-			for _, duree := range []string{"1h", "definitif"} {
-				mots := strings.Fields(strings.NewReplacer("$(raison)", "Vol", "$(duree)", duree).Replace(c))
-				if mots[0] != "ffm" || !existe(cmds[1], mots[1:]) || !existe(cmds[2], mots[1:]) {
-					t.Error("bouton sans commande :", c)
-				}
-			}
-			boutons++
-		}
-	}
-	if boutons != 14 {
-		t.Error(boutons)
 	}
 }

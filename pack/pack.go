@@ -41,6 +41,13 @@ var (
 //go:embed pack.json
 var packJSON []byte
 
+// Le mod maison voyage dans les programmes : serveur et joueurs ont ainsi toujours la même version.
+//
+//go:embed cabane.jar
+var cabane []byte
+
+const jarCabane = "cabane.jar"
+
 type Mod struct{ Nom, Version, Cote string }
 
 // Config est ce que le serveur glisse dans le launcher des joueurs.
@@ -194,6 +201,10 @@ func InstallerMods(dir, cote string, avance func(fait, total int, nom string)) e
 		}
 		voulus[f.Filename] = true
 	}
+	if err := os.WriteFile(filepath.Join(dir, jarCabane), cabane, 0o644); err != nil {
+		return err
+	}
+	voulus[jarCabane] = true
 	var anciens []string
 	if b, err := os.ReadFile(filepath.Join(dir, suivi)); err == nil {
 		_ = json.Unmarshal(b, &anciens)

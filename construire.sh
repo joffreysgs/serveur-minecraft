@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 mkdir -p dist
 export CGO_ENABLED=0
 L=serveur/launchers
+if [ -d mod ] && [ -z "$SANS_MOD" ]; then (cd mod && ./gradlew build -x test --console=plain) && cp mod/build/libs/cabane-1.0.0.jar pack/cabane.jar; fi
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0} -H windowsgui" -o $L/launcher.exe ./launcher
 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0}" -o dist/arm ./launcher
 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0}" -o dist/intel ./launcher
@@ -20,7 +21,6 @@ open(sys.argv[1], "wb").write(out.ljust(1 << 14, b"\0") + corps)
 P
 rm dist/arm dist/intel
 node icone/icone.mjs $L/launcher.exe "Launcher Minecraft"
-python3 serveur/menu/generer.py
 go vet ./... && go test ./...
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0}" -o dist/Serveur.exe ./serveur
 node icone/icone.mjs dist/Serveur.exe "Serveur Minecraft"

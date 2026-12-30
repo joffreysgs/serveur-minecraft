@@ -18,6 +18,11 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
       - run: npm ci --prefix icone
       - run: ./construire.sh
       - run: gh release create "v$VERSION" dist/Serveur.exe dist/launcher.exe dist/launcher-mac --title "Version $VERSION" --notes "${{ github.sha }}"

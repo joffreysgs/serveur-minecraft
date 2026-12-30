@@ -2,4 +2,4 @@ dist/
 node_modules/
 serveur/launchers/launcher.exe
 serveur/launchers/launcher-mac
-serveur/menu/fichiers/
+pack/cabane.jar
