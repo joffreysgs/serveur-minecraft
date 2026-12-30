@@ -24,3 +24,7 @@ Cryptes (constructions/donjon.py) : 5 salles, 1 à 4 joueurs, 3 difficultés, un
 
 ## Factions
 Guerres sur rendez-vous par défaut, tant que rien d'autre n'est demandé.
+
+## Métiers (proposé, planche 9 des croquis)
+20 niveaux, un déblocage aux niveaux 5, 10, 15 et 20. Mineur : broyeur, marteau, braisite, astrium. Bûcheron : abattage, scierie, pépinière, hache légendaire. Fermier : replantage, récolte 3x3, cuisine, faux 7x7. Chasseur : vie des monstres, primes, trophées, Cryptes en Cauchemar. Forgeron : réparation, givrine, braisite, plastron ailé.
+Minage de filon : gratuit pour tous, seulement accroupi, 32 blocs au plus.
