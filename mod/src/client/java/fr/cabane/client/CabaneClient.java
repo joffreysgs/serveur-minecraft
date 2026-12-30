@@ -1,0 +1,47 @@
+package fr.cabane.client;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
+import fr.cabane.Reseau;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+
+public final class CabaneClient implements ClientModInitializer {
+	/** Dernières infos reçues du serveur, ou null ailleurs que sur la Cabane : l'interface du jeu reste alors normale. */
+	static JsonObject hud;
+
+	@Override
+	public void onInitializeClient() {
+		KeyMapping menu = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.cabane.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_H,
+			KeyMapping.Category.register(Identifier.fromNamespaceAndPath("cabane", "cabane"))));
+		ClientTickEvents.END_CLIENT_TICK.register(c -> { while (menu.consumeClick()) if (c.player != null) envoyer("ouvrir menu"); });
+		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> hud = null);
+		ClientPlayNetworking.registerGlobalReceiver(Reseau.Etat.TYPE, (e, ctx) -> {
+			JsonObject o = JsonParser.parseString(e.json()).getAsJsonObject();
+			switch (o.get("genre").getAsString()) {
+				case "hud" -> hud = o;
+				case "ecran" -> {
+					if (ctx.client().gui.screen() instanceof EcranMenu m) m.recevoir(o);
+					else ctx.client().gui.setScreen(new EcranMenu(o));
+				}
+				case "moderation" -> {
+					if (ctx.client().gui.screen() instanceof EcranModeration m) m.recevoir(o);
+					else ctx.client().gui.setScreen(new EcranModeration(o));
+				}
+				default -> { }
+			}
+		});
+		Hud.enregistrer();
+	}
+
+	static void envoyer(String action) { if (ClientPlayNetworking.canSend(Reseau.Action.TYPE)) ClientPlayNetworking.send(new Reseau.Action(action)); }
+
+	static Minecraft jeu() { return Minecraft.getInstance(); }
+}

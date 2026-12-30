@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "cabane",
+  "version": "${version}",
+  "name": "Cabane",
+  "description": "Le cœur du serveur : interface, grades, pièces, boutique, métiers, quêtes, duels, boss et modération.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fr.cabane.Cabane"],
+    "client": ["fr.cabane.client.CabaneClient"],
+    "fabric-client-gametest": ["fr.cabane.client.EssaiEnJeu"]
+  },
+  "mixins": ["cabane.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4", "fabric-api": "*" }
+}

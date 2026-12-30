@@ -1,0 +1,272 @@
+package fr.cabane.client;
+
+import static fr.cabane.client.Dessin.*;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+
+/** Le menu des joueurs et toutes ses pages. */
+final class EcranMenu extends Ecran {
+	private static final int G = 136, X = G + 14, W = L - X - 14;
+	private static final String[][] KITS = {{"chevalier", "Chevalier"}, {"archer", "Archer"}, {"berserker", "Berserker"}, {"perso", "Mes armes"}};
+	private static final int[] MISES = {0, 50, 200, 1000};
+	private JsonObject o;
+	private String kit = "chevalier";
+	private int mise;
+	private boolean oter;
+
+	EcranMenu(JsonObject o) { super("Menu"); this.o = o; }
+
+	void recevoir(JsonObject n) {
+		if (!n.get("page").equals(o.get("page"))) { defile = 0; oter = false; }
+		o = n;
+	}
+
+	private String s(String c) { return o.get(c).getAsString(); }
+
+	private int n(String c) { return o.get(c).getAsInt(); }
+
+	private static Runnable dire(String action) { return () -> CabaneClient.envoyer(action); }
+
+	private Runnable partir(String action) { return () -> { onClose(); CabaneClient.envoyer(action); }; }
+
+	@Override
+	void dessiner(GuiGraphicsExtractor g) {
+		bloc(g, 0, 0, L, H, NUIT);
+		bloc(g, 0, 0, G - 3, H, BOIS);
+		bloc(g, G - 3, 0, 3, H, MOUSSE);
+		if (minecraft.player != null) tete(g, minecraft.player.getUUID(), 12, 14, 56);
+		grand(g, couper(s("nom"), 74), 12, 78, 1.5f, CREME);
+		etiquette(g, s("grade"), 12, 98, s("fond"), s("encre"));
+		icone(g, "piece", 12, 118, 12);
+		texte(g, nombre(o.get("pieces").getAsLong()) + " pièces", 28, 120, AMBRE);
+		texte(g, n("heures") + " h de jeu", 12, 136, SABLE);
+		boolean c = o.get("cadeau").getAsBoolean();
+		bouton(g, 12, H - 40, G - 28, 28, c ? AMBRE : 0xFF33271D, c ? OCRE : 0, c ? dire("cadeau") : null);
+		icone(g, "cadeau", 18, H - 35, 16);
+		texte(g, c ? "Mon cadeau" : "Demain", 40, H - 31, c ? ENCRE : SABLE);
+		String page = s("page");
+		if (!page.equals("menu")) petit(g, "Retour au menu", 12, H - 62, G - 28, CLAIR, CREME, dire("ouvrir menu"));
+		switch (page) {
+			case "menu" -> accueil(g);
+			case "lieux" -> noms(g, "Lieux publics", "lieux", "lieux", "lieu ", "Aucun lieu pour l'instant. Un admin en crée avec /setwarp nom.");
+			case "amis" -> noms(g, "Rejoindre un ami", "amis", "ramener", "rejoindre ", "Personne d'autre n'est en ligne.");
+			case "boutique" -> boutique(g);
+			case "quetes" -> quetes(g);
+			case "duels" -> duels(g);
+			case "boss" -> boss(g);
+			case "parcelles" -> parcelles(g);
+			case "grades" -> grades(g);
+			case "regles" -> regles(g);
+			default -> { }
+		}
+	}
+
+	private void titre(GuiGraphicsExtractor g, String t) { grand(g, t, X, 14, 1.4f, CREME); }
+
+	private void accueil(GuiGraphicsExtractor g) {
+		titre(g, "Mes maisons");
+		JsonArray m = o.getAsJsonArray("maisons");
+		int libre = n("maximum") - m.size(), w = (W - 10) / 3, i = 0;
+		for (JsonElement e : m) {
+			String nom = e.getAsString();
+			int x = X + i % 3 * (w + 5), y = 34 + i / 3 * 27;
+			bouton(g, x, y, w, 23, oter ? ROUGE : CLAIR, 0, oter ? dire("oter " + nom) : partir("maison " + nom));
+			icone(g, "maison", x + 5, y + 4, 14);
+			texte(g, couper(nom, w - 28), x + 24, y + 7, CREME);
+			i++;
+		}
+		if (libre > 0) petit2(g, "Ajouter ici", X + i % 3 * (w + 5), 34 + i / 3 * 27, w, dire("poser"));
+		if (!m.isEmpty()) { petit(g, oter ? "Terminé" : "Supprimer", X + W - 62, 13, 62, CLAIR, SABLE, () -> oter = !oter); }
+		String[][] t = {{"lieux", "Lieux publics", "Spawn, marché", "lieux"}, {"piece", "Boutique", "Vendre, acheter", "boutique"}, {"parcelle", "Parcelles", "Protéger ton terrain", "parcelles"},
+			{"pioche", "Métiers et quêtes", "3 quêtes par jour", "quetes"}, {"epee", "Duels", "1 contre 1, avec mise", "duels"}, {"avertir", "Boss", "À plusieurs", "boss"},
+			{"ramener", "Rejoindre un ami", n("amis") + " en ligne", "amis"}, {"grade", "Grades", "Comment progresser", "grades"}, {"livre", "Règles et aide", "Commandes utiles", "regles"}};
+		int[] c = {0xFF7B5637, OCRE, MOUSSE, 0xFF8F8A80, VIF, 0xFF8D6CC0, VERT, AMBRE, GIVRE};
+		int haut = 94, h = (H - haut - 14 - 10) / 3;
+		for (int k = 0; k < 9; k++) {
+			int x = X + k % 3 * (w + 5), y = haut + k / 3 * (h + 5);
+			bouton(g, x, y, w, h, BOIS, c[k], dire("ouvrir " + t[k][3]));
+			icone(g, t[k][0], x + 6, y + 6, 20);
+			texte(g, couper(t[k][1], w - 10), x + 6, y + 31, CREME);
+			texte(g, couper(t[k][2], w - 10), x + 6, y + 43, SABLE);
+		}
+	}
+
+	private void petit2(GuiGraphicsExtractor g, String t, int x, int y, int w, Runnable clic) {
+		boolean s = bouton(g, x, y, w, 23, NUIT, 0, clic);
+		g.outline(x, y, w, 23, s ? AMBRE : 0xFF7B5F45);
+		texte(g, t, x + (w - largeur(t)) / 2, y + 7, SABLE);
+	}
+
+	private void noms(GuiGraphicsExtractor g, String t, String cle, String icone, String action, String vide) {
+		titre(g, t);
+		JsonArray l = o.getAsJsonArray(cle);
+		if (l.isEmpty()) { texte(g, vide, X, 40, SABLE); return; }
+		int w = (W - 5) / 2;
+		defile = Math.min(defile, Math.max(0, (l.size() + 1) / 2 - 8));
+		for (int i = defile * 2; i < l.size() && i < defile * 2 + 16; i++) {
+			int v = i - defile * 2, x = X + v % 2 * (w + 5), y = 40 + v / 2 * 30;
+			String nom = l.get(i).getAsString();
+			bouton(g, x, y, w, 26, BOIS, 0, partir(action + nom));
+			icone(g, icone, x + 6, y + 5, 16);
+			texte(g, couper(nom, w - 34), x + 28, y + 9, CREME);
+		}
+	}
+
+	private void boutique(GuiGraphicsExtractor g) {
+		titre(g, "Boutique");
+		droite(g, "Maj : par 16", X + W, 18, SABLE);
+		JsonArray l = o.getAsJsonArray("articles");
+		boolean maj = minecraft.hasShiftDown();
+		int w = (W - 5) / 2, lignes = 8;
+		defile = Math.min(defile, Math.max(0, (l.size() + 1) / 2 - lignes));
+		for (int i = defile * 2; i < l.size() && i < (defile + lignes) * 2; i++) {
+			JsonObject a = l.get(i).getAsJsonObject();
+			int v = i - defile * 2, x = X + v % 2 * (w + 5), y = 38 + v / 2 * 31, achat = a.get("achat").getAsInt(), vente = a.get("vente").getAsInt(), ai = a.get("ai").getAsInt(), q = maj ? 16 : 1;
+			String id = a.get("objet").getAsString();
+			bloc(g, x, y, w, 28, BOIS);
+			g.item(objet(id), x + 5, y + 6);
+			texte(g, couper(a.get("nom").getAsString(), 60), x + 25, y + 4, CREME);
+			texte(g, "Tu en as " + ai, x + 25, y + 15, SABLE);
+			if (achat > 0) petit(g, "+" + q + "  " + achat * q, x + w - 80, y + 6, 37, AMBRE, ENCRE, o.get("pieces").getAsLong() >= (long) achat * q ? dire("acheter " + id + " " + q) : null);
+			if (vente > 0) petit(g, "-" + q + "  " + vente * q, x + w - 41, y + 6, 37, MOUSSE, 0xFFFFFFFF, ai > 0 ? dire("vendre " + id + " " + q) : null);
+		}
+		texte(g, "Jaune : acheter. Vert : vendre. Molette pour la suite.", X, H - 14, SABLE);
+	}
+
+	private void quetes(GuiGraphicsExtractor g) {
+		titre(g, "Quêtes du jour");
+		JsonArray q = o.getAsJsonArray("quetes");
+		for (int i = 0; i < q.size(); i++) {
+			JsonObject x = q.get(i).getAsJsonObject();
+			int y = 38 + i * 38, fait = x.get("fait").getAsInt(), cible = x.get("cible").getAsInt();
+			boolean fini = fait >= cible, recue = x.get("recue").getAsBoolean();
+			bloc(g, X, y, W, 34, BOIS);
+			texte(g, x.get("texte").getAsString(), X + 8, y + 6, CREME);
+			barre(g, X + 8, y + 21, 170, 6, fait / (float) cible, 0xFF26361A, VERT, 0xFFC0E68A);
+			texte(g, fait + " sur " + cible, X + 186, y + 19, SABLE);
+			petit(g, recue ? "Reçu" : x.get("gain").getAsInt() + " pièces", X + W - 78, y + 9, 70, AMBRE, ENCRE, fini && !recue ? dire("quete " + i) : null);
+		}
+		grand(g, "Métiers", X, 160, 1.4f, CREME);
+		JsonArray m = o.getAsJsonArray("metiers");
+		String[] ic = {"pioche", "torche", "pain", "epee"};
+		int w = (W - 5) / 2;
+		for (int i = 0; i < m.size(); i++) {
+			JsonObject x = m.get(i).getAsJsonObject();
+			int px = X + i % 2 * (w + 5), py = 182 + i / 2 * 42;
+			bloc(g, px, py, w, 38, BOIS);
+			icone(g, ic[i], px + 7, py + 8, 22);
+			texte(g, x.get("nom").getAsString(), px + 36, py + 7, CREME);
+			droite(g, "Niveau " + x.get("niveau").getAsInt(), px + w - 8, py + 7, VERT);
+			barre(g, px + 36, py + 23, w - 44, 6, x.get("part").getAsFloat(), 0xFF26361A, VERT, 0xFFC0E68A);
+		}
+		texte(g, "Chaque niveau rapporte des pièces.", X, H - 28, SABLE);
+	}
+
+	private void duels(GuiGraphicsExtractor g) {
+		titre(g, "Duels");
+		droite(g, n("v") + " victoires, " + n("d") + " défaites", X + W, 18, SABLE);
+		texte(g, "Équipement", X, 38, SABLE);
+		int w = (W - 15) / 4;
+		for (int i = 0; i < 4; i++) {
+			String id = KITS[i][0];
+			boolean c = id.equals(kit);
+			petit(g, KITS[i][1], X + i * (w + 5), 50, w, c ? AMBRE : CLAIR, c ? ENCRE : CREME, () -> kit = id);
+		}
+		texte(g, "Mise de chacun, le gagnant prend tout", X, 74, SABLE);
+		for (int i = 0; i < 4; i++) {
+			int v = MISES[i];
+			petit(g, v == 0 ? "Sans mise" : v + " pièces", X + i * (w + 5), 86, w, v == mise ? AMBRE : CLAIR, v == mise ? ENCRE : CREME, () -> mise = v);
+		}
+		if (o.get("defi").getAsBoolean()) {
+			bloc(g, X, 110, W, 24, CLAIR);
+			texte(g, "On te défie en duel !", X + 8, 118, AMBRE);
+			petit(g, "Accepter", X + W - 126, 114, 58, MOUSSE, 0xFFFFFFFF, partir("repondre oui"));
+			petit(g, "Refuser", X + W - 64, 114, 58, ROUGE, 0xFFFFFFFF, partir("repondre non"));
+		} else {
+			boolean f = o.get("enFile").getAsBoolean(), att = o.get("fileOccupee").getAsBoolean();
+			bouton(g, X, 110, W, 24, f ? CLAIR : AMBRE, f ? 0 : OCRE, dire("file " + kit));
+			String t = f ? "En attente d'un adversaire. Cliquer pour annuler." : att ? "Un adversaire t'attend. Le rejoindre." : "Trouver un adversaire, sans mise";
+			texte(g, t, X + (W - largeur(t)) / 2, 117, f ? CREME : ENCRE);
+		}
+		JsonArray a = o.getAsJsonArray("adversaires"), po = o.getAsJsonArray("podium");
+		int lw = 210;
+		texte(g, "Défier", X, 144, SABLE);
+		if (a.isEmpty()) texte(g, "Personne d'autre n'est en ligne.", X, 158, CREME);
+		defile = Math.min(defile, Math.max(0, a.size() - 5));
+		for (int i = defile; i < a.size() && i < defile + 5; i++) {
+			JsonObject x = a.get(i).getAsJsonObject();
+			int y = 156 + (i - defile) * 27;
+			String nom = x.get("nom").getAsString();
+			bloc(g, X, y, lw, 24, BOIS);
+			texte(g, couper(nom, 90), X + 8, y + 8, CREME);
+			texte(g, x.get("v").getAsInt() + " v", X + 104, y + 8, SABLE);
+			petit(g, x.get("libre").getAsBoolean() ? "Défier" : "Occupé", X + lw - 62, y + 4, 56, VIF, 0xFFFFFFFF, x.get("libre").getAsBoolean() ? partir("defier " + nom + " " + kit + " " + mise) : null);
+		}
+		int px = X + lw + 10, pw = W - lw - 10;
+		texte(g, "Meilleurs", px, 144, SABLE);
+		bloc(g, px, 156, pw, 105, BOIS);
+		if (po.isEmpty()) texte(g, "La place est libre.", px + 8, 164, CREME);
+		for (int i = 0; i < po.size(); i++) {
+			JsonObject x = po.get(i).getAsJsonObject();
+			texte(g, (i + 1) + ". " + couper(x.get("nom").getAsString(), pw - 50), px + 8, 163 + i * 18, i == 0 ? AMBRE : CREME);
+			droite(g, "" + x.get("v").getAsInt(), px + pw - 8, 163 + i * 18, SABLE);
+		}
+		texte(g, "Tes objets sont mis à l'abri et rendus à la fin.", X, H - 12, SABLE);
+	}
+
+	private void boss(GuiGraphicsExtractor g) {
+		titre(g, "Boss");
+		String ph = s("phase");
+		int t = n("temps");
+		boolean ins = o.get("inscrit").getAsBoolean();
+		bloc(g, X, 38, W, 78, BOIS);
+		bloc(g, X, 38, W, 3, 0xFF8D6CC0);
+		String haut = switch (ph) { case "APPEL" -> s("boss") + " se réveille"; case "COMBAT" -> s("boss") + " combat en ce moment"; default -> t > 0 ? "Le boss dort encore" : "Un boss est prêt" ; };
+		grand(g, haut, X + 12, 52, 1.4f, CREME);
+		String bas = switch (ph) { case "APPEL" -> n("equipe") + " dans l'équipe, départ dans moins d'une minute."; case "COMBAT" -> n("equipe") + " joueurs encore debout."; default -> t > 0 ? "Encore " + (t / 60 + 1) + " min." : "Appelle les autres, tu as 45 secondes pour te préparer."; };
+		texte(g, bas, X + 12, 74, SABLE);
+		boolean peut = !ins && (ph.equals("APPEL") || ph.equals("LIBRE") && t <= 0);
+		petit(g, ins ? "Tu es inscrit" : ph.equals("APPEL") ? "Rejoindre l'équipe" : "Réveiller le boss", X + 12, 92, 130, AMBRE, ENCRE, peut ? dire("boss") : null);
+		String[] l = {"Trois boss : le Roi des Os, la Bête des Bois, la Reine du Givre.", "Tu y vas avec tes armes, ta nourriture et ton armure.", "Si tu tombes, tu ressors avec toutes tes affaires.", "Plus vous êtes nombreux, plus il a de vie.",
+			"Victoire : 400 pièces, des diamants, des pommes dorées,", "de l'expérience, et parfois un fragment de netherite."};
+		for (int i = 0; i < l.length; i++) texte(g, l[i], X, 130 + i * 15, i < 4 ? CREME : AMBRE);
+		texte(g, "Boss vaincus : " + n("vaincus"), X, 230, SABLE);
+	}
+
+	private void parcelles(GuiGraphicsExtractor g) {
+		titre(g, "Parcelles");
+		String p = s("parcelle");
+		bloc(g, X, 38, W, 58, BOIS);
+		icone(g, "parcelle", X + 12, 50, 32);
+		texte(g, "Ici", X + 56, 52, SABLE);
+		grand(g, p.isEmpty() ? "Terrain libre" : p, X + 56, 64, 1.4f, CREME);
+		petit(g, "Protéger ce carré", X, 106, 130, AMBRE, ENCRE, p.isEmpty() ? dire("parcelle proteger") : null);
+		petit(g, "Libérer ce carré", X + 136, 106, 130, CLAIR, CREME, p.equals("Chez toi") ? dire("parcelle liberer") : null);
+		String[] l = {"Un carré fait 16 blocs sur 16, du sol au ciel.", "Chez toi, les autres ne peuvent ni casser ni ouvrir tes coffres.", "Sur la carte (touche M), clic droit pour en protéger plusieurs.",
+			"Pour laisser entrer un ami, crée un groupe :", "/openpac-parties create, puis /openpac-parties member invite Pseudo"};
+		for (int i = 0; i < l.length; i++) texte(g, l[i], X, 140 + i * 16, i == 4 ? AMBRE : CREME);
+	}
+
+	private void grades(GuiGraphicsExtractor g) {
+		titre(g, "Grades");
+		String[][] l = {{"Fondateur", "#d5573f", "#ffffff", "Le patron du serveur."}, {"Admin", "#8d6cc0", "#ffffff", "Gère les lieux publics et la modération."}, {"Modo", "#6fc3d8", "#14252b", "Aide les joueurs et fait respecter les règles."},
+			{"Bâtisseur", "#b97a1f", "#ffffff", "Donné par l'équipe aux plus belles constructions."}, {"Habitué", "#5d8a3a", "#ffffff", "Automatique après 10 heures de jeu. 5 maisons."}, {"Joueur", "#6b5a48", "#f6ead2", "Le grade de départ. 3 maisons."}};
+		for (int i = 0; i < l.length; i++) {
+			int y = 40 + i * 32;
+			bloc(g, X, y, W, 28, BOIS);
+			etiquette(g, l[i][0], X + 8, y + 9, l[i][1], l[i][2]);
+			texte(g, l[i][3], X + 80, y + 10, CREME);
+		}
+	}
+
+	private void regles(GuiGraphicsExtractor g) {
+		titre(g, "Règles et aide");
+		String[] r = {"Ne casse pas et ne vole pas ce qui n'est pas à toi.", "Pas de triche ni de mod qui donne un avantage.", "Reste correct dans le chat."};
+		for (int i = 0; i < r.length; i++) { bloc(g, X, 38 + i * 21, W, 18, BOIS); texte(g, r[i], X + 8, 43 + i * 21, CREME); }
+		String[][] c = {{"H", "ouvrir ce menu"}, {"/home  /sethome", "tes maisons"}, {"/tpa Pseudo", "rejoindre un ami"}, {"/back", "revenir au dernier endroit"}, {"/duel Pseudo", "défier quelqu'un"}, {"/boss", "réveiller ou rejoindre un boss"}, {"/payer Pseudo 50", "donner des pièces"}, {"M", "la carte"}};
+		for (int i = 0; i < c.length; i++) { texte(g, c[i][0], X, 112 + i * 19, AMBRE); texte(g, c[i][1], X + 116, 112 + i * 19, CREME); }
+	}
+}

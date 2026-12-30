@@ -9,3 +9,10 @@ for c in client.gui.GuiGraphicsExtractor client.gui.Hud client.gui.Gui client.gu
 done
 echo "$CP" | tr ':' '\n' > ../rapport/cp.txt
 jar tf "$(echo "$CP" | tr ':' '\n' | grep -m1 'minecraft-client')" 2>/dev/null | grep -iE 'face|taboverlay|TabList' > ../rapport/recherche.txt
+
+./gradlew build --console=plain > ../rapport/compilation.txt 2>&1 || { tail -c 60000 ../rapport/compilation.txt > ../rapport/c && mv ../rapport/c ../rapport/compilation.txt; exit 1; }
+cp build/libs/*.jar ../rapport/ 2>/dev/null
+xvfb-run -a ./gradlew runClientGameTest --console=plain > ../rapport/jeu.txt 2>&1; R=$?
+tail -c 80000 ../rapport/jeu.txt > ../rapport/j && mv ../rapport/j ../rapport/jeu.txt
+find . -path '*screenshots*' -name '*.png' -exec cp {} ../rapport/ \;
+exit $R
