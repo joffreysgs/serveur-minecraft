@@ -46,14 +46,14 @@ func TestInstaller(t *testing.T) {
 	if err := installer(mc, c, rien); err != nil {
 		t.Fatal(err)
 	}
-	// La mémoire réglée par la personne doit survivre à une mise à jour.
+	// La mémoire et la fenêtre réglées par la personne doivent survivre à une mise à jour.
 	b, _ := os.ReadFile(lp)
-	os.WriteFile(lp, []byte(strings.Replace(string(b), "-Xmx4G", "-Xmx8G", 1)), 0o644)
+	os.WriteFile(lp, []byte(strings.NewReplacer("-Xmx4G", "-Xmx8G", "1280", "1600").Replace(string(b))), 0o644)
 	if err := installer(mc, c, rien); err != nil {
 		t.Fatal(err)
 	}
 	b, _ = os.ReadFile(lp)
-	for _, v := range []string{`"Mien"`, "12345678901234567890", `"survie-chez-nous-26.4.1"`, "-Xmx8G"} {
+	for _, v := range []string{`"Mien"`, "12345678901234567890", `"survie-chez-nous-26.4.1"`, "-Xmx8G", "1600"} {
 		if !strings.Contains(string(b), v) {
 			t.Errorf("%s absent de %s", v, b)
 		}

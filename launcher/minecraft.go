@@ -135,6 +135,10 @@ func ajouterProfil(chemin, cle, version, jeu, nom string) error {
 		p = map[string]any{"created": maintenant, "javaArgs": "-Xmx4G", "icon": "Campfire", "type": "custom"}
 		profils[cle] = p
 	}
+	// Les menus se lisent mieux ainsi que dans les 854 sur 480 de Minecraft. Une taille déjà choisie est gardée.
+	if p["resolution"] == nil {
+		p["resolution"] = map[string]any{"width": 1280, "height": 720}
+	}
 	p["name"], p["gameDir"], p["lastVersionId"], p["lastUsed"] = nom, jeu, version, maintenant
 	if err := os.WriteFile(chemin+".sauvegarde", b, 0o600); err != nil {
 		return err

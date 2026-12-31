@@ -32,7 +32,7 @@ public final class Metiers {
 
 	/** Pour chaque métier, quatre fois : titre, explication. */
 	private static final String[][] BONUS = {
-		{"Broyeur", "Deux lingots par minerai brut", "Marteau", "Le marteau casse 3 x 3", "Foreuse rapide", "Ta foreuse sort deux minerais à la fois", "Veine riche", "Braisite et astrium en double, une fois sur deux"},
+		{"Broyeur", "Deux lingots par minerai brut", "Marteau", "Le marteau casse en 3x3", "Foreuse rapide", "Ta foreuse sort deux minerais à la fois", "Veine riche", "Braisite et astrium en double, une fois sur deux"},
 		{"Abattage", "À la hache, l'arbre tombe d'un coup", "Saignée", "Une souche donne 4 sèves au lieu de 2", "Pépinière", "Tes pousses grandissent en un instant", "Forestier", "L'arbre abattu se replante seul"},
 		{"Replantage", "Clic droit : récolte et replante", "Main verte", "Canne à sucre et pastèques en double", "Cuisine", "Manger te soigne, mais pas en combat", "Moisson", "Avec une houe, récolte 7 x 7"},
 		{"Œil du chasseur", "Le monstre touché se voit à travers les murs", "Chasseur d'âmes", "30 monstres au lieu de 50 pour une lanterne", "Dépeceur", "Le butin des Cryptes tombe plus souvent", "Pilleur", "Un boss donne parfois son matériau en double"},

@@ -36,6 +36,24 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.waitForScreen(EcranModeration.class);
 			c.waitTicks(5);
 			c.takeScreenshot("moderation");
+			// La taille par défaut de Minecraft, puis une fenêtre presque carrée : tout doit rester lisible.
+			for (int[] t : new int[][] {{854, 480}, {1024, 768}}) {
+				c.getInput().resizeWindow(t[0], t[1]);
+				c.waitTicks(5);
+				c.takeScreenshot("petit-moderation-" + t[0]);
+				for (String page : new String[] {"menu", "metier0", "boutique", "quetes"}) {
+					c.runOnClient(m -> CabaneClient.envoyer("ouvrir " + page));
+					c.waitForScreen(EcranMenu.class);
+					c.waitTicks(10);
+					c.takeScreenshot("petit-" + page + "-" + t[0]);
+				}
+				c.setScreen(() -> null);
+				c.waitTicks(5);
+				c.takeScreenshot("petit-jeu-" + t[0]);
+				c.runOnClient(m -> m.player.connection.sendCommand("ff " + moi));
+				c.waitForScreen(EcranModeration.class);
+			}
+			c.getInput().resizeWindow(1280, 720);
 			c.setScreen(() -> null);
 			essaiNouveau(c, s, moi);
 			essaiMinerais(c, s, moi);
