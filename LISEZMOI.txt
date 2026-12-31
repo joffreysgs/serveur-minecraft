@@ -28,27 +28,32 @@ Minecraft Java 26.4.1, Fabric. PC Windows 64 bits, 16 Go de RAM conseillés.
    Le serveur n'est en ligne que si le PC est allumé, avec Serveur.exe et
    playit ouverts.
 
-COMMANDES DES JOUEURS
-   /sethome  /home  /homes      maisons (3 par joueur)
+EN JEU
+   Touche H                     ouvre le menu : maisons, boutique, parcelles,
+                                métiers et quêtes, duels, boss, amis, grades
+   Touche M                     la carte
+   /sethome  /home  /delhome    maisons (3 par joueur, 5 dès le grade Habitué)
    /tpa Pseudo  /tpaccept       se téléporter chez quelqu'un
-   /warps  /warp nom            lieux publics
-   Parcelles protégées : ouvre le menu Open Parties and Claims dans le jeu
-   (touche à voir dans Options > Contrôles)
+   /warp nom  /spawn  /back     lieux publics, spawn, retour
+   /duel Pseudo                 combat 1 contre 1, objets mis à l'abri
+   /boss                        réveiller un boss ou rejoindre le combat
+   /payer Pseudo 50             donner des pièces
    À ta mort, tes objets restent dans une tombe.
 
 COMMANDES ADMIN
    /ff Pseudo                   ouvre le menu de modération : aller le voir,
-                                inventaire, geler, soigner, avertir, mute,
-                                expulser, bannir (raison et durée au choix)
+                                inventaire, geler, avertir, mute, expulser,
+                                bannir (raison et durée au choix)
+   /grade Pseudo admin          donner un grade : fondateur, admin, modo,
+                                batisseur, habitue ou joueur. Marche aussi
+                                dans la fenêtre du serveur, sans la barre /
+   /setwarp nom  /delwarp nom   créer ou supprimer un lieu public.
+                                « spawn » est celui de la commande /spawn
    /unban Pseudo  /unmute Pseudo  annuler une sanction
    /vanish                      invisible
-   /view inv Pseudo             voir un inventaire  (/view echest : coffre de l'Ender)
    /ledger inspect              clique un bloc pour savoir qui l'a touché
    /ledger rollback ...         annuler du grief
-   /fly  /heal  /godmode  /setwarp nom  /broadcast message
    /kick  /ban  /pardon
-   Dans la fenêtre du serveur :  modo Pseudo   donne le menu /ff complet
-   à un modérateur, sanctions comprises. Il ne devient pas opérateur.
 
 SAUVEGARDES
    À chaque démarrage puis toutes les 6 heures, les 5 dernières sont gardées

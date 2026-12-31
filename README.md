@@ -7,4 +7,4 @@
 - **Changer les interfaces et les règles du jeu** : dossier [mod](mod).
 - **Publier** : envoyer sur `main`. GitHub compile, teste et publie la version suivante.
 
-Projet non officiel, sans lien avec Mojang ou Microsoft. Police Pixelify Sans sous licence OFL.
+Projet non officiel, sans lien avec Mojang ou Microsoft. Polices Pixelify Sans et Jersey 15 sous licence OFL.

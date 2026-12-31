@@ -63,7 +63,7 @@ public final class Cabane implements ModInitializer {
 			Donnees.charger(s.getWorldPath(LevelResource.ROOT));
 			Duels.vider(); Boss.vider(); Lieux.vider(); poses.clear();
 		});
-		// Certains mods livrent des bâtiments dans un ancien format : convertis pendant la création du terrain, ils la bloquent.
+		// Certains mods livrent des bâtiments dans un ancien format : convertis pendant la création du terrain, ils la bloquent environ une fois sur deux.
 		ServerLifecycleEvents.SERVER_STARTING.register(Cabane::chargerBatiments);
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((s, r, ok) -> chargerBatiments(s));
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> Moderation.preparerEquipes());
@@ -258,6 +258,7 @@ public final class Cabane implements ModInitializer {
 	}
 
 	private static void chargerBatiments(net.minecraft.server.MinecraftServer s) {
+		if (!s.isDedicatedServer()) return;
 		long t = System.currentTimeMillis();
 		var batiments = s.getStructureTemplateManager();
 		long n = batiments.listTemplates().toList().stream().filter(i -> batiments.get(i).isPresent()).count();

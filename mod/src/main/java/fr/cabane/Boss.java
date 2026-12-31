@@ -160,7 +160,7 @@ final class Boss {
 			StringBuilder noms = new StringBuilder();
 			for (ServerPlayer p : reste) noms.append(noms.isEmpty() ? "" : ", ").append(Outils.nom(p));
 			Outils.annoncer(Outils.texte(modele.nom + " est vaincu par " + noms + ".", modele.couleur));
-		} else Outils.annoncer(Outils.texte(modele.nom + " a gagné. Il reviendra dans 10 minutes.", "#d9c6a3"));
+		} else Outils.annoncer(Outils.texte(modele.nom + " a gagné. De retour dans 10 minutes.", "#d9c6a3"));
 		for (ServerPlayer p : reste) {
 			quitter(p);
 			if (!gagne) continue;
