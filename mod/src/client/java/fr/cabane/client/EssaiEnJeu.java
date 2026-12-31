@@ -14,9 +14,11 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		try (TestSingleplayerContext s = c.worldBuilder().create()) {
 			s.getConnection().waitForChunksRender();
 			String moi = c.computeOnClient(m -> m.getGameProfile().name());
-			String[] prep = {"grade " + moi + " fondateur", "give @a diamond_sword", "give @a bread 12", "give @a iron_ingot 40", "xp add @a 23 levels", "effect give @a hunger 6 60 true", "damage @a 5", "execute as @a run setwarp spawn", "execute as @a run sethome Cabane", "execute as @a run sethome Mine"};
+			String[] prep = {"grade " + moi + " fondateur", "give @a diamond_sword", "give @a bread 12", "give @a iron_ingot 40", "xp add @a 23 levels", "effect give @a hunger 6 60 true", "damage @a 5", "execute as @a run sethome Cabane", "execute as @a run sethome Mine"};
 			for (String p : prep) s.getServer().runCommand(p);
 			c.waitFor(m -> CabaneClient.hud != null);
+			c.waitTicks(20);
+			c.runOnClient(m -> m.player.connection.sendCommand("setwarp spawn"));
 			c.waitTicks(60);
 			c.takeScreenshot("jeu");
 			c.getInput().holdKey(InputConstants.KEY_TAB);
@@ -30,14 +32,14 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 				c.takeScreenshot("page-" + page);
 			}
 			c.setScreen(() -> null);
-			s.getServer().runCommand("execute as @a run ff " + moi);
+			c.runOnClient(m -> m.player.connection.sendCommand("ff " + moi));
 			c.waitForScreen(EcranModeration.class);
 			c.waitTicks(5);
 			c.takeScreenshot("moderation");
 			c.setScreen(() -> null);
 			// Un boss complet : on y va, on tombe, et tout doit être rendu.
 			int avant = c.computeOnClient(m -> m.player.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT));
-			s.getServer().runCommand("execute as @a run boss");
+			c.runOnClient(m -> m.player.connection.sendCommand("boss"));
 			c.waitTicks(47 * 20);
 			s.getConnection().waitForChunksRender();
 			c.waitTicks(80);
