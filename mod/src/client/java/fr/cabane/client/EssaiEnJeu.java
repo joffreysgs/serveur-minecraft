@@ -486,7 +486,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			var l = m.getPlayerList().getPlayers().get(0).level();
 			var file = new java.util.ArrayDeque<net.minecraft.core.BlockPos>();
 			var vus = new java.util.HashSet<net.minecraft.core.BlockPos>();
-			for (int[] d : new int[][] {{0, 1, 12}, {0, -6, -26}, {22, -6, -36}, {42, -12, -62}, {14, -18, -74}}) file.add(new net.minecraft.core.BlockPos(d[0], 63 + d[1], 4000 + d[2]));
+			for (int[] d : new int[][] {{0, 1, 12}, {0, -6, -26}, {22, -6, -36}, {42, -12, -62}, {14, -18, -74}}) file.add(new net.minecraft.core.BlockPos(d[0], 63 + d[1], 5000 + d[2]));
 			while (!file.isEmpty()) {
 				var q = file.poll();
 				if (!vus.add(q) || !l.getBlockState(q).isAir()) continue;
@@ -500,7 +500,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		srv.runOnServer(m -> {
 			var p = m.getPlayerList().getPlayers().get(0);
 			for (int[] n : new int[][] {{-6, -40}, {6, -42}, {7, -32}}) for (int i = 0; i < 4; i++)
-				net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.core.BlockPos(n[0], 57, 4000 + n[1]), net.minecraft.core.Direction.UP);
+				net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.core.BlockPos(n[0], 57, 5000 + n[1]), net.minecraft.core.Direction.UP);
 		});
 		tuer(c, srv); c.waitTicks(60);
 		aller(c, s, moi, 21.5, 57, -35.5, -90);
@@ -538,7 +538,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 	private static void tuer(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) { s.runCommand("execute in cabane:arenes positioned 20 56 3962 run kill @e[type=!player,distance=..120]"); }
 
 	private static void aller(ClientGameTestContext c, TestSingleplayerContext s, String moi, double x, double y, double z, int yaw) {
-		s.getServer().runCommand("execute in cabane:arenes run tp " + moi + " " + x + " " + y + " " + (4000 + z) + " " + yaw + " 5");
+		s.getServer().runCommand("execute in cabane:arenes run tp " + moi + " " + x + " " + y + " " + (5000 + z) + " " + yaw + " 5");
 		c.waitTicks(5);
 		s.getConnection().waitForChunksRender();
 	}

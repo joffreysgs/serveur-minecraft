@@ -97,3 +97,36 @@ func TestMonLauncher(t *testing.T) {
 		t.Fatalf("%q", b[len(b)-60:])
 	}
 }
+
+func TestChoisirCarte(t *testing.T) {
+	lire := func(f string) string { b, _ := os.ReadFile(f); return string(b) }
+	for _, x := range []struct{ tape, beta, monde string }{{"1\n2\n", "", ""}, {"1\n", "beta", "beta"}, {"\n3\n", "beta", "vieux"}} {
+		t.Chdir(t.TempDir())
+		os.Mkdir("world", 0o755)
+		os.WriteFile("world/level.dat", []byte("vieux"), 0o644)
+		if x.beta != "" {
+			os.MkdirAll("Hautebrume beta/world/region", 0o755)
+			os.WriteFile("Hautebrume beta/world/level.dat", []byte(x.beta), 0o644)
+			os.WriteFile("Hautebrume beta/world/region/r.mca", []byte("r"), 0o644)
+		}
+		var c config
+		if err := choisirCarte(bufio.NewReader(strings.NewReader(x.tape)), &c); err != nil || !c.Carte {
+			t.Fatal(x, err)
+		}
+		if lire("world/level.dat") != x.monde || lire("Hautebrume beta/world/level.dat") != x.beta || x.monde == "beta" && lire("world/region/r.mca") != "r" {
+			t.Fatal(x, lire("world/level.dat"))
+		}
+		if l, _ := filepath.Glob("ancienne carte */level.dat"); x.monde != "vieux" && (len(l) != 1 || lire(l[0]) != "vieux") {
+			t.Fatal("ancienne carte perdue", x)
+		}
+		// Une seule fois : la question ne revient pas.
+		if err := choisirCarte(bufio.NewReader(strings.NewReader("")), &c); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Première installation : aucune carte, aucune question.
+	t.Chdir(t.TempDir())
+	if c := (config{}); choisirCarte(bufio.NewReader(strings.NewReader("")), &c) != nil || !c.Carte {
+		t.Fatal("question posée sans carte")
+	}
+}

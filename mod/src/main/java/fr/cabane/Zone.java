@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
 
 /** L'île du spawn et la zone sûre autour : personne n'y est blessé, rien n'y est construit ni détruit. */
 public final class Zone {
-	static final int RAYON = 128;
+	private static final int RAYON = 128;
 	private static final int COMBAT = 15_000;
 	private static final Map<UUID, Long> combats = new HashMap<>();
 	private static final Map<UUID, Integer> faim = new HashMap<>();
@@ -33,11 +33,14 @@ public final class Zone {
 
 	private static Donnees.Lieu centre() { return Donnees.tout.ile; }
 
+	/** La petite île d'avant garde sa zone : des bases ont pu être construites juste derrière. */
+	private static int rayon() { return Donnees.tout.archipel ? RAYON : 64; }
+
 	private static boolean dans(Level l, double x, double z) {
 		Donnees.Lieu c = centre();
 		if (c == null || l.dimension() != Level.OVERWORLD) return false;
 		double dx = x - c.x, dz = z - c.z;
-		return dx * dx + dz * dz <= RAYON * RAYON;
+		return dx * dx + dz * dz <= rayon() * rayon();
 	}
 
 	static boolean dedans(ServerPlayer p) { return dans(p.level(), p.getX(), p.getZ()); }
@@ -92,7 +95,8 @@ public final class Zone {
 		if (!monde) return;
 		Donnees.Lieu c = centre();
 		ServerLevel l = Outils.serveur.overworld();
-		AABB tout = new AABB(c.x - RAYON, -64, c.z - RAYON, c.x + RAYON, 320, c.z + RAYON);
+		int r = rayon();
+		AABB tout = new AABB(c.x - r, -64, c.z - r, c.x + r, 320, c.z + r);
 		for (Mob m : l.getEntitiesOfClass(Mob.class, tout, m -> m instanceof Enemy && dans(l, m.getX(), m.getZ()))) m.discard();
 	}
 
@@ -101,10 +105,11 @@ public final class Zone {
 	private static void visiter(ServerPlayer p) {
 		Donnees.Lieu c = centre();
 		// Sous l'île, le socle posé au sol ramène en haut.
-		if (p.getY() < c.y - 60) {
+		if (p.getY() < c.y - (Donnees.tout.archipel ? 60 : 30)) {
 			if (Math.abs(p.getX() - c.x) < 1.5 && Math.abs(p.getZ() - c.z) < 1.5 && p.onGround()) Lieux.lieu(p, "spawn");
 			return;
 		}
+		if (!Donnees.tout.archipel) return;
 		Places.Place ici = null;
 		for (Places.Place k : Places.COINS) if (Math.hypot(p.getX() - c.x - k.x(), p.getZ() - c.z - k.z()) <= k.a() && Math.abs(p.getY() - c.y - k.y()) < 6) ici = k;
 		Places.Place avant = ici == null ? visites.remove(p.getUUID()) : visites.put(p.getUUID(), ici);
@@ -133,10 +138,10 @@ public final class Zone {
 	}
 
 	static void creer(ServerPlayer p, boolean sur) {
-		if (centre() != null) { Outils.refuser(p, "L'île du spawn existe déjà. /spawn pour y aller."); return; }
+		if (Donnees.tout.archipel) { Outils.refuser(p, "L'île du spawn existe déjà. /spawn pour y aller."); return; }
 		if (p.level().dimension() != Level.OVERWORLD) { Outils.refuser(p, "Va d'abord à la surface."); return; }
 		if (!sur) {
-			Outils.dire(p, "L'île sera construite dans le ciel, juste au-dessus de toi. Plus personne ne pourra construire à moins de " + RAYON + " blocs d'ici, du sol au ciel : choisis un endroit loin des bases.");
+			Outils.dire(p, "L'île sera construite dans le ciel, juste au-dessus de toi. Plus personne ne pourra construire à moins de " + RAYON + " blocs d'ici, du sol au ciel : choisis un endroit loin des bases." + (centre() == null ? "" : " L'ancienne île restera en place, mais ne sera plus protégée."));
 			p.sendSystemMessage(Outils.texte("Pas de retour en arrière.", "#ffb59e").append(Outils.bouton("Construire l'île ici", "/creerspawn oui")));
 			return;
 		}
@@ -146,6 +151,8 @@ public final class Zone {
 
 	/** Sur un monde tout neuf, le spawn se construit seul au point de départ. Un monde déjà joué attend /creerspawn : il y a peut-être une base là. */
 	static void premierDemarrage() {
+		// shortcut: les mondes des bêtas 1 à 3 n'ont pas noté leur archipel, à retirer quand plus personne n'en a
+		if (centre() != null && Donnees.tout.lieux.keySet().containsAll(java.util.List.of("chateau", "portails", "arene"))) Donnees.tout.archipel = true;
 		// shortcut: les mondes de la bêta 1 ont le lieu « marche » dans une maison, à retirer quand plus personne n'en a
 		Donnees.Lieu m = centre() == null ? null : Donnees.tout.lieux.get("marche");
 		if (m != null && m.x == centre().x - 12 && m.z == centre().z + 72) for (Places.Place k : Places.LIEUX) if (k.nom().equals("marche")) lieu(k.nom(), k);
@@ -176,6 +183,7 @@ public final class Zone {
 		ile.dim = "minecraft:overworld";
 		ile.x = cx + .5; ile.y = cy; ile.z = cz + .5;
 		Donnees.tout.ile = ile;
+		Donnees.tout.archipel = true;
 		lieu("spawn", Places.ARRIVEE);
 		for (Places.Place k : Places.LIEUX) lieu(k.nom(), k);
 		Donnees.sauver();

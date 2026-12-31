@@ -62,6 +62,8 @@ public final class Donnees {
 		Map<String, Lieu> lieux = new TreeMap<>();
 		/** Centre de l'île du spawn, nul tant qu'elle n'est pas construite. */
 		Lieu ile;
+		/** Faux si cette île est la petite, d'avant Hautebrume. */
+		boolean archipel;
 	}
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

@@ -21,7 +21,8 @@ final class Boss {
 		new Modele("reine", "La Reine du Givre", 1, 340, 7, .28, "stray", "plume_reine", "#8fe8ff"),
 		new Modele("roi_os", "Le Roi des Os", 2.2, 380, 10, .29, "skeleton", "os_calcine", "#ff8a3a"));
 	private static final int CRISTAUX = 8;
-	private static final int CZ = 2000, REPOS = 45 * 60;
+	// Les positions 2000 et 4000 du monde des arènes gardent les constructions d'avant Hautebrume.
+	private static final int CZ = 3000, REPOS = 45 * 60;
 	private static final UUID ID = new UUID(0x0ca0ba00L << 32, 0x0b055L);
 	private static final String MOI = "@e[tag=cabane_boss,limit=1]", TOUS = "@a[tag=cabane_combat]";
 

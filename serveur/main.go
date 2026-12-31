@@ -42,6 +42,7 @@ type config struct {
 	Pseudo string `json:"pseudo"`
 	RamGo  int    `json:"ram_go"`
 	Pret   bool   `json:"premier_demarrage_fait"`
+	Carte  bool   `json:"carte_choisie"`
 }
 
 func (c config) sauver() error {
@@ -94,6 +95,9 @@ func lancer(entree *bufio.Reader) error {
 	}
 	c, err := configurer(entree)
 	if err != nil {
+		return err
+	}
+	if err := choisirCarte(entree, &c); err != nil {
 		return err
 	}
 	fmt.Println("\nVérification des fichiers (le premier lancement télécharge environ 200 Mo)...")
@@ -191,6 +195,54 @@ func configurer(e *bufio.Reader) (c config, err error) {
 	}
 	c.RamGo = ramConseillee(memoireGo())
 	return c, c.sauver()
+}
+
+// choisirCarte : une carte d'avant Hautebrume n'a pas le nouveau spawn. On demande une seule fois laquelle utiliser, et rien n'est effacé.
+func choisirCarte(e *bufio.Reader, c *config) error {
+	if c.Carte || pack.Canal != "" {
+		return nil
+	}
+	if _, err := os.Stat("world"); err == nil {
+		beta := filepath.Join("Hautebrume beta", "world")
+		reponses, un := "123", "celle de la bêta, avec tout ce que vous y avez fait. Arrête d'abord son serveur avec stop"
+		if _, err := os.Stat(filepath.Join(beta, "level.dat")); err != nil {
+			reponses, un = "23", "celle de la bêta : introuvable. Il faut que Serveur.exe soit à côté du dossier « Hautebrume beta »"
+		}
+		fmt.Print("\nVoici Hautebrume : nouveau spawn, nouveaux boss, nouvelles Cryptes.\n" +
+			"Quelle carte veux-tu utiliser ? Aucune n'est effacée.\n" +
+			"  1  " + un + "\n" +
+			"  2  une carte toute neuve\n" +
+			"  3  ta carte actuelle, sans le nouveau spawn. Tu pourras l'ajouter en jeu avec /creerspawn\n")
+		r, err := demander(e, "Ton choix : ", func(s string) bool { return len(s) == 1 && strings.Contains(reponses, s) })
+		if err != nil {
+			return err
+		}
+		if r == "1" {
+			if err := os.RemoveAll("world.part"); err != nil {
+				return err
+			}
+			// Un serveur encore allumé verrouille sa carte : la copie échoue et rien n'a bougé.
+			if err := os.CopyFS("world.part", os.DirFS(beta)); err != nil {
+				return fmt.Errorf("la carte de la bêta n'a pas pu être copiée, arrête son serveur avec stop puis réessaie : %w", err)
+			}
+		}
+		if r != "3" {
+			ancienne := "ancienne carte " + time.Now().Format("2006-01-02 15h04m05")
+			if err := os.Rename("world", ancienne); err != nil {
+				return err
+			}
+			if r == "1" {
+				if err := os.Rename("world.part", "world"); err != nil {
+					return errors.Join(err, os.Rename(ancienne, "world"))
+				}
+			}
+			fmt.Println("Ton ancienne carte est rangée dans le dossier «", ancienne, "».")
+		}
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	c.Carte = true
+	return c.sauver()
 }
 
 // ramConseillee laisse de quoi jouer sur le même PC.

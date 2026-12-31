@@ -30,7 +30,7 @@ final class Cryptes {
 	private static final Salle[] SALLES = {
 		new Salle("Le hall des gardes", 180, new int[] {-2, -2, -16, 2, 6, -16}), new Salle("Le nid de cristal", 180, new int[] {14, -7, -38, 14, 0, -34}), new Salle("Le pont de lave", -90, new int[] {40, -8, -47, 44, 0, -47}),
 		new Salle("La crypte gelée", 180, new int[] {28, -14, -76, 28, -6, -72}), new Salle("La salle du trône", 90, null)};
-	private static final int PLACES = 4, MAX = 4, VIES = 3, DUREE = 30 * 60, Z = 4000, Y = Arene.SOL - 1;
+	private static final int PLACES = 4, MAX = 4, VIES = 3, DUREE = 30 * 60, Z = 5000, Y = Arene.SOL - 1;
 	private static final Random hasard = new Random();
 
 	private static final class Equipe {

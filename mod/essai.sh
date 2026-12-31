@@ -1,5 +1,5 @@
 #!/bin/bash
-# essai.sh compiler | serveur | joueur : une partie de l'essai, résultat dans rapport/
+# essai.sh compiler | serveur | ancienne | joueur : une partie de l'essai, résultat dans rapport/
 mkdir -p rapport; cd mod; chmod +x gradlew
 case "$1" in
 compiler)
@@ -29,6 +29,25 @@ C="$PWD/mod/commandes.txt"; D="$PWD/rapport"; cd /tmp/srv; : > sortie.txt
   sleep 5; grep -q 'Serveur pr' sortie.txt && while IFS= read -r l; do printf '%s\n' "$l"; sleep 1.5; done < "$C"; sleep 5; echo stop; sleep 20; echo; } | timeout 480 ./Serveur > sortie.txt 2>&1
 R=$?; printf '\ncode %s\n' $R >> sortie.txt; tail -c 90000 sortie.txt > "$D/serveur.txt"; cp world/cabane.json "$D/" 2>/dev/null; cp -r crash-reports "$D/" 2>/dev/null
 grep -q 'Serveur pr' sortie.txt && grep -q 'le du spawn construite' sortie.txt && ! grep -v ClassNotFound sortie.txt | grep -qE 'Exception|Encountered an unexpected|Unknown or incomplete' && [ $R = 0 ];;
+ancienne)
+# Une carte née en version 5, puis mise à jour : gardée telle quelle, remplacée par une neuve, puis par celle de la bêta.
+cd ..; D="$PWD/rapport"; mkdir -p /tmp/srv
+(cd v5/mod && chmod +x gradlew && timeout 600 ./gradlew build -x test --console=plain > "$D/v5.txt" 2>&1 && cp build/libs/cabane-1.0.0.jar ../pack/cabane.jar) || exit 1
+cp /tmp/jar/cabane-1.0.0.jar pack/cabane.jar
+for d in v5 .; do (cd $d; mkdir -p serveur/launchers; : > serveur/launchers/launcher.exe; : > serveur/launchers/launcher-mac; go build -o /tmp/srv/Serveur$([ $d = . ] && echo 6 || echo 5) ./serveur) || exit 1; done
+cd /tmp/srv
+jouer() { # version, réponses, nom du rapport
+  : > sortie.txt
+  { printf "$2"; for i in $(seq 100); do sleep 2; grep -q 'Serveur pr' sortie.txt && break; done; sleep 5; echo stop; sleep 15; echo; } | timeout 300 ./Serveur$1 > sortie.txt 2>&1; R=$?
+  tail -c 40000 sortie.txt > "$D/$3.txt"; cp world/cabane.json "$D/$3.json"
+  grep -q 'Serveur pr' sortie.txt && ! grep -v ClassNotFound sortie.txt | grep -qE 'Exception|Encountered an unexpected|Unknown or incomplete' && [ $R = 0 ] || { echo "échec : $3"; exit 1; }
+}
+rejouer() { jq 'del(.carte_choisie)' config.json > c && mv c config.json; jouer 6 "$1" "$2"; }
+jouer 5 'La Cabane\nTesteur\noui\n' 1-v5; jq -e .ile world/cabane.json > /dev/null || exit 1
+rejouer '3\n' 2-gardee; jq -e '.ile and (.archipel | not)' world/cabane.json > /dev/null && ! grep -q 'le du spawn construite' sortie.txt || exit 1
+rejouer '2\n' 3-neuve; jq -e '.archipel' world/cabane.json > /dev/null && grep -q 'le du spawn construite' sortie.txt && jq -e '.archipel | not' "ancienne carte"*/cabane.json > /dev/null || exit 1
+mkdir -p "Hautebrume beta"; cp -r world "Hautebrume beta/"; jq 'del(.archipel)' world/cabane.json > "Hautebrume beta/world/cabane.json"
+rejouer '1\n' 4-beta; jq -e '.archipel' world/cabane.json > /dev/null && ! grep -q 'le du spawn construite' sortie.txt;;
 joueur)
 sudo apt-get update -qq; sudo apt-get install -y -qq mesa-vulkan-drivers xvfb > /dev/null
 # Les mêmes mods que les joueurs, pris dans pack.json (Fabric API vient déjà de Gradle).
