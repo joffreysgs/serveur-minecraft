@@ -1,0 +1,6 @@
+grade Testeur modo
+adresse exemple.joinmc.link
+sauvegarde
+team list
+execute in cabane:arenes run forceload query
+version

@@ -1,5 +1,8 @@
 #!/bin/bash
+# essai.sh compiler | serveur | joueur : une partie de l'essai, résultat dans rapport/
 mkdir -p rapport; cd mod; chmod +x gradlew
+case "$1" in
+compiler)
 ./gradlew -q chemin > ../rapport/chemin.txt 2>&1 || { cat ../rapport/chemin.txt; exit 1; }
 CP=$(grep -o 'CHEMIN=.*' ../rapport/chemin.txt | cut -d= -f2-); rm ../rapport/chemin.txt
 CP="$CP:$(find ~/.gradle/caches .gradle -name 'minecraft-*.jar' | tr '\n' ':')"
@@ -10,17 +13,21 @@ done
 echo "$CP" | tr ':' '\n' > ../rapport/cp.txt
 jar tf "$(echo "$CP" | tr ':' '\n' | grep -m1 'minecraft-client')" 2>/dev/null | grep -iE 'face|taboverlay|TabList' > ../rapport/recherche.txt
 
-./gradlew build --console=plain > ../rapport/compilation.txt 2>&1 || { tail -c 60000 ../rapport/compilation.txt > ../rapport/c && mv ../rapport/c ../rapport/compilation.txt; exit 1; }
-cp build/libs/*.jar ../rapport/ 2>/dev/null
-
-# Le vrai serveur, avec tous les mods, installé par notre programme.
-( cd ..; cp mod/build/libs/cabane-1.0.0.jar pack/cabane.jar; : > serveur/launchers/launcher.exe; : > serveur/launchers/launcher-mac
-  mkdir -p /tmp/srv && go build -o /tmp/srv/Serveur ./serveur && cd /tmp/srv
-  { printf 'La Cabane\nTesteur\noui\n'; for i in $(seq 200); do sleep 2; grep -q 'Serveur pr' sortie.txt 2>/dev/null && break; done
-    sleep 8; printf 'grade Testeur modo\nadresse exemple.joinmc.link\nsauvegarde\nlocate structure #mvs:x\n'; sleep 20; echo stop; sleep 30; echo; } | timeout 600 ./Serveur > sortie.txt 2>&1
-  echo "code $?" >> sortie.txt; tail -c 60000 sortie.txt > "$OLDPWD/rapport/serveur.txt" )
-
-xvfb-run -a ./gradlew runClientGameTest --console=plain > ../rapport/jeu.txt 2>&1; R=$?
-tail -c 80000 ../rapport/jeu.txt > ../rapport/j && mv ../rapport/j ../rapport/jeu.txt
+timeout 900 ./gradlew build --console=plain > ../rapport/compilation.txt 2>&1; R=$?
+tail -c 60000 ../rapport/compilation.txt > ../rapport/c && mv ../rapport/c ../rapport/compilation.txt
+exit $R;;
+serveur)
+# Le vrai serveur, avec tous les mods, installé par notre programme. mod/commandes.txt y est tapé une fois prêt.
+cd ..; mkdir -p /tmp/srv serveur/launchers; cp /tmp/jar/cabane-1.0.0.jar pack/cabane.jar; : > serveur/launchers/launcher.exe; : > serveur/launchers/launcher-mac
+go build -o /tmp/srv/Serveur ./serveur || exit 1
+C="$PWD/mod/commandes.txt"; D="$PWD/rapport"; cd /tmp/srv; : > sortie.txt
+{ printf 'La Cabane\nTesteur\noui\n'; for i in $(seq 150); do sleep 2; grep -q 'Serveur pr' sortie.txt && break; done
+  sleep 5; while IFS= read -r l; do printf '%s\n' "$l"; sleep 1.5; done < "$C"; sleep 5; echo stop; sleep 20; echo; } | timeout 480 ./Serveur > sortie.txt 2>&1
+R=$?; echo "code $R" >> sortie.txt; tail -c 90000 sortie.txt > "$D/serveur.txt"; cp world/cabane.json "$D/" 2>/dev/null; cp -r crash-reports "$D/" 2>/dev/null
+grep -q 'Serveur pr' sortie.txt && ! grep -qE 'Exception|Encountered an unexpected|Unknown or incomplete' sortie.txt && [ $R = 0 ];;
+joueur)
+timeout 840 xvfb-run -a ./gradlew runClientGameTest --console=plain > ../rapport/jeu.txt 2>&1; R=$?
+tail -c 90000 ../rapport/jeu.txt > ../rapport/j && mv ../rapport/j ../rapport/jeu.txt; echo "code $R" >> ../rapport/jeu.txt
 find . -path '*screenshots*' -name '*.png' -exec cp {} ../rapport/ \;
-exit $R
+exit $R;;
+esac

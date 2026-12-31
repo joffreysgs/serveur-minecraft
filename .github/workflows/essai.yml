@@ -1,4 +1,4 @@
-# Essais sur les branches dev : compile le mod et range le résultat dans la branche rapport.
+# Essais de la branche dev, en trois parties. Chaque partie range son résultat dans une branche rapport-*.
 name: Essai
 on:
   push:
@@ -9,32 +9,60 @@ concurrency:
   group: essai
   cancel-in-progress: true
 jobs:
-  essai:
+  compiler:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 25
+        with: { distribution: temurin, java-version: 25 }
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: false
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache: false
-      - name: Compiler et essayer
-        id: go
-        run: bash mod/essai.sh
+        with: { cache-read-only: false }
+      - run: bash mod/essai.sh compiler
+      - uses: actions/upload-artifact@v4
+        with: { name: jar, path: mod/build/libs/cabane-1.0.0.jar, retention-days: 1 }
       - name: Rapport
         if: always()
         run: |
-          cd rapport
-          git init -q -b rapport
-          git config user.name essai
-          git config user.email essai@users.noreply.github.com
-          git add -A
-          git commit -qm "Rapport de ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" rapport
+          mkdir -p rapport && cd rapport && git init -q -b rapport-compiler
+          git config user.name essai && git config user.email essai@users.noreply.github.com
+          git add -A && git commit -qm "Rapport de ${{ github.sha }}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" rapport-compiler
+  serveur:
+    needs: compiler
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod, cache: false }
+      - uses: actions/download-artifact@v4
+        with: { name: jar, path: /tmp/jar }
+      - run: bash mod/essai.sh serveur
+      - name: Rapport
+        if: always()
+        run: |
+          mkdir -p rapport && cd rapport && git init -q -b rapport-serveur
+          git config user.name essai && git config user.email essai@users.noreply.github.com
+          git add -A && git commit -qm "Rapport de ${{ github.sha }}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" rapport-serveur
+  joueur:
+    needs: compiler
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
+      - run: bash mod/essai.sh joueur
+      - name: Rapport
+        if: always()
+        run: |
+          mkdir -p rapport && cd rapport && git init -q -b rapport-joueur
+          git config user.name essai && git config user.email essai@users.noreply.github.com
+          git add -A && git commit -qm "Rapport de ${{ github.sha }}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" rapport-joueur
