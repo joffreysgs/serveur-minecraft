@@ -248,7 +248,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		srv.runOnServer(m -> {
 			var p = m.getPlayerList().getPlayers().get(0);
 			var pos = new net.minecraft.core.BlockPos(207, -60, 221);
-			net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.UP, pos, false));
+			net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
 			for (int a = 204; a <= 210; a++) for (int b = 218; b <= 224; b++) {
 				var e = m.overworld().getBlockState(new net.minecraft.core.BlockPos(a, -60, b));
 				verifier(e.is(net.minecraft.world.level.block.Blocks.WHEAT) && !((net.minecraft.world.level.block.CropBlock) e.getBlock()).isMaxAge(e), "champ mal récolté en " + a + " " + b);
