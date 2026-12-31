@@ -48,9 +48,6 @@ final class EcranMenu extends Ecran {
 
 	@Override
 	void dessiner(GuiGraphicsExtractor g) {
-		// Le fond déborde du plan : aucune bande vide si la fenêtre n'est pas en 16:9.
-		bloc(g, -L, -H, 3 * L, 3 * H, 0xFF14151F);
-		decor(g, "fond", 0, 0, L, H, 640, 360);
 		String page = s("page");
 		boolean machine = page.equals("forge") || page.equals("broyeur");
 		ombre(g, machine ? page.equals("forge") ? "La forge" : "Le broyeur" : "Hautebrume", 18, 13, 2.2f, 0xFFFFFFFF);

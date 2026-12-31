@@ -36,6 +36,10 @@ abstract class Ecran extends Screen {
 		g.pose().pushMatrix();
 		g.pose().translate((width - L * k) / 2, (height - H * k) / 2);
 		g.pose().scale(k);
+		// Le fond déborde du plan : aucune bande vide si la fenêtre n'est pas en 16:9.
+		float c = Math.max(width / (L * k), height / (H * k));
+		int w = (int) Math.ceil(L * c), h = (int) Math.ceil(H * c);
+		decor(g, "fond", (L - w) / 2, (H - h) / 2, w + 1, h + 1, 640, 360);
 		dessiner(g);
 		g.pose().popMatrix();
 	}

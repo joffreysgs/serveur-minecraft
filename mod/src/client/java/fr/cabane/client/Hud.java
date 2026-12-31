@@ -110,6 +110,8 @@ final class Hud {
 		LivingEntity boss = boss(m, p);
 		if (boss != null) boss(g, boss); else boussole(g, p, h);
 		int x = g.guiWidth() - 8, y = 8;
+		// Minecraft dessine les effets dans ce coin, les bons au-dessus des mauvais : on passe dessous.
+		for (var e : p.getActiveEffects()) if (e.showIcon()) y = Math.max(y, e.getEffect().value().isBeneficial() ? 30 : 56);
 		icone(g, "piece", x - 11, y, 11);
 		ombreDroite(g, nombre(h.get("pieces").getAsLong()), x - 15, y + 1, 0xFFFFE08A);
 		String parcelle = h.get("parcelle").getAsString();
@@ -118,7 +120,7 @@ final class Hud {
 		if (!h.has("quete")) return;
 		JsonObject q = h.getAsJsonObject("quete");
 		int fait = q.get("fait").getAsInt(), cible = q.get("cible").getAsInt();
-		y = Math.max(y + 26, g.guiHeight() / 3);
+		y = y + 24;
 		ombreDroite(g, "Quête du jour", x, y, 0xFFFFD98A);
 		ombreDroite(g, q.get("texte").getAsString(), x, y + 12, CREME);
 		bloc(g, x - 75, y + 25, 75, 5, INK);

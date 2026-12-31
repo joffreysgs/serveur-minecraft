@@ -23,8 +23,6 @@ final class EcranModeration extends Ecran {
 	void dessiner(GuiGraphicsExtractor g) {
 		boolean la = o.get("enLigne").getAsBoolean(), gele = o.get("gele").getAsBoolean();
 		String nom = o.get("nom").getAsString();
-		bloc(g, -L, -H, 3 * L, 3 * H, 0xFF14151F);
-		decor(g, "fond", 0, 0, L, H, 640, 360);
 		ombre(g, "Modération", 18, 13, 2.2f, 0xFFFFFFFF);
 		petit(g, "Fermer", L - 74, 13, 58, CLAIR, CREME, this::onClose);
 

@@ -37,6 +37,8 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.waitTicks(5);
 			c.takeScreenshot("moderation");
 			// La taille par défaut de Minecraft, puis une fenêtre presque carrée : tout doit rester lisible.
+			s.getServer().runCommand("effect give " + moi + " luck 60 0");
+			s.getServer().runCommand("effect give " + moi + " unluck 60 0");
 			for (int[] t : new int[][] {{854, 480}, {1024, 768}}) {
 				c.getInput().resizeWindow(t[0], t[1]);
 				c.waitTicks(5);
