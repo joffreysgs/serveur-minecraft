@@ -91,7 +91,7 @@ def tenu(id, nom, fn, prise, taille, devant=False):
     icone32(id, nom); B = faire(fn).boites
     coins = np.array([c + e * (R @ (s / 2)) for c, s, R, *_ in B for e in (-1, 1)]); y0, y1 = coins[:, 1].min(), coins[:, 1].max(); k = min(1, 40 / (y1 - y0)); o = np.array((8, 8 - k * (y0 + y1) / 2, 8))
     main = o + np.array((0, prise * k, 0)) - 8; D = {}
-    for vue, t, angle, but in (('firstperson', taille, 70, (1.13, -1.8, -.67)), ('thirdperson', taille * 1.25, 100, (0, -2.5, 1.65))):
+    for vue, t, angle, but in (('firstperson', taille * .85, 70, (-.4, -1.6, -2.2)), ('thirdperson', taille * 1.25, 100, (0, -2.5, 1.65))):
         z = angle - 90; r = (0, 90, -z) if devant else (0, -90, z); e = t / k; M = rot(0, r[1], 0) @ rot(0, 0, r[2]); p = np.array(but) - M @ (main * e)
         for cote in ('righthand', 'lefthand'): D[f'{vue}_{cote}'] = {'rotation': list(r), 'translation': r3(p), 'scale': r3((e, e, e))}
     cuboides(B, k, o, f'item/{id}_3d', f'item/{id}_3d', display=D)
@@ -173,7 +173,7 @@ if __name__ == '__main__':
     icone32('lanterne_pleine', 'a-spectre'); ecrire('assets/cabane/items/lanterne.json', {'model': {'type': 'minecraft:condition', 'property': 'minecraft:has_component', 'component': 'minecraft:custom_data', 'on_true': {'type': 'minecraft:model', 'model': 'cabane:item/lanterne_pleine'}, 'on_false': {'type': 'minecraft:model', 'model': 'cabane:item/lanterne'}}})
     for i_, n, fn, p, t, *d in (('epee_seve', 'ep-ambre', armes.ep_ambre, -4, .33), ('epee_hiver', 'ep-givre', armes.ep_givre, -4, .31), ('epee_volcan', 'ep-braise', armes.ep_braise, -5, .3), ('epee_etoile', 'ep-astre', armes.ep_astre, -4, .29),
         ('hache_magma', 'hache', armes.hache_braise, -12, .32, True), ('marteau_racines', 'marteau', armes.marteau_ambre, -12, .32), ('arc_blizzard', 'arc', armes.arc_givre, 0, .3, True), ('baton_celeste', 'baton', armes.baton_astre, -8, .3),
-        *((f'stick_{a}', f'st-{b_}', f, -10, .3) for a, b_, f in (('vitesse', 'vitesse', vitesse), ('force', 'force', force), ('saut', 'saut', saut), ('soin', 'soin', soin), ('resistance', 'resistance', resistance), ('ombre', 'invisible', invisible), ('gel', 'gel', gel), ('elan', 'elan', elan))), ('stick_god', 'st-god', god, -12, .27)):
+        *((f'stick_{a}', f'st-{b_}', f, -10, .3) for a, b_, f in (('vitesse', 'vitesse', vitesse), ('force', 'force', force), ('saut', 'saut', saut), ('soin', 'soin', soin), ('resistance', 'resistance', resistance), ('ombre', 'invisible', invisible), ('gel', 'gel', gel), ('elan', 'elan', elan))), ('stick_god', 'st-god', god, -12, .23)):
         print(i_, tenu(i_, n, fn, p, t, *d), 'boîtes')
     bloc3d('spawner', cage(BARR, AMB), 1); bloc3d('attrape_etoiles', attrape, .45, 'attrape'); bloc3d('foreuse', lambda m: scale(m, 1, (0, 6, 0), foreuse), .42, 'foreuse'); bloc3d('souche', lambda m: scale(m, 1, (0, 2, 0), souche), .62); bloc3d('pousse_ancienne', lambda m: scale(m, 1, (0, 3, 0), pousse), .6, 'pousse')
     for n in ('seigneur', 'gardien', 'reine', 'bete', 'garde', 'araignee', 'spectre', 'marchande', 'forgeron', 'capitaine', 'mage', 'roi_os'): print(n, *creature(n, getattr(persos, n)))

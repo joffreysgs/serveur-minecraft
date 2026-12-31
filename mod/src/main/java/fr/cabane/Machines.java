@@ -149,7 +149,7 @@ final class Machines {
 		if (n.equals("plastron_aile")) option(p, l, "separer", "Séparer le plastron et les élytres", lingot(Materiaux.Metal.ASTRIUM), 0, "cabane:plastron_astrium");
 		String depuis = conversion(s);
 		if (depuis != null) option(p, l, "convertir", "Plaquer en " + metal(depuis).id + ", enchantements gardés", lingot(metal(depuis)), prixConversion(p, depuis), "cabane:" + depuis);
-		if (n.equals("stick_god") && s.isDamaged()) option(p, l, "recharger", "Recharger, " + Pouvoirs.USAGES_GOD + " utilisations", recharge(p), Metiers.grandRuniste(p) ? 4 : 1, null);
+		if (n.equals("stick_god") && s.isDamaged()) option(p, l, "recharger", "Recharger pour 10 utilisations", recharge(p), Metiers.grandRuniste(p) ? 4 : 1, null);
 		o.add("options", l);
 	}
 

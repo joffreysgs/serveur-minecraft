@@ -28,7 +28,8 @@ final class Pouvoirs {
 	private static final Consumer<ServerPlayer> RIEN = p -> { };
 	private static final Map<String, Stick> STICKS = new LinkedHashMap<>();
 	private static final int ENTRE_DEUX = 60;
-	static final int USAGES_GOD = 10;
+	/** 10 utilisations ; une usure large, pour que le rangement automatique ne le croie pas sur le point de casser. */
+	static final int USURE_GOD = 1000, PAR_USAGE = 100;
 
 	static {
 		STICKS.put("vitesse", new Stick(25, RIEN, "speed 8 1"));
@@ -66,8 +67,8 @@ final class Pouvoirs {
 	private static InteractionResult stick(ServerPlayer p, ItemStack s, String nom) {
 		Stick k = STICKS.get(nom);
 		if (nom.equals("god")) {
-			if (s.getDamageValue() >= USAGES_GOD) { Outils.refuser(p, "Ton stick GOD est vide. Recharge-le à la Forge avec une âme du Seigneur."); return InteractionResult.FAIL; }
-			s.setDamageValue(s.getDamageValue() + 1);
+			if (s.getDamageValue() >= USURE_GOD) { Outils.refuser(p, "Ton stick GOD est vide. Recharge-le à la Forge avec une âme du Seigneur."); return InteractionResult.FAIL; }
+			s.setDamageValue(Math.min(USURE_GOD, s.getDamageValue() + PAR_USAGE));
 		}
 		for (String e : k.effets) Outils.run("effect give " + Outils.nom(p) + " minecraft:" + e);
 		k.action.accept(p);

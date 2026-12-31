@@ -481,9 +481,9 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		c.waitTicks(40);
 		c.takeScreenshot("cryptes-3-pont");
 		// Tomber dans la lave ramène au début de la salle.
-		aller(c, s, moi, 34.5, 54.5, -28.5, 180);
+		aller(c, s, moi, 29.5, 54.5, -30.5, 180);
 		c.waitTicks(60);
-		verifier(c.computeOnClient(m -> m.player.getX()) < 26, "la lave du pont ne ramène pas");
+		verifier(c.computeOnClient(m -> m.player.getX()) < 27 && c.computeOnClient(m -> m.player.getY()) > 56, "la lave du pont ne ramène pas : " + c.computeOnClient(m -> m.player.position().toString()));
 		aller(c, s, moi, 42.5, 57, -41.5, 180);
 		c.waitTicks(60);
 		aller(c, s, moi, 42.5, 51, -61.5, 180);
@@ -547,7 +547,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		if (c.computeOnClient(m -> m.player.getHealth()) < 20) throw new AssertionError("blessé en zone sûre");
 		// Photos depuis les airs et devant chaque endroit.
 		s.getServer().runCommand("gamemode spectator " + moi);
-		int[][] vues = {{95, 60, 95, 0, 10, 0}, {-70, 40, 75, 0, 15, 0}, {6, 8, 60, -14, 0, 82}, {-12, -2, 73, -12, -2, 80}, {-60, 14, 22, -92, 8, 20}, {40, 8, 34, 64, -4, 56}, {22, 14, -50, 22, 12, -84}, {78, 8, 6, 80, 6, -24}, {-34, 30, -40, -62, 24, -62}};
+		int[][] vues = {{95, 60, 95, 0, 10, 0}, {-70, 40, 75, 0, 15, 0}, {-14, 12, 104, -14, -2, 80}, {-12, -2, 76, -12, -2, 79}, {-60, 14, 22, -92, 8, 20}, {40, 8, 34, 64, -4, 56}, {22, 14, -50, 22, 12, -84}, {78, 8, 6, 80, 6, -24}, {-34, 30, -40, -62, 24, -62}};
 		String[] noms = {"ile-1", "ile-2", "marche", "rosalie", "portails", "arene", "cryptes", "boss", "chateau"};
 		for (int i = 0; i < noms.length; i++) {
 			int[] v = vues[i];

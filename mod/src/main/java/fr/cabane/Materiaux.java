@@ -146,7 +146,7 @@ public final class Materiaux {
 		arme("epee_volcan", Metal.BRAISITE, new Item.Properties().fireResistant().sword(Metal.BRAISITE.outil, 5, -2.4f));
 		arme("baton_celeste", Metal.ASTRIUM, new Item.Properties().fireResistant().durability(1200).enchantable(18));
 		arme("epee_etoile", Metal.ASTRIUM, new Item.Properties().fireResistant().sword(Metal.ASTRIUM.outil, 5, -2.4f));
-		for (String s : Pouvoirs.sticks()) ajouter("stick_" + s, s.equals("god") ? new Item.Properties().durability(Pouvoirs.USAGES_GOD).rarity(Rarity.EPIC).fireResistant() : new Item.Properties().stacksTo(1));
+		for (String s : Pouvoirs.sticks()) ajouter("stick_" + s, s.equals("god") ? new Item.Properties().durability(Pouvoirs.USURE_GOD).rarity(Rarity.EPIC).fireResistant() : new Item.Properties().stacksTo(1));
 		ajouter("lanterne", new Item.Properties().stacksTo(1));
 		BlockBehaviour.Properties cage = BlockBehaviour.Properties.ofFullCopy(Blocks.SPAWNER).strength(3, 12);
 		Block spawner = bloc("spawner", Fermes.Cage::new, cage);
