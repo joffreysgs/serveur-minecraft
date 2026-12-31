@@ -49,6 +49,41 @@ final class Dessin {
 		g.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("cabane", "textures/icone/" + nom + ".png"), x, y, 0, 0, t, t, 12, 12, 12, 12);
 	}
 
+	/** Texte lisible sur une image. */
+	static void ombre(GuiGraphicsExtractor g, String s, int x, int y, float k, int c) {
+		grand(g, s, x + Math.max(1, Math.round(k)), y + Math.max(1, Math.round(k)), k, 0xD0101420);
+		grand(g, s, x, y, k, c);
+	}
+
+	/** Un décor des menus, tiré de textures/decor. tl et th : sa taille en pixels. */
+	static void decor(GuiGraphicsExtractor g, String nom, int x, int y, int w, int h, int tl, int th) {
+		g.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("cabane", "textures/decor/" + nom + ".png"), x, y, 0, 0, w, h, tl, th, tl, th);
+	}
+
+	/** Panneau à coins coupés : contour d'encre, filet clair en haut, sombre en bas. */
+	static void plaque(GuiGraphicsExtractor g, int x, int y, int w, int h, int fond, int haut, int bas) {
+		bloc(g, x + 1, y, w - 2, h, 0xFF12151F);
+		bloc(g, x, y + 1, w, h - 2, 0xFF12151F);
+		bloc(g, x + 1, y + 1, w - 2, h - 2, fond);
+		bloc(g, x + 2, y + 1, w - 4, 1, haut);
+		bloc(g, x + 2, y + h - 2, w - 4, 1, bas);
+	}
+
+	/** Un objet du jeu, agrandi. */
+	static void objet(GuiGraphicsExtractor g, String id, int x, int y, float k) {
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(k);
+		g.item(objet(id), 0, 0);
+		g.pose().popMatrix();
+	}
+
+	static void losange(GuiGraphicsExtractor g, int cx, int cy, int r) {
+		for (int j = -r; j <= r; j++) { int w = r - Math.abs(j); bloc(g, cx - w, cy + j, 2 * w + 1, 1, 0xFF12151F); }
+		for (int j = 1 - r; j < r; j++) { int w = r - 1 - Math.abs(j); bloc(g, cx - w, cy + j, 2 * w + 1, 1, j < 0 ? AMBRE : OCRE); }
+		for (int j = 3 - r; j < r - 2; j++) { int w = r - 3 - Math.abs(j); bloc(g, cx - w, cy + j, 2 * w + 1, 1, j < 0 ? BOIS : NUIT); }
+	}
+
 	static int etiquette(GuiGraphicsExtractor g, String s, int x, int y, String fond, String encre) {
 		int w = largeur(s) + 6;
 		bloc(g, x, y, w, 11, hex(fond));

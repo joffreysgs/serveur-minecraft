@@ -71,6 +71,8 @@ final class Actions {
 				o.addProperty("maximum", Lieux.maximum(p));
 				o.addProperty("amis", Outils.serveur.getPlayerCount() - 1);
 				o.addProperty("equipe", Moderation.modere(p));
+				JsonObject quete = Economie.queteEnCours(p);
+				if (quete != null) o.add("quete", quete);
 			}
 			case "lieux" -> o.add("lieux", liste(Donnees.tout.lieux.keySet()));
 			case "amis" -> {
@@ -84,7 +86,7 @@ final class Actions {
 			case "quetes" -> Economie.remplirProgres(p, o);
 			case "duels" -> Duels.remplir(p, o);
 			case "boss" -> Boss.remplir(p, o);
-			case "metier0", "metier1", "metier2", "metier3", "metier4", "metier5" -> { Metiers.remplir(p, page.charAt(6) - '0', o); o.addProperty("page", "metier"); }
+			case "metier0", "metier1", "metier2", "metier3", "metier4", "metier5" -> { Economie.remplirProgres(p, o); Metiers.remplir(p, page.charAt(6) - '0', o); o.addProperty("page", "metier"); }
 			case "cryptes" -> Cryptes.remplir(p, o);
 			case "broyeur" -> Machines.remplirBroyeur(p, o);
 			case "forge" -> Machines.remplirForge(p, o);

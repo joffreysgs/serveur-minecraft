@@ -23,62 +23,78 @@ final class EcranModeration extends Ecran {
 	void dessiner(GuiGraphicsExtractor g) {
 		boolean la = o.get("enLigne").getAsBoolean(), gele = o.get("gele").getAsBoolean();
 		String nom = o.get("nom").getAsString();
-		bloc(g, 0, 0, L, H, NUIT);
-		bloc(g, 0, 0, L, 56, BOIS);
-		bloc(g, 0, 56, L, 3, GIVRE);
+		bloc(g, -L, -H, 3 * L, 3 * H, 0xFF14151F);
+		decor(g, "fond", 0, 0, L, H, 640, 360);
+		ombre(g, "Modération", 18, 13, 2.2f, 0xFFFFFFFF);
+		petit(g, "Fermer", L - 74, 13, 58, CLAIR, CREME, this::onClose);
+
+		// À gauche, le joueur.
+		plaque(g, 16, 42, 176, 302, 0xF21D2333, GIVRE, 0xFF161B28);
 		var c = minecraft.getConnection();
 		var i = c == null ? null : c.getPlayerInfo(nom);
-		if (i != null) tete(g, i.getProfile().id(), 12, 8, 40); else bloc(g, 12, 8, 40, 40, CLAIR);
-		grand(g, nom, 62, 9, 1.8f, CREME);
-		int x = 62 + (int) (largeur(nom) * 1.8f) + 8;
-		x += etiquette(g, o.get("grade").getAsString(), x, 13, o.get("fond").getAsString(), o.get("encre").getAsString()) + 4;
-		if (gele) etiquette(g, "Gelé", x, 13, "#c6eef5", "#14252b");
-		texte(g, o.get("ou").getAsString(), 62, 30, SABLE);
-		texte(g, o.get("bilan").getAsString(), 62, 42, SABLE);
+		plaque(g, 56, 56, 96, 96, 0xFF0C0E16, la ? VERT : CLAIR, 0xFF161B28);
+		if (i != null) tete(g, i.getProfile().id(), 64, 64, 80); else milieu(g, "Hors ligne", 56, 56, 96, 96, SABLE);
+		float k = Math.min(1.8f, 156f / Math.max(1, largeur(nom)));
+		grand(g, nom, 104 - Math.round(largeur(nom) * k / 2), 162, k, CREME);
+		String grade = o.get("grade").getAsString();
+		int e = largeur(grade) + 6 + (gele ? largeur("Gelé") + 10 : 0), x = 104 - e / 2;
+		x += etiquette(g, grade, x, 184, o.get("fond").getAsString(), o.get("encre").getAsString()) + 4;
+		if (gele) etiquette(g, "Gelé", x, 184, "#c6eef5", "#14252b");
 		if (la) {
-			icone(g, "vie", L - 96, 20, 16); texte(g, "" + o.get("vie").getAsInt(), L - 76, 24, CREME);
-			icone(g, "faim", L - 52, 20, 16); texte(g, "" + o.get("faim").getAsInt(), L - 32, 24, CREME);
+			jauge(g, "vie", o.get("vie").getAsInt(), 208, 0xFFE23B3B, 0xFFFF8A7A);
+			jauge(g, "faim", o.get("faim").getAsInt(), 226, 0xFFD98A2F, 0xFFFFD98A);
+		}
+		texte(g, couper(o.get("ou").getAsString(), 152), 28, 250, SABLE);
+		texte(g, couper(o.get("bilan").getAsString(), 152), 28, 264, SABLE);
+		petit(g, "Retirer le mute", 28, 316, 152, CLAIR, CREME, agir("demute", true));
+
+		// Au milieu, ce qu'on peut faire.
+		plaque(g, 200, 42, 204, 302, 0xF21D2333, CLAIR, 0xFF161B28);
+		grand(g, "Agir", 212, 52, 1.4f, OR);
+		String[][] a = {{"minecraft:ender_pearl", "Aller le voir", "voir"}, {"minecraft:lead", "Ramener ici", "ramener"}, {"minecraft:packed_ice", gele ? "Dégeler" : "Geler", "geler"}, {"minecraft:golden_apple", "Soigner", "soigner"}, {"minecraft:bundle", "Inventaire", "inventaire"}, {"minecraft:ender_chest", "Coffre Ender", "coffre"}};
+		for (int n = 0; n < 6; n++) {
+			int px = 212 + n % 2 * 92, py = 72 + n / 2 * 58;
+			boolean ferme = n < 2 || n > 3;
+			carte(g, px, py, 88, 54, !la ? 0xFF181D2B : n == 2 && gele ? 0xFF2F7F95 : BOIS, n == 2 && gele ? GIVRE : CLAIR, la ? agir(a[n][2], ferme) : null);
+			objet(g, a[n][0], px + 31, py + 7, 1.6f);
+			milieu(g, a[n][1], px, py + 37, 88, 12, la ? CREME : 0xFF7C89AD);
+		}
+		grand(g, "Sur moi", 212, 252, 1.4f, OR);
+		String[][] m = {{"minecraft:glass", "Invisible", "invisible"}, {"minecraft:spyglass", o.get("spectateur").getAsBoolean() ? "Revenir en survie" : "Mode spectateur", "spectateur"}};
+		for (int n = 0; n < 2; n++) {
+			int py = 272 + n * 33;
+			carte(g, 212, py, 180, 29, BOIS, CLAIR, agir(m[n][2], true));
+			objet(g, m[n][0], 220, py + 6, 1);
+			texte(g, m[n][1], 244, py + 11, CREME);
 		}
 
-		grand(g, "Agir", 12, 68, 1.3f, CREME);
-		String[][] a = {{"voir", "Aller le voir", "voir"}, {"ramener", "Ramener ici", "ramener"}, {"geler", gele ? "Dégeler" : "Geler", "geler"}, {"sac", "Inventaire", "inventaire"}, {"coffre", "Coffre Ender", "coffre"}, {"vie", "Soigner", "soigner"}};
-		for (int k = 0; k < 6; k++) {
-			int px = 12 + k % 3 * 86, py = 86 + k / 3 * 52;
-			bouton(g, px, py, 82, 48, k == 2 && gele ? 0xFF2F7F95 : BOIS, 0, la ? agir(a[k][2], k < 2 || k == 3 || k == 4) : null);
-			icone(g, a[k][0], px + 7, py + 7, 18);
-			texte(g, a[k][1], px + 7, py + 33, la ? CREME : 0xFF7C89AD);
-		}
-		grand(g, "Sur moi", 12, 200, 1.3f, CREME);
-		String[][] m = {{"invisible", "Invisible", "invisible"}, {"spectateur", o.get("spectateur").getAsBoolean() ? "Revenir en survie" : "Mode spectateur", "spectateur"}};
-		for (int k = 0; k < 2; k++) {
-			int px = 12 + k * 129;
-			bouton(g, px, 218, 125, 28, BOIS, 0, agir(m[k][2], true));
-			icone(g, m[k][0], px + 7, 224, 16);
-			texte(g, m[k][1], px + 29, 228, CREME);
-		}
-		petit(g, "Retirer le mute", 12, 254, 125, CLAIR, CREME, agir("demute", true));
-
-		int s = 280, w = L - s;
-		bloc(g, s, 59, w, H - 59, 0xFF35241C);
-		grand(g, "Sanctionner", s + 12, 68, 1.3f, CREME);
-		texte(g, "Raison", s + 12, 88, SABLE);
-		choix(g, s + 12, 99, w - 24, RAISONS, RAISONS, raison, true);
-		texte(g, "Durée du mute ou du ban", s + 12, 143, SABLE);
+		// À droite, les sanctions, en trois temps.
+		int s = 412, w = 212;
+		plaque(g, s, 42, w, 302, 0xF21D2333, VIF, 0xFF161B28);
+		grand(g, "Sanctionner", s + 12, 52, 1.4f, 0xFFFFB09A);
+		texte(g, "1. La raison", s + 12, 74, SABLE);
+		choix(g, s + 12, 86, w - 24, RAISONS, RAISONS, raison, true);
+		texte(g, "2. La durée, pour un mute ou un ban", s + 12, 134, SABLE);
 		String[] ids = new String[6], noms = new String[6];
-		for (int k = 0; k < 6; k++) { ids[k] = DUREES[k][0]; noms[k] = DUREES[k][1]; }
-		choix(g, s + 12, 154, w - 24, ids, noms, duree, false);
-		String[][] b = {{"avertir", "Avertir"}, {"expulser", "Expulser"}, {"muet", "Rendre muet"}, {"bannir", "Bannir"}};
-		String[] act = {"avertir", "expulser", "mute", "ban"};
-		int bw = (w - 29) / 2;
-		for (int k = 0; k < 4; k++) {
-			int px = s + 12 + k % 2 * (bw + 5), py = 208 + k / 2 * 35;
-			String q = act[k];
+		for (int n = 0; n < 6; n++) { ids[n] = DUREES[n][0]; noms[n] = DUREES[n][1]; }
+		choix(g, s + 12, 146, w - 24, ids, noms, duree, false);
+		texte(g, "3. La sanction, en deux clics", s + 12, 194, SABLE);
+		String[][] b = {{"minecraft:bell", "Avertir", "avertir"}, {"minecraft:oak_door", "Expulser", "expulser"}, {"minecraft:string", "Rendre muet", "mute"}, {"minecraft:barrier", "Bannir", "ban"}};
+		for (int n = 0; n < 4; n++) {
+			int py = 206 + n * 33;
+			String q = b[n][2];
 			boolean sur = confirmer.equals(q);
-			bouton(g, px, py, bw, 31, sur ? AMBRE : k == 3 ? ROUGE : 0xFF5A4531, k == 3 && !sur ? 0xFF74261A : 0, () -> { if (confirmer.equals(q)) agir(q, true).run(); else confirmer = q; });
-			icone(g, b[k][0], px + 7, py + 7, 17);
-			texte(g, sur ? "Confirmer" : b[k][1], px + 30, py + 11, sur ? ENCRE : CREME);
+			Runnable clic = () -> { if (confirmer.equals(q)) agir(q, true).run(); else confirmer = q; };
+			carte(g, s + 12, py, w - 24, 30, sur ? AMBRE : n == 3 ? 0xFF6E2A2C : BOIS, sur ? OR : n == 3 ? VIF : CLAIR, clic);
+			objet(g, b[n][0], s + 20, py + 7, 1);
+			grand(g, sur ? "Clique encore pour valider" : b[n][1], s + 46, py + 11, 1, sur ? ENCRE : CREME);
 		}
-		texte(g, confirmer.isEmpty() ? "Chaque sanction demande deux clics." : "Clique encore pour valider.", s + 12, 284, SABLE);
+	}
+
+	private static void jauge(GuiGraphicsExtractor g, String icone, int v, int y, int plein, int reflet) {
+		icone(g, icone, 28, y - 2, 12);
+		barre(g, 46, y, 110, 7, v / 20f, 0xFF0C0E16, plein, reflet);
+		droite(g, "" + v, 180, y, CREME);
 	}
 
 	private void choix(GuiGraphicsExtractor g, int x, int y, int w, String[] ids, String[] noms, String actuel, boolean r) {
@@ -86,7 +102,7 @@ final class EcranModeration extends Ecran {
 		for (int k = 0; k < ids.length; k++) {
 			String id = ids[k];
 			boolean c = id.equals(actuel);
-			petit(g, noms[k], x + k % 3 * (cw + 4), y + k / 3 * 20, cw, c ? AMBRE : 0xFF5A4531, c ? ENCRE : CREME, () -> { if (r) raison = id; else duree = id; confirmer = ""; });
+			petit(g, noms[k], x + k % 3 * (cw + 4), y + k / 3 * 21, cw, c ? AMBRE : CLAIR, c ? ENCRE : CREME, () -> { if (r) raison = id; else duree = id; confirmer = ""; });
 		}
 	}
 }

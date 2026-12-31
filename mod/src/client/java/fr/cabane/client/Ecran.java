@@ -11,9 +11,9 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
-/** Base des écrans : un plan de taille fixe, réduit au besoin pour tenir dans la fenêtre, et des zones cliquables redéclarées à chaque image. */
+/** Base des écrans : un plan de taille fixe, ajusté à la fenêtre, et des zones cliquables redéclarées à chaque image. */
 abstract class Ecran extends Screen {
-	static final int L = 500, H = 304;
+	static final int L = 640, H = 360, OR = 0xFFFFCF70;
 
 	private record Zone(int x, int y, int w, int h, Runnable clic) {}
 
@@ -29,7 +29,7 @@ abstract class Ecran extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g) {
-		k = Math.min(1, Math.min(width / (L + 12f), height / (H + 12f)));
+		k = Math.min(width / (float) L, height / (float) H);
 		sx = (int) vers(g.mouseX(), width, L);
 		sy = (int) vers(g.mouseY(), height, H);
 		zones.clear();
@@ -44,25 +44,36 @@ abstract class Ecran extends Screen {
 
 	boolean sur(int x, int y, int w, int h) { return sx >= x && sx < x + w && sy >= y && sy < y + h; }
 
-	/** Fond de bouton. Rend vrai si la souris est dessus. */
-	boolean bouton(GuiGraphicsExtractor g, int x, int y, int w, int h, int fond, int bas, Runnable clic) {
-		boolean s = clic != null && sur(x, y, w, h);
-		bloc(g, x, y, w, h, s ? melange(fond) : fond);
-		if (bas != 0) bloc(g, x, y + h - 2, w, 2, bas);
-		if (clic != null) zones.add(new Zone(x, y, w, h, clic));
-		return s;
-	}
-
 	private static int melange(int c) {
 		int r = 0xFF;
 		for (int d = 16; d >= 0; d -= 8) { int v = c >> d & 255; r = r << 8 | v + (255 - v) / 6; }
 		return r;
 	}
 
+	/** Carte cliquable à coins coupés. Rend vrai si la souris est dessus. */
+	boolean carte(GuiGraphicsExtractor g, int x, int y, int w, int h, int fond, int haut, Runnable clic) {
+		boolean s = clic != null && sur(x, y, w, h);
+		plaque(g, x, y, w, h, s ? melange(fond) : fond, haut, 0xFF161B28);
+		if (clic != null) zones.add(new Zone(x, y, w, h, clic));
+		return s;
+	}
+
+	/** Bouton doré : l'action principale. Éteint quand clic est nul. */
+	void dore(GuiGraphicsExtractor g, String s, int x, int y, int w, int h, Runnable clic) {
+		boolean la = clic != null;
+		plaque(g, x, y, w, h, !la ? ETEINT : sur(x, y, w, h) ? 0xFFF2AB45 : AMBRE, la ? OR : CLAIR, la ? OCRE : 0xFF161B28);
+		if (la) { bloc(g, x + 1, y + h - 4, w - 2, 3, OCRE); zones.add(new Zone(x, y, w, h, clic)); }
+		milieu(g, s, x, y, w, la ? h - 2 : h, la ? ENCRE : 0xFF7C89AD);
+	}
+
 	void petit(GuiGraphicsExtractor g, String s, int x, int y, int w, int fond, int encre, Runnable clic) {
-		bouton(g, x, y, w, 16, clic == null ? ETEINT : fond, 0, clic);
-		String t = couper(s, w - 4);
-		texte(g, t, x + (w - largeur(t)) / 2, y + 3, clic == null ? 0xFF7C89AD : encre);
+		carte(g, x, y, w, 18, clic == null ? ETEINT : fond, clic == null ? CLAIR : melange(melange(melange(fond))), clic);
+		milieu(g, s, x, y, w, 18, clic == null ? 0xFF7C89AD : encre);
+	}
+
+	static void milieu(GuiGraphicsExtractor g, String s, int x, int y, int w, int h, int c) {
+		String t = couper(s, w - 6);
+		texte(g, t, x + (w - largeur(t)) / 2, y + (h - 8) / 2, c);
 	}
 
 	@Override

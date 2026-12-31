@@ -46,12 +46,6 @@ final class Hud {
 
 	private static void ombreDroite(GuiGraphicsExtractor g, String s, int x, int y, int c) { ombre(g, s, x - largeur(s), y, c); }
 
-	private static void losange(GuiGraphicsExtractor g, int cx, int cy, int r) {
-		for (int j = -r; j <= r; j++) { int w = r - Math.abs(j); bloc(g, cx - w, cy + j, 2 * w + 1, 1, INK); }
-		for (int j = 1 - r; j < r; j++) { int w = r - 1 - Math.abs(j); bloc(g, cx - w, cy + j, 2 * w + 1, 1, j < 0 ? AMBRE : OCRE); }
-		for (int j = 3 - r; j < r - 2; j++) { int w = r - 3 - Math.abs(j); bloc(g, cx - w, cy + j, 2 * w + 1, 1, j < 0 ? BOIS : NUIT); }
-	}
-
 	/** Deux ailes de part et d'autre du niveau, puis les neuf cases. */
 	private static void bas(GuiGraphicsExtractor g) {
 		Minecraft m = CabaneClient.jeu();

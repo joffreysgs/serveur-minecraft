@@ -236,6 +236,7 @@ final class Economie {
 		List<Quete> qs = quetes(p.getUUID());
 		for (int i = 0; i < 3; i++) {
 			JsonObject x = new JsonObject();
+			x.addProperty("quoi", qs.get(i).fait);
 			x.addProperty("texte", qs.get(i).texte);
 			x.addProperty("fait", j.progres[i]);
 			x.addProperty("cible", qs.get(i).cible);
@@ -244,6 +245,7 @@ final class Economie {
 			q.add(x);
 		}
 		o.add("metiers", m);
+		o.addProperty("serie", j.jourCadeau.equals(Outils.jour()) || j.jourCadeau.equals(LocalDate.now().minusDays(1).toString()) ? j.serie : 0);
 		o.add("quetes", q);
 	}
 }
