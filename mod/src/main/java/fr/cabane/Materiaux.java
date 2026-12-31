@@ -107,11 +107,11 @@ public final class Materiaux {
 		for (Metal m : Metal.values()) {
 			String s = "_" + m.id;
 			FONDU.put(ajouter("brut" + s, base(m)), ajouter("lingot" + s, base(m)));
-			ajouter("epee" + s, base(m).sword(m.outil, 3, -2.4f));
+			ajouter("epee" + s, base(m).sword(m.outil, 4, -2.4f));
 			ajouter("pioche" + s, base(m).pickaxe(m.outil, 1, -2.8f));
-			ajouter("hache" + s, base(m).axe(m.outil, 5, -3));
+			ajouter("hache" + s, base(m).axe(m.outil, 3, -3));
 			ajouter("pelle" + s, base(m).shovel(m.outil, 1.5f, -3));
-			ajouter("marteau" + s, base(m).pickaxe(m.marteau, 4, -3.2f));
+			ajouter("marteau" + s, base(m).pickaxe(m.marteau, 1, -3.2f));
 			piece("casque" + s, m, ArmorType.HELMET);
 			piece("plastron" + s, m, ArmorType.CHESTPLATE);
 			piece("jambieres" + s, m, ArmorType.LEGGINGS);

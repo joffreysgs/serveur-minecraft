@@ -196,7 +196,7 @@ final class Cryptes {
 			}
 			case 3 -> {
 				if (e.depuis == 1) {
-					gardien(e, "Le Gardien gelé", "husk", 1.8, 110, 7, 0.27, 42, -24, "mainhand:{id:\"minecraft:diamond_sword\",count:1},head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1}", "blue", "#6fc3d8");
+					gardien(e, "Le Gardien gelé", "husk", 1.8, 145, 7, 0.27, 42, -24, "mainhand:{id:\"minecraft:diamond_sword\",count:1},head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1}", "blue", "#6fc3d8");
 					for (int i = 0; i < 1 + n; i++) monstre(e, "stray", 38 + i * 2, -26);
 				}
 				fini = e.depuis > 4 && m.isEmpty();
@@ -221,7 +221,7 @@ final class Cryptes {
 			for (ServerPlayer p : e.vies.keySet()) if (p.getZ() < Z - 38) e.vague = 1;
 			if (e.vague == 1) {
 				e.depuis = 1;
-				gardien(e, "Le Seigneur des Cryptes", "piglin_brute", 2, 240, 9, 0.31, 45, -54, "mainhand:{id:\"minecraft:golden_axe\",count:1},head:{id:\"minecraft:golden_helmet\",count:1}", "red", "#d5573f");
+				gardien(e, "Le Seigneur des Cryptes", "piglin_brute", 2, 310, 9, 0.31, 45, -54, "mainhand:{id:\"minecraft:golden_axe\",count:1},head:{id:\"minecraft:golden_helmet\",count:1}", "red", "#d5573f");
 				Outils.son(e.tous(), "entity.wither.spawn");
 			}
 			return;

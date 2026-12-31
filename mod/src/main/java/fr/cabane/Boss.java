@@ -16,9 +16,9 @@ final class Boss {
 	record Modele(String nom, String entite, double taille, int vie, double degats, double vitesse, String equipement, String sbire, String couleurBarre, String couleur) {}
 
 	private static final List<Modele> MODELES = List.of(
-		new Modele("Le Roi des Os", "wither_skeleton", 2.4, 220, 9, 0.28, "equipment:{mainhand:{id:\"minecraft:golden_axe\",count:1},head:{id:\"minecraft:golden_helmet\",count:1}},", "skeleton", "yellow", "#f2b84b"),
-		new Modele("La Bête des Bois", "ravager", 1.5, 300, 12, 0.33, "", "wolf", "green", "#8fc255"),
-		new Modele("La Reine du Givre", "stray", 2.4, 200, 6, 0.27, "equipment:{mainhand:{id:\"minecraft:bow\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:power\":2}}},head:{id:\"minecraft:diamond_helmet\",count:1}},", "stray", "blue", "#6fc3d8"));
+		new Modele("Le Roi des Os", "wither_skeleton", 2.4, 290, 9, 0.28, "equipment:{mainhand:{id:\"minecraft:golden_axe\",count:1},head:{id:\"minecraft:golden_helmet\",count:1}},", "skeleton", "yellow", "#f2b84b"),
+		new Modele("La Bête des Bois", "ravager", 1.5, 390, 12, 0.33, "", "wolf", "green", "#8fc255"),
+		new Modele("La Reine du Givre", "stray", 2.4, 260, 6, 0.27, "equipment:{mainhand:{id:\"minecraft:bow\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:power\":2}}},head:{id:\"minecraft:diamond_helmet\",count:1}},", "stray", "blue", "#6fc3d8"));
 	private static final int R = 28, CZ = 2000, REPOS = 45 * 60;
 	private static final UUID ID = new UUID(0x0ca0ba00L << 32, 0x0b055L);
 	private static final String MOI = "@e[tag=cabane_boss,limit=1]", TOUS = "@a[tag=cabane_combat]";

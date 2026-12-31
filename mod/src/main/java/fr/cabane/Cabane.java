@@ -65,6 +65,7 @@ public final class Cabane implements ModInitializer {
 	public void onInitialize() {
 		Reseau.enregistrer();
 		Materiaux.enregistrer();
+		Combat.enregistrer();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			Outils.serveur = s;
 			Donnees.charger(s.getWorldPath(LevelResource.ROOT));

@@ -39,6 +39,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.setScreen(() -> null);
 			essaiMinerais(c, s, moi);
 			essaiSpawn(c, s, moi);
+			essaiCombat(c, s, moi);
 			essaiCryptes(c, s, moi);
 			essaiMetiers(c, s, moi);
 			// Un boss complet : on y va, on tombe, et tout doit être rendu.
@@ -275,6 +276,78 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		srv.runCommand("give " + moi + " iron_ingot 40");
 		srv.runCommand("give " + moi + " diamond_sword");
 		c.waitTicks(10);
+	}
+
+	/** Le combat de la 1.7. */
+	private static void essaiCombat(ClientGameTestContext c, TestSingleplayerContext s, String moi) {
+		var srv = s.getServer();
+		srv.runCommand("fill 300 -60 300 312 -50 312 minecraft:air");
+		srv.runCommand("tp " + moi + " 305.5 -60 303.5 0 0");
+		srv.runCommand("effect clear " + moi);
+		srv.runCommand("effect give " + moi + " instant_health 1 4");
+		srv.runCommand("summon pig 305.5 -60 306.5 {NoAI:1b,Health:100f,attributes:[{id:'minecraft:max_health',base:100d}]}");
+		srv.runCommand("item replace entity " + moi + " weapon.offhand with minecraft:air");
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with minecraft:diamond_sword");
+		c.waitTicks(20);
+		// Deux coups rapprochés, puis deux de hache : chacun à pleine puissance. 8 pour l'épée en diamant, 7 pour la hache.
+		float vie = 100;
+		for (String[] arme : new String[][] {{"diamond_sword", "8"}, {"diamond_axe", "7"}}) {
+			srv.runCommand("item replace entity " + moi + " weapon.mainhand with minecraft:" + arme[0]);
+			c.waitTicks(2);
+			for (int i = 0; i < 2; i++) {
+				srv.runOnServer(m -> m.getPlayerList().getPlayers().get(0).attack(cochon(m)));
+				vie -= Float.parseFloat(arme[1]);
+				float attendu = vie;
+				srv.runOnServer(m -> verifier(Math.abs(cochon(m).getHealth() - attendu) < .01, arme[0] + " : reste " + cochon(m).getHealth() + " au lieu de " + attendu));
+				c.waitTicks(11);
+			}
+		}
+		// Parade : la moitié des dégâts, dans la main droite.
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with cabane:epee_givrine");
+		c.waitTicks(5);
+		c.getInput().holdKey(o -> o.keyUse);
+		c.waitTicks(10);
+		verifier(c.computeOnClient(m -> m.player.isUsingItem() && m.player.isBlocking()), "l'épée ne pare pas");
+		c.takeScreenshot("combat-parade");
+		c.runOnClient(m -> m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+		c.waitTicks(5);
+		c.takeScreenshot("combat-parade-face");
+		c.runOnClient(m -> m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		srv.runOnServer(m -> m.getPlayerList().getPlayers().get(0).setHealth(20));
+		srv.runCommand("damage " + moi + " 9 minecraft:player_attack");
+		srv.runOnServer(m -> { float v = m.getPlayerList().getPlayers().get(0).getHealth(); verifier(v > 14.9 && v < 16.1, "parade : reste " + v); });
+		c.getInput().releaseKey(o -> o.keyUse);
+		// Avec un bouclier en main gauche, c'est lui qui se lève.
+		srv.runCommand("item replace entity " + moi + " weapon.offhand with minecraft:shield");
+		c.waitTicks(5);
+		c.getInput().holdKey(o -> o.keyUse);
+		c.waitTicks(10);
+		verifier(c.computeOnClient(m -> m.player.isUsingItem() && m.player.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND), "le bouclier ne se lève plus");
+		c.getInput().releaseKey(o -> o.keyUse);
+		srv.runCommand("item replace entity " + moi + " weapon.offhand with minecraft:air");
+		c.waitTicks(12);
+		srv.runOnServer(m -> {
+			var p = m.getPlayerList().getPlayers().get(0);
+			p.setOnGround(false);
+			p.setDeltaMovement(0, -.2, 0);
+			p.knockback(.4, 1, 0, p.damageSources().generic(), 1);
+			verifier(Math.abs(p.getDeltaMovement().y - .3) < .001 && Math.abs(p.getDeltaMovement().x + .4) < .001, "recul en l'air : " + p.getDeltaMovement());
+			p.setDeltaMovement(0, 0, 0);
+		});
+		// Une boule de neige compte comme un coup.
+		srv.runCommand("summon minecraft:snowball 305.5 -56 303.5 {Motion:[0d,-0.6d,0d]}");
+		c.waitTicks(12);
+		srv.runOnServer(m -> { var d = m.getPlayerList().getPlayers().get(0).getLastDamageSource(); verifier(d != null && d.getMsgId().equals("thrown"), "la boule de neige ne touche pas : " + d); });
+		srv.runCommand("kill @e[type=pig]");
+		srv.runCommand("clear " + moi);
+		srv.runCommand("give " + moi + " iron_ingot 40");
+		srv.runCommand("give " + moi + " diamond_sword");
+		srv.runCommand("effect give " + moi + " instant_health 1 4");
+		c.waitTicks(10);
+	}
+
+	private static net.minecraft.world.entity.LivingEntity cochon(net.minecraft.server.MinecraftServer m) {
+		return m.overworld().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, m.getPlayerList().getPlayers().get(0).getBoundingBox().inflate(8), e -> !(e instanceof net.minecraft.server.level.ServerPlayer)).get(0);
 	}
 
 	/** Une Crypte entière, salle par salle, jusqu'au butin. */

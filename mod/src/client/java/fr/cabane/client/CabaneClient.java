@@ -7,11 +7,13 @@ import fr.cabane.Materiaux;
 import fr.cabane.Reseau;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 public final class CabaneClient implements ClientModInitializer {
@@ -40,6 +42,8 @@ public final class CabaneClient implements ClientModInitializer {
 				default -> { }
 			}
 		});
+		// Sans recharge, la vitesse d'attaque n'a plus de sens.
+		ItemTooltipCallback.EVENT.register((objet, ctx, drapeau, lignes) -> lignes.removeIf(l -> l.getString().contains(Component.translatable("attribute.name.attack_speed").getString())));
 		Hud.enregistrer();
 	}
 

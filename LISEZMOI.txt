@@ -61,6 +61,16 @@ MINERAIS ET MACHINES
                 bottes en astrium : un saut de plus dans les airs
    Les recettes sont dans JEI, à droite de l'inventaire.
 
+COMBAT, STYLE 1.7
+   Plus de recharge entre deux coups : clique aussi vite que tu veux.
+   Clic droit épée en main : parade, moitié moins de dégâts.
+   La main gauche reste là. Bouclier, nourriture ou torche dedans : le clic
+   droit s'en sert, et l'épée ne pare plus.
+   L'épée frappe plus fort que la hache. Pas de coup qui balaie autour.
+   Boules de neige, œufs et canne à pêche repoussent les joueurs.
+   Contre un joueur, la vie remonte lentement.
+   Lances, masse et trident n'existaient pas en 1.7 : ils n'ont pas changé.
+
 MÉTIERS
    Mineur, Bûcheron, Fermier, Chasseur et Forgeron montent en jouant, jusqu'au
    niveau 20. Un bonus aux niveaux 5, 10, 15 et 20 : touche H, Métiers.

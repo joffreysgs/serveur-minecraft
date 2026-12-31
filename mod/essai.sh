@@ -15,7 +15,7 @@ for c in world.entity.player.Player world.entity.LivingEntity world.food.FoodDat
   javap -p -c -cp "$CP" net.minecraft.$c > "../rapport/detail-$c.txt" 2>&1
 done
 echo "$CP" | tr ':' '\n' > ../rapport/cp.txt
-jar tf "$(echo "$CP" | tr ':' '\n' | grep -m1 'minecraft-client')" 2>/dev/null | grep -iE 'face|taboverlay|TabList' > ../rapport/recherche.txt
+jar tf "$(echo "$CP" | tr ':' '\n' | grep -m1 'minecraft-client')" 2>/dev/null | grep -iE 'InHand|FirstPerson|HandLayer|ArmPose' > ../rapport/recherche.txt
 
 timeout 900 ./gradlew build --console=plain > ../rapport/compilation.txt 2>&1; R=$?
 tail -c 60000 ../rapport/compilation.txt > ../rapport/c && mv ../rapport/c ../rapport/compilation.txt
