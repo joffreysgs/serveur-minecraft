@@ -254,7 +254,7 @@ final class EcranMenu extends Ecran {
 
 	private void broyeur(GuiGraphicsExtractor g) {
 		titre(g, "Broyeur");
-		droite(g, n("charbon") + " charbon sur toi", X + W, 18, n("charbon") > 0 ? SABLE : 0xFFFFB59E);
+		droite(g, "Charbon : " + n("charbon"), X + W, 18, n("charbon") > 0 ? SABLE : 0xFFFFB59E);
 		texte(g, "Deux lingots par minerai brut. Un charbon en broie huit.", X, 36, SABLE);
 		JsonArray l = o.getAsJsonArray("bruts");
 		if (l.isEmpty()) texte(g, "Tu n'as pas de minerai brut sur toi.", X, 58, CREME);

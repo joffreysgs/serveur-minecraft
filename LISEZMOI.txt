@@ -40,6 +40,25 @@ EN JEU
    /payer Pseudo 50             donner des pièces
    À ta mort, tes objets restent dans une tombe.
 
+MINERAIS ET MACHINES
+   Ambrine      grottes                 mieux que le fer, mine plus vite
+   Givrine      profondeurs, surtout    niveau diamant, ralentit la cible
+                sous les monts gelés
+   Braisite     Nether                  niveau netherite, fond le minerai
+   Astrium      End et boss             le meilleur
+   Ils n'apparaissent que dans les endroits jamais visités : sur un monde déjà
+   joué, il faut partir plus loin.
+   Marteau      casse 3 x 3, accroupi un seul bloc
+   Broyeur      2 lingots par minerai brut, avec du charbon
+   Forge        répare, améliore d'un métal au suivant sans perdre les
+                enchantements, réunit plastron en astrium et élytres
+   Pouvoirs     bottes en givrine : l'eau gèle sous tes pas
+                jambières en ambrine : plus rapide
+                plastron en braisite : ni feu ni lave
+                casque en astrium : vision nocturne, minage sous l'eau
+                bottes en astrium : un saut de plus dans les airs
+   Les recettes sont dans JEI, à droite de l'inventaire.
+
 COMMANDES ADMIN
    /ff Pseudo                   ouvre le menu de modération : aller le voir,
                                 inventaire, geler, avertir, mute, expulser,

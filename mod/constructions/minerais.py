@@ -135,12 +135,13 @@ for l in ('fr_fr', 'en_us'): ecrire(f'assets/cabane/lang/{l}.json', fr)
 tag = lambda t: {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:' + t}
 haut = lambda t, a, b: {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:' + t, 'min_inclusive': a, 'max_inclusive': b}}
 y = lambda v: {'absolute': v}
-def filon(nom, cibles, taille, cache, count, hauteur, pose=None):
-    if cibles: ecrire(f'data/cabane/worldgen/feature/{nom}.json', {'type': 'minecraft:ore', 'discard_chance_on_air_exposure': cache, 'size': taille, 'targets': [{'state': 'cabane:' + s, 'target': c} for s, c in cibles]})
+# Un filon « ore » de taille 3 ne pose presque rien : les minerais rares sont semés un par un, comme les débris antiques.
+def filon(nom, cibles, taille, cache, count, hauteur, pose=None, epars=False):
+    if cibles: ecrire(f'data/cabane/worldgen/feature/{nom}.json', {'type': 'minecraft:scattered_ore' if epars else 'minecraft:ore', 'discard_chance_on_air_exposure': cache, 'size': taille, 'targets': [{'state': 'cabane:' + s, 'target': c} for s, c in cibles]})
     ecrire(f'data/cabane/worldgen/placed_feature/{pose or nom}.json', {'feature': 'cabane:' + nom, 'placement': [{'type': 'minecraft:count', 'count': count}, {'type': 'minecraft:in_square'}, hauteur, {'type': 'minecraft:biome'}]})
 filon('ambrine', [('minerai_ambrine', tag('stone_ore_replaceables')), ('minerai_ambrine_profond', tag('deepslate_ore_replaceables'))], 6, 0.0, 7, haut('trapezoid', y(-40), y(80)))
 filon('givrine', [('minerai_givrine', tag('deepslate_ore_replaceables'))], 4, 0.3, 3, haut('trapezoid', y(-90), y(0)))
 filon('givrine', None, 0, 0, 7, haut('uniform', y(-60), y(0)), 'givrine_gelee')
-filon('braisite', [('minerai_braisite', tag('base_stone_nether'))], 3, 0.6, 4, haut('uniform', {'above_bottom': 8}, {'below_top': 8}))
-filon('astrium', [('minerai_astrium', {'predicate_type': 'minecraft:block_match', 'block': 'minecraft:end_stone'})], 3, 0.6, 3, haut('uniform', y(5), y(70)))
+filon('braisite', [('minerai_braisite', tag('base_stone_nether'))], 3, 0.6, 3, haut('uniform', {'above_bottom': 8}, {'below_top': 8}), epars=True)
+filon('astrium', [('minerai_astrium', {'predicate_type': 'minecraft:block_match', 'block': 'minecraft:end_stone'})], 3, 0.6, 4, haut('uniform', y(10), y(65)), epars=True)
 print(len(fr), 'noms')
