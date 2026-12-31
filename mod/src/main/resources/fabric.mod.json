@@ -10,6 +10,6 @@
     "client": ["fr.cabane.client.CabaneClient"],
     "fabric-client-gametest": ["fr.cabane.client.EssaiEnJeu"]
   },
-  "mixins": ["cabane.mixins.json"],
+  "mixins": ["cabane.mixins.json", { "config": "cabane.client.mixins.json", "environment": "client" }],
   "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4", "fabric-api": "*" }
 }

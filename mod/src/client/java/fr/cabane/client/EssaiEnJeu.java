@@ -239,6 +239,12 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.takeScreenshot("dehors-" + a);
 			c.runOnClient(m -> m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 		}
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with cabane:epee_volcan");
+		for (int i = 0; i < 2; i++) c.runOnClient(m -> Reglages.changer());
+		verifier(Reglages.armes() == 40, "réglage de taille : " + Reglages.armes());
+		c.waitTicks(12);
+		c.takeScreenshot("main-petite");
+		for (int i = 0; i < 3; i++) c.runOnClient(m -> Reglages.changer());
 		srv.runCommand("clear " + moi);
 		for (String a : new String[] {"seve", "os_calcine", "poussiere_etoile", "cristal_araignee", "flamme_spectre", "plaque_garde", "eclat_gele", "coeur_bete", "plume_reine", "ame_seigneur", "manche_runique", "coeur_magma", "lanterne", "spawner", "foreuse", "attrape_etoiles", "pousse_ancienne", "epee_seve", "epee_volcan", "stick_force", "stick_gel", "stick_god"}) srv.runCommand("give " + moi + " cabane:" + a);
 		c.waitTicks(5);

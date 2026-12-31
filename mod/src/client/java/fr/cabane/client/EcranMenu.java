@@ -443,6 +443,7 @@ final class EcranMenu extends Ecran {
 
 	private void regles(GuiGraphicsExtractor g) {
 		titre(g, "Règles et aide");
+		petit(g, "Taille des armes : " + Reglages.armes() + " %", X + W - 140, 14, 140, AMBRE, ENCRE, Reglages::changer);
 		String[] r = {"Ne casse pas et ne vole pas ce qui n'est pas à toi.", "Pas de triche ni de mod qui donne un avantage.", "Reste correct dans le chat."};
 		for (int i = 0; i < r.length; i++) { bloc(g, X, 38 + i * 21, W, 18, BOIS); texte(g, r[i], X + 8, 43 + i * 21, CREME); }
 		String[][] c = {{"H", "ouvrir ce menu"}, {"/home  /sethome", "tes maisons"}, {"/tpa Pseudo", "rejoindre un ami"}, {"/back", "revenir au dernier endroit"}, {"/duel Pseudo", "défier quelqu'un"}, {"/survie", "partir loin du spawn"}, {"/boss  /cryptes", "les combats"}, {"/payer Pseudo 50", "donner des pièces"}, {"M", "la carte"}};
