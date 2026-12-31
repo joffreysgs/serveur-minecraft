@@ -44,6 +44,7 @@ final class Actions {
 				else if (m[1].equals("proteger") || m[1].equals("liberer"))
 					Outils.serveur.getCommands().performPrefixedCommand(p.createCommandSourceStack(), "openpac-claims " + (m[1].equals("proteger") ? "claim" : "unclaim"));
 			}
+			case "crypte" -> { Cryptes.demander(p, m[1]); if (!Cryptes.occupe(p)) ouvrir(p, "cryptes"); }
 			case "broyer" -> { Machines.broyer(p, m[1], Integer.parseInt(m[2])); ouvrir(p, "broyeur"); }
 			case "forger" -> { Machines.forger(p, m[1]); ouvrir(p, "forge"); }
 			case "saut" -> { if (Materiaux.saute(p)) p.resetFallDistance(); }
@@ -80,6 +81,7 @@ final class Actions {
 			case "quetes" -> Economie.remplirProgres(p, o);
 			case "duels" -> Duels.remplir(p, o);
 			case "boss" -> Boss.remplir(p, o);
+			case "cryptes" -> Cryptes.remplir(p, o);
 			case "broyeur" -> Machines.remplirBroyeur(p, o);
 			case "forge" -> Machines.remplirForge(p, o);
 			case "parcelles" -> o.addProperty("parcelle", Parcelles.nom(p));

@@ -19,7 +19,7 @@ final class Lieux {
 
 	/** Faux pour un joueur gelé, en duel ou face à un boss : il ne peut ni se téléporter ni commencer autre chose. */
 	static boolean libre(ServerPlayer p, boolean expliquer) {
-		String non = Donnees.de(p).gele ? "Tu es gelé par un modérateur." : Duels.occupe(p) ? "Finis d'abord ton duel." : Boss.occupe(p) ? "Finis d'abord le combat." : null;
+		String non = Donnees.de(p).gele ? "Tu es gelé par un modérateur." : Duels.occupe(p) ? "Finis d'abord ton duel." : Boss.occupe(p) ? "Finis d'abord le combat." : Cryptes.occupe(p) ? "Tu es dans les Cryptes. Pour sortir : /cryptes quitter." : null;
 		if (non != null && expliquer) Outils.refuser(p, non);
 		return non == null;
 	}

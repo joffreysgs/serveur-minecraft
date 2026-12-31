@@ -31,6 +31,9 @@ public final class Donnees {
 		boolean[] recues = new boolean[3];
 		int serie, victoires, defaites, boss;
 		long ventes;
+		int cryptesFinies;
+		/** Dernier jour où chaque niveau des Cryptes a donné son butin entier. */
+		Map<String, String> cryptes = new TreeMap<>();
 		boolean gele;
 		/** Vrai quand le bonus du casque en astrium est posé sur le joueur. */
 		transient boolean souffle;

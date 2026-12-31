@@ -193,7 +193,7 @@ final class Duels {
 			if (c == p) continue;
 			JsonObject x = new JsonObject();
 			x.addProperty("nom", Outils.nom(c));
-			x.addProperty("libre", !occupe(c) && !Boss.occupe(c));
+			x.addProperty("libre", !occupe(c) && !Boss.occupe(c) && !Cryptes.occupe(c));
 			x.addProperty("v", Donnees.de(c).victoires);
 			x.addProperty("d", Donnees.de(c).defaites);
 			adversaires.add(x);

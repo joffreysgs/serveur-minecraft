@@ -1,17 +1,11 @@
 package fr.cabane;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.zip.GZIPInputStream;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -33,7 +27,7 @@ public final class Zone {
 	private record Coin(String nom, String page, int x, int z, int r, int hauteur) {}
 	private static final Coin[] COINS = {
 		new Coin("Boutique", "boutique", 31, 7, 7, 7), new Coin("Lieux publics", "lieux", -28, 10, 4, 9), new Coin("Duels", "duels", 4, 31, 7, 8),
-		new Coin("Boss", "boss", -25, -23, 3, 7), new Coin("Quêtes et métiers", "quetes", 0, -25, 4, 7), new Coin("Cryptes, bientôt", null, 22, -20, 0, 6)};
+		new Coin("Boss", "boss", -25, -23, 3, 7), new Coin("Quêtes et métiers", "quetes", 0, -25, 4, 7), new Coin("Cryptes", "cryptes", 22, -27, 5, 7)};
 
 	private static final Map<UUID, Long> combats = new HashMap<>();
 	private static final Map<UUID, Integer> faim = new HashMap<>();
@@ -117,7 +111,7 @@ public final class Zone {
 		Coin ici = null;
 		for (Coin k : COINS) if (Math.hypot(p.getX() - c.x - k.x, p.getZ() - c.z - k.z) <= k.r && p.getY() >= c.y - 1 && p.getY() < c.y + 5) ici = k;
 		Coin avant = ici == null ? visites.remove(p.getUUID()) : visites.put(p.getUUID(), ici);
-		if (ici != null && ici != avant && ici.page != null && !batisseurs.contains(p.getUUID())) Actions.ouvrir(p, ici.page);
+		if (ici != null && ici != avant && !batisseurs.contains(p.getUUID())) Actions.ouvrir(p, ici.page);
 	}
 
 	static void depart(ServerPlayer p) { batisseurs.remove(p.getUUID()); faim.remove(p.getUUID()); visites.remove(p.getUUID()); }
@@ -156,21 +150,7 @@ public final class Zone {
 		for (int x = -50; x <= 50; x += 2) for (int z = -50; z <= 50; z += 2) haut = Math.max(haut, l.getHeight(Heightmap.Types.WORLD_SURFACE, cx + x, cz + z));
 		int cy = Math.min(290, Math.max(150, haut + 45));
 		travaux = true;
-		try (InputStream f = new GZIPInputStream(Zone.class.getResourceAsStream("/data/cabane/ile.gz"))) {
-			byte[] b = f.readAllBytes();
-			int i = 0;
-			while (b[i] != '\n') i++;
-			String[] noms = new String(b, 0, i, StandardCharsets.UTF_8).split(",");
-			BlockState[] etats = new BlockState[noms.length];
-			for (int n = 0; n < noms.length; n++) {
-				etats[n] = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(noms[n])).defaultBlockState();
-				if (etats[n].hasProperty(LeavesBlock.PERSISTENT)) etats[n] = etats[n].setValue(LeavesBlock.PERSISTENT, true);
-			}
-			// Sans prévenir les blocs voisins : plus rapide, et l'eau de la fontaine reste en place.
-			for (i++; i + 3 < b.length; i += 4) l.setBlock(new BlockPos(cx + (b[i] & 255) - 64, cy + (b[i + 1] & 255) - 64, cz + (b[i + 2] & 255) - 64), etats[b[i + 3] & 255], 2 | 16, 0);
-		} catch (IOException e) {
-			throw new IllegalStateException("L'île du spawn est illisible", e);
-		} finally { travaux = false; }
+		try { Construction.poser(l, "ile", cx, cy, cz); } finally { travaux = false; }
 		int sol = l.getSeaLevel();
 		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sol = Math.max(sol, solSous(l, cx + x, cy - 30, cz + z));
 		String ici = "execute in minecraft:overworld run ";

@@ -37,6 +37,8 @@ EN JEU
    /warp nom  /spawn  /back     lieux publics, spawn, retour
    /duel Pseudo                 combat 1 contre 1, objets mis à l'abri
    /boss                        réveiller un boss ou rejoindre le combat
+   /cryptes                     le donjon : 5 salles, seul ou jusqu'à 4,
+                                trois niveaux. /cryptes quitter pour sortir
    /payer Pseudo 50             donner des pièces
    À ta mort, tes objets restent dans une tombe.
 

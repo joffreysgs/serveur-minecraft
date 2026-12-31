@@ -58,6 +58,7 @@ final class EcranMenu extends Ecran {
 			case "duels" -> duels(g);
 			case "boss" -> boss(g);
 			case "parcelles" -> parcelles(g);
+			case "cryptes" -> cryptes(g);
 			case "broyeur" -> broyeur(g);
 			case "forge" -> forge(g);
 			case "grades" -> grades(g);
@@ -83,7 +84,7 @@ final class EcranMenu extends Ecran {
 		if (libre > 0) petit2(g, "Ajouter ici", X + i % 3 * (w + 5), 34 + i / 3 * 27, w, dire("poser"));
 		if (!m.isEmpty()) { petit(g, oter ? "Terminé" : "Supprimer", X + W - 62, 13, 62, CLAIR, SABLE, () -> oter = !oter); }
 		String[][] t = {{"lieux", "Lieux publics", "Spawn, marché", "lieux"}, {"piece", "Boutique", "Vendre, acheter", "boutique"}, {"parcelle", "Parcelles", "Protéger ton terrain", "parcelles"},
-			{"pioche", "Métiers et quêtes", "3 quêtes par jour", "quetes"}, {"epee", "Duels", "1 contre 1, avec mise", "duels"}, {"avertir", "Boss", "À plusieurs", "boss"},
+			{"pioche", "Métiers et quêtes", "3 quêtes par jour", "quetes"}, {"epee", "Duels", "1 contre 1, avec mise", "duels"}, {"avertir", "Boss et Cryptes", "À plusieurs", "boss"},
 			{"ramener", "Rejoindre un ami", n("amis") + " en ligne", "amis"}, {"grade", "Grades", "Comment progresser", "grades"}, {"livre", "Règles et aide", "Commandes utiles", "regles"}};
 		int[] c = {0xFF7B5637, OCRE, MOUSSE, 0xFF8F8A80, VIF, 0xFF8D6CC0, VERT, AMBRE, GIVRE};
 		int haut = 94, h = (H - haut - 14 - 10) / 3;
@@ -221,6 +222,7 @@ final class EcranMenu extends Ecran {
 
 	private void boss(GuiGraphicsExtractor g) {
 		titre(g, "Boss");
+		petit(g, "Les Cryptes", X + W - 90, 14, 90, MOUSSE, 0xFFFFFFFF, dire("ouvrir cryptes"));
 		String ph = s("phase");
 		int t = n("temps");
 		boolean ins = o.get("inscrit").getAsBoolean();
@@ -250,6 +252,47 @@ final class EcranMenu extends Ecran {
 		String[] l = {"Un carré fait 16 blocs sur 16, du sol au ciel.", "Chez toi, les autres ne peuvent ni casser ni ouvrir tes coffres.", "Sur la carte (touche M), clic droit pour en protéger plusieurs.",
 			"Pour laisser entrer un ami, crée un groupe :", "/openpac-parties create, puis /openpac-parties member invite Pseudo"};
 		for (int i = 0; i < l.length; i++) texte(g, l[i], X, 140 + i * 16, i == 4 ? AMBRE : CREME);
+	}
+
+	private void cryptes(GuiGraphicsExtractor g) {
+		titre(g, "Les Cryptes");
+		droite(g, "Finies : " + n("finies"), X + W, 18, SABLE);
+		boolean dedans = o.get("dedans").getAsBoolean(), inscrit = o.get("inscrit").getAsBoolean();
+		String chef = s("chef");
+		if (dedans) {
+			bloc(g, X, 38, W, 60, BOIS);
+			texte(g, "Tu es dans les Cryptes.", X + 12, 50, CREME);
+			petit(g, "Abandonner", X + 12, 70, 120, ROUGE, 0xFFFFFFFF, partir("crypte quitter"));
+			return;
+		}
+		String[][] l = {{"facile", "Facile", "Équipement en fer", "300 pièces", "Ambrine", "cabane:brut_ambrine"}, {"normal", "Normal", "Équipement en diamant", "700 pièces", "Givrine, livre enchanté", "cabane:brut_givrine"}, {"cauchemar", "Cauchemar", "Netherite et bonne équipe", "1 500 pièces", "Astrium, livre, trophée", "cabane:brut_astrium"}};
+		int[] c = {MOUSSE, OCRE, VIF};
+		int w = (W - 10) / 3;
+		for (int i = 0; i < 3; i++) {
+			int x = X + i * (w + 5);
+			bloc(g, x, 38, w, 122, BOIS);
+			bloc(g, x, 38, w, 3, c[i]);
+			grand(g, l[i][1], x + 8, 48, 1.3f, CREME);
+			texte(g, couper(l[i][2], w - 12), x + 8, 66, SABLE);
+			icone(g, "piece", x + 8, 82, 11);
+			texte(g, l[i][3], x + 24, 84, AMBRE);
+			g.item(objet(l[i][5]), x + 5, 96);
+			texte(g, couper(l[i][4], w - 28), x + 24, 101, CREME);
+			texte(g, o.getAsJsonObject("faites").get(l[i][0]).getAsBoolean() ? "Déjà fait aujourd'hui" : "", x + 8, 120, VERT);
+			petit(g, "Former l'équipe", x + 8, 138, w - 16, AMBRE, ENCRE, chef.isEmpty() ? dire("crypte " + l[i][0]) : null);
+		}
+		if (!chef.isEmpty()) {
+			bloc(g, X, 168, W, 40, CLAIR);
+			texte(g, "Équipe de " + chef + ", " + s("niveau") + " : " + n("equipe") + " sur 4", X + 10, 175, CREME);
+			texte(g, "Départ dans " + n("temps") + " secondes", X + 10, 190, SABLE);
+			if (!inscrit) petit(g, "Rejoindre", X + W - 100, 180, 90, AMBRE, ENCRE, dire("crypte rejoindre"));
+			else {
+				petit(g, "Quitter", X + W - 74, 180, 64, BOIS, CREME, dire("crypte quitter"));
+				if (minecraft.player != null && chef.equals(minecraft.player.getGameProfile().name())) petit(g, "Partir", X + W - 146, 180, 66, AMBRE, ENCRE, partir("crypte partir"));
+			}
+		}
+		String[] t = {"Cinq salles à la suite : le hall, le nid, le pont de lave,", "la crypte gelée et le Seigneur des Cryptes.", "Trois vies chacun. Tu y vas avec tes affaires et tu ne les perds jamais.", "Butin entier une fois par jour et par niveau."};
+		for (int i = 0; i < t.length; i++) texte(g, t[i], X, 220 + i * 15, i < 3 ? CREME : SABLE);
 	}
 
 	private void broyeur(GuiGraphicsExtractor g) {

@@ -39,6 +39,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.setScreen(() -> null);
 			essaiMinerais(c, s, moi);
 			essaiSpawn(c, s, moi);
+			essaiCryptes(c, s, moi);
 			// Un boss complet : on y va, on tombe, et tout doit être rendu.
 			int avant = c.computeOnClient(m -> m.player.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT));
 			c.runOnClient(m -> m.player.connection.sendCommand("boss"));
@@ -199,6 +200,71 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		var pos = new net.minecraft.core.BlockPos(x, -59, 5);
 		var vise = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.NORTH, pos, false);
 		p.level().getBlockState(pos).useWithoutItem(p.level(), p, vise);
+	}
+
+	/** Une Crypte entière, salle par salle, jusqu'au butin. */
+	private static void essaiCryptes(ClientGameTestContext c, TestSingleplayerContext s, String moi) {
+		var srv = s.getServer();
+		int fer = compter(c, net.minecraft.world.item.Items.IRON_INGOT);
+		c.runOnClient(m -> CabaneClient.envoyer("ouvrir cryptes"));
+		c.waitForScreen(EcranMenu.class);
+		c.runOnClient(m -> CabaneClient.envoyer("crypte facile"));
+		c.waitTicks(30);
+		c.takeScreenshot("cryptes-menu");
+		c.runOnClient(m -> CabaneClient.envoyer("crypte partir"));
+		c.setScreen(() -> null);
+		c.waitTicks(80);
+		s.getConnection().waitForChunksRender();
+		srv.runCommand("effect give " + moi + " resistance 600 4 true");
+		c.waitTicks(80);
+		c.takeScreenshot("cryptes-1-hall");
+		// Le joueur entre dans la salle, on la photographie, on la vide, la grille doit s'ouvrir.
+		tuer(c, srv); c.waitTicks(100); tuer(c, srv); c.waitTicks(60);
+		srv.runOnServer(m -> verifier(m.getLevel(m.getPlayerList().getPlayers().get(0).level().dimension()).getBlockState(new net.minecraft.core.BlockPos(8, 66, 4000)).isAir(), "grille du hall fermée"));
+		aller(c, s, moi, 14.5, 0.5, -90);
+		c.waitTicks(130);
+		c.takeScreenshot("cryptes-2-nid");
+		srv.runOnServer(m -> {
+			var p = m.getPlayerList().getPlayers().get(0);
+			for (int[] n : new int[][] {{17, -4}, {25, -3}, {20, 4}}) for (int i = 0; i < 4; i++)
+				net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.core.BlockPos(n[0], 65, 4000 + n[1]), net.minecraft.core.Direction.UP);
+		});
+		tuer(c, srv); c.waitTicks(60);
+		aller(c, s, moi, 21.5, -11.5, 180);
+		c.waitTicks(20);
+		c.takeScreenshot("cryptes-3-pont");
+		// Tomber dans la lave ramène au début de la salle.
+		aller(c, s, moi, 25.5, -25.5, 180);
+		c.waitTicks(60);
+		verifier(c.computeOnClient(m -> m.player.getZ()) > 4000 - 14, "la lave du pont ne ramène pas");
+		aller(c, s, moi, 27.5, -20.5, -90);
+		c.waitTicks(60);
+		aller(c, s, moi, 35.5, -20.5, -90);
+		c.waitTicks(40);
+		c.takeScreenshot("cryptes-4-gelee");
+		// Perdre une vie : on reste dans la Crypte, soigné.
+		srv.runCommand("effect clear " + moi);
+		srv.runCommand("damage " + moi + " 1000 minecraft:generic");
+		c.waitTicks(10);
+		srv.runCommand("effect give " + moi + " resistance 600 4 true");
+		verifier(c.computeOnClient(m -> m.level.dimension().identifier().toString()).equals("cabane:arenes") && c.computeOnClient(m -> m.player.getHealth()) > 15, "une chute fait sortir");
+		c.waitTicks(80);
+		tuer(c, srv); c.waitTicks(60);
+		aller(c, s, moi, 45.5, -39.5, 180);
+		c.waitTicks(50);
+		c.takeScreenshot("cryptes-5-trone");
+		c.waitTicks(60);
+		tuer(c, srv); c.waitTicks(80);
+		verifier(c.computeOnClient(m -> m.level.dimension().identifier().toString()).equals("minecraft:overworld"), "pas sorti des Cryptes");
+		verifier(compter(c, it("cabane:brut_ambrine")) >= 8 && compter(c, net.minecraft.world.item.Items.IRON_INGOT) == fer, "butin des Cryptes");
+	}
+
+	private static void tuer(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) { s.runCommand("execute in cabane:arenes positioned 20 66 3980 run kill @e[type=!player,distance=..120]"); }
+
+	private static void aller(ClientGameTestContext c, TestSingleplayerContext s, String moi, double x, double z, int yaw) {
+		s.getServer().runCommand("execute in cabane:arenes run tp " + moi + " " + x + " 65 " + (4000 + z) + " " + yaw + " 5");
+		c.waitTicks(5);
+		s.getConnection().waitForChunksRender();
 	}
 
 	/** L'île du spawn et sa zone sûre. */
