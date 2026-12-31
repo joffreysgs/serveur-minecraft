@@ -26,8 +26,9 @@ C="$PWD/mod/commandes.txt"; D="$PWD/rapport"; cd /tmp/srv; : > sortie.txt
 R=$?; echo "code $R" >> sortie.txt; tail -c 90000 sortie.txt > "$D/serveur.txt"; cp world/cabane.json "$D/" 2>/dev/null; cp -r crash-reports "$D/" 2>/dev/null
 grep -q 'Serveur pr' sortie.txt && ! grep -qE 'Exception|Encountered an unexpected|Unknown or incomplete' sortie.txt && [ $R = 0 ];;
 joueur)
-timeout 840 xvfb-run -a ./gradlew runClientGameTest --console=plain > ../rapport/jeu.txt 2>&1; R=$?
+sudo apt-get update -qq; sudo apt-get install -y -qq mesa-vulkan-drivers xvfb > /dev/null
+timeout 840 ./gradlew essaiEnJeu --console=plain > ../rapport/jeu.txt 2>&1; R=$?
 tail -c 90000 ../rapport/jeu.txt > ../rapport/j && mv ../rapport/j ../rapport/jeu.txt; echo "code $R" >> ../rapport/jeu.txt
-find . -path '*screenshots*' -name '*.png' -exec cp {} ../rapport/ \;
+find build -path '*screenshots*' -name '*.png' -exec cp {} ../rapport/ \;
 exit $R;;
 esac

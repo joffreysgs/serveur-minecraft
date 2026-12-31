@@ -25,17 +25,9 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-}
-
-fabricApi {
-	configureTests {
-		createSourceSet = false
-		enableGameTests = false
-		enableClientGameTests = true
-		eula = true
-	}
 }
 
 processResources {
@@ -61,6 +53,12 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
+
+tasks.register("essaiEnJeu", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	jvmArgs.add("-Dfabric.client.gametest")
+	jvmArgs.add("-Drenderpearl.vulkan.allowcpudevice=true")
+	useXVFB = true
+}
 
 // Sert à consulter les classes du jeu dans les essais.
 tasks.register("chemin") {
