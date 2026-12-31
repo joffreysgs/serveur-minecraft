@@ -192,7 +192,7 @@ public final class Zone {
 		for (Places.Place k : Places.COINS) etiquette(k.nom(), cx + k.x(), cy + k.y() + 7, cz + k.z());
 		for (Places.Place k : Places.PNJ) {
 			String[] n = k.nom().split("/");
-			Outils.run(ici + "summon cabane:" + n[0] + " " + (cx + k.x()) + ".5 " + (cy + k.y()) + " " + (cz + k.z()) + ".5 {PersistenceRequired:1b,Rotation:[" + k.a() + "f,0f],Tags:[\"cabane_pnj\",\"page_" + k.page() + "\"],CustomNameVisible:1b,CustomName:" + Outils.json(n[1], "#ffcf70") + "}");
+			Outils.run(ici + "summon cabane:" + n[0] + " " + (cx + k.x() + .5) + " " + (cy + k.y()) + " " + (cz + k.z() + .5) + " {PersistenceRequired:1b,Rotation:[" + k.a() + "f,0f],Tags:[\"cabane_pnj\",\"page_" + k.page() + "\"],CustomNameVisible:1b,CustomName:" + Outils.json(n[1], "#ffcf70") + "}");
 		}
 		etiquette("Remonter au spawn", cx, sol + 3, cz);
 		Cabane.LOG.info("Île du spawn construite en {} {} {}, socle à {}, en {} ms", cx, cy, cz, sol, System.currentTimeMillis() - t);

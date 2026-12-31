@@ -513,6 +513,11 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		c.takeScreenshot("cryptes-2-nid-" + niveau);
 		// De vrais clics, comme un joueur : appeler le serveur directement avait caché que le jeu n'envoie rien en mode aventure.
 		verifier(c.computeOnClient(m -> m.gameMode.getPlayerMode().getName()).equals("adventure"), "pas en aventure dans les Cryptes");
+		srv.runOnServer(m -> {
+			var p = m.getPlayerList().getPlayers().get(0);
+			int n = p.level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, p.getBoundingBox().inflate(40), x -> x.entityTags().contains("cabane_nid")).size();
+			verifier(n == 6, "nids : " + n + " entités au lieu de 6");
+		});
 		for (int[] n : new int[][] {{-6, -40}, {6, -42}, {7, -32}}) {
 			double l = Math.hypot(n[0], n[1] + 37), x = n[0] + .5 - n[0] / l * 2, z = 5000 + n[1] + .5 - (n[1] + 37) / l * 2;
 			var nid = new net.minecraft.core.BlockPos(n[0], 57, 5000 + n[1]);
@@ -520,6 +525,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 				tuer(c, srv);
 				srv.runCommand("execute in cabane:arenes run tp " + moi + " " + x + " 57 " + z + " facing " + (n[0] + .5) + " 56 " + (5000 + n[1] + .5));
 				c.waitTicks(4);
+				if (i == 0) c.takeScreenshot("nid-vise");
 				c.getInput().pressKey(o -> o.keyAttack);
 				c.waitTicks(9);
 			}

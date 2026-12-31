@@ -129,7 +129,7 @@ final class Cryptes {
 			BlockPos b = new BlockPos(e.cx() + n[0], Y + n[1], Z + n[2]);
 			run("setblock " + b.getX() + " " + b.getY() + " " + b.getZ() + " minecraft:spawner");
 			// En mode aventure, le jeu n'envoie pas les coups sur un bloc : c'est cette boîte invisible qu'on frappe.
-			run("summon minecraft:interaction " + b.getX() + ".5 " + b.getY() + " " + b.getZ() + ".5 {width:1.2f,height:1.15f,response:1b,Tags:[\"cabane_nid\"]}");
+			run("summon minecraft:interaction " + (b.getX() + .5) + " " + b.getY() + " " + (b.getZ() + .5) + " {width:1.2f,height:1.15f,response:1b,Tags:[\"cabane_nid\"]}");
 			// Son contour brille à travers le décor, et plus aucune toile ne prend les coups à sa place.
 			run("summon minecraft:block_display " + b.getX() + " " + b.getY() + " " + b.getZ() + " {block_state:{Name:\"minecraft:spawner\"},Glowing:1b,glow_color_override:11692031,Tags:[\"cabane_nid\"]}");
 			run("fill " + (b.getX() - 3) + " " + b.getY() + " " + (b.getZ() - 3) + " " + (b.getX() + 3) + " " + (b.getY() + 3) + " " + (b.getZ() + 3) + " minecraft:air replace minecraft:cobweb");
@@ -158,7 +158,7 @@ final class Cryptes {
 
 	private static void revenir(Equipe e, ServerPlayer p) {
 		int n = Math.max(0, e.salle), t[] = Places.RETOURS[n];
-		run("tp " + Outils.nom(p) + " " + (e.cx() + t[0]) + ".5 " + (Y + t[1]) + " " + (Z + t[2]) + ".5 " + SALLES[n].yaw + " 0");
+		run("tp " + Outils.nom(p) + " " + (e.cx() + t[0] + .5) + " " + (Y + t[1]) + " " + (Z + t[2] + .5) + " " + SALLES[n].yaw + " 0");
 	}
 
 	private static List<Mob> monstres(Equipe e) { return Arene.monde().getEntitiesOfClass(Mob.class, e.zone(), LivingEntity::isAlive); }
@@ -240,7 +240,7 @@ final class Cryptes {
 			case 1 -> {
 				if (e.depuis % 5 == 1 && m.size() < 3 + 2 * n + plus) {
 					int i = 0;
-					for (BlockPos q : e.nids.keySet()) { run("particle minecraft:witch " + q.getX() + ".5 " + (q.getY() + 1) + " " + q.getZ() + ".5 0.4 0.4 0.4 0.02 20"); monstre(e, "araignee", 1, i++); }
+					for (BlockPos q : e.nids.keySet()) { run("particle minecraft:witch " + (q.getX() + .5) + " " + (q.getY() + 1) + " " + (q.getZ() + .5) + " 0.4 0.4 0.4 0.02 20"); monstre(e, "araignee", 1, i++); }
 				}
 				if (e.depuis == 1) for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Frappe chaque nid " + coups(e) + " fois pour le casser.");
 				fini = e.nids.isEmpty() && m.isEmpty();
@@ -319,7 +319,7 @@ final class Cryptes {
 	/** Le n-ième point d'apparition d'une salle, dans le repère du monde. */
 	private static String place(Equipe e, int salle, int n) {
 		int[] a = Places.APPARITIONS[salle][n % Places.APPARITIONS[salle].length];
-		return (e.cx() + a[0]) + ".5 " + (Y + a[1]) + " " + (Z + a[2]) + ".5";
+		return (e.cx() + a[0] + .5) + " " + (Y + a[1]) + " " + (Z + a[2] + .5);
 	}
 
 	private static void monstre(Equipe e, String type, int salle, int n) {
