@@ -235,7 +235,7 @@ final class Cryptes {
 			case 1 -> {
 				if (e.depuis % 5 == 1 && m.size() < 3 + 2 * n + plus) {
 					int i = 0;
-					for (BlockPos b : e.nids.keySet()) { run("particle minecraft:witch " + b.getX() + ".5 " + (b.getY() + 1) + " " + b.getZ() + ".5 0.4 0.4 0.4 0.02 20"); monstre(e, "araignee", 1, i++); }
+					for (BlockPos q : e.nids.keySet()) { run("particle minecraft:witch " + q.getX() + ".5 " + (q.getY() + 1) + " " + q.getZ() + ".5 0.4 0.4 0.4 0.02 20"); monstre(e, "araignee", 1, i++); }
 				}
 				if (e.depuis == 1) for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Frappe chaque nid " + coups(e) + " fois pour le casser.");
 				fini = e.nids.isEmpty() && m.isEmpty();
