@@ -13,6 +13,9 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
@@ -21,25 +24,27 @@ import net.minecraft.world.phys.AABB;
 
 /** Les Cryptes : cinq salles, une équipe de 1 à 4, chacune dans sa propre copie. On y perd des vies, jamais ses objets. */
 final class Cryptes {
-	record Niveau(String id, String nom, double vie, double degats, int pieces, String metal, int bruts, String couleur) {}
+	/** renfort : vagues et gardes en plus. */
+	record Niveau(String id, String nom, double vie, double degats, int renfort, int pieces, String metal, int bruts, String couleur) {}
 
-	static final List<Niveau> NIVEAUX = List.of(new Niveau("facile", "Facile", 1, 1, 300, "ambrine", 8, "#8fc255"), new Niveau("normal", "Normal", 1.8, 1.6, 700, "givrine", 5, "#ffb84a"), new Niveau("cauchemar", "Cauchemar", 3, 2.4, 1500, "astrium", 3, "#d5573f"));
+	static final List<Niveau> NIVEAUX = List.of(new Niveau("facile", "Facile", 2, 1.7, 1, 300, "ambrine", 8, "#8fc255"), new Niveau("normal", "Normal", 3.2, 2.6, 2, 700, "givrine", 5, "#ffb84a"), new Niveau("cauchemar", "Cauchemar", 5, 3.8, 3, 1500, "astrium", 3, "#d5573f"));
 
 	/** Regard au retour dans la salle, et boîte où se ferme la grille vers la suivante. Les autres repères sont dans Places. */
 	private record Salle(String nom, int yaw, int[] grille) {}
 	private static final Salle[] SALLES = {
 		new Salle("Le hall des gardes", 180, new int[] {-2, -2, -16, 2, 6, -16}), new Salle("Le nid de cristal", 180, new int[] {14, -7, -38, 14, 0, -34}), new Salle("Le pont de lave", -90, new int[] {40, -8, -47, 44, 0, -47}),
 		new Salle("La crypte gelée", 180, new int[] {28, -14, -76, 28, -6, -72}), new Salle("La salle du trône", 90, null)};
-	private static final int PLACES = 4, MAX = 4, VIES = 3, DUREE = 30 * 60, Z = 5000, Y = Arene.SOL - 1;
+	private static final int PLACES = 4, MAX = 4, VIES = 3, DUREE = 40 * 60, Z = 5000, Y = Arene.SOL - 1;
 	private static final Random hasard = new Random();
 
 	private static final class Equipe {
 		int place, salle = -1, temps = 30, depuis, vague;
 		Niveau niveau;
-		boolean partie, releve;
+		boolean partie, releve, protege;
 		String chef, boss;
 		final Map<ServerPlayer, Integer> vies = new LinkedHashMap<>();
-		final Map<BlockPos, Integer> nids = new HashMap<>();
+		/** Coups encore à donner, et moment du dernier. */
+		final Map<BlockPos, int[]> nids = new HashMap<>();
 
 		int cx() { return place * 300; }
 
@@ -123,7 +128,9 @@ final class Cryptes {
 		for (int[] n : Places.NIDS) {
 			BlockPos b = new BlockPos(e.cx() + n[0], Y + n[1], Z + n[2]);
 			run("setblock " + b.getX() + " " + b.getY() + " " + b.getZ() + " minecraft:spawner");
-			e.nids.put(b, 4);
+			// En mode aventure, le jeu n'envoie pas les coups sur un bloc : c'est cette boîte invisible qu'on frappe.
+			run("summon minecraft:interaction " + b.getX() + ".5 " + b.getY() + " " + b.getZ() + ".5 {width:1.2f,height:1.15f,response:1b,Tags:[\"cabane_nid\"]}");
+			e.nids.put(b, new int[] {coups(e), 0});
 		}
 		e.partie = true;
 		e.temps = DUREE;
@@ -140,6 +147,7 @@ final class Cryptes {
 
 	private static void nettoyer(Equipe e) {
 		for (Mob m : Arene.monde().getEntitiesOfClass(Mob.class, e.zone(), m -> true)) m.discard();
+		for (Interaction i : Arene.monde().getEntitiesOfClass(Interaction.class, e.zone(), i -> true)) i.discard();
 		e.boss = null;
 	}
 
@@ -168,39 +176,89 @@ final class Cryptes {
 		}
 	}
 
+	private static int coups(Equipe e) { return 4 + 2 * e.niveau.renfort; }
+
+	/** Des monstres par vagues : la suivante arrive quand la précédente est tombée. Vrai quand toutes le sont. */
+	private static boolean vagues(Equipe e, List<Mob> m, String type, int combien, int total) {
+		if (!m.isEmpty() || e.depuis < (e.vague == 0 ? 0 : 3)) return false;
+		if (e.vague >= total) return true;
+		for (int i = 0; i < combien; i++) monstre(e, type, e.salle, i);
+		if (++e.vague > 1) Outils.titre(e.tous(), "", "Vague " + e.vague + " sur " + total, "#ffb84a");
+		e.depuis = 1;
+		return false;
+	}
+
+	/** Le boss de la salle, ou nul. Tant qu'un de ses gardes vit, rien ne le blesse. Les derniers monstres brillent, pour ne pas les chercher. */
+	private static Mob chef(Equipe e, List<Mob> m) {
+		Mob b = null;
+		for (Mob x : m) if (x.entityTags().contains("cabane_gardien" + e.place)) b = x;
+		boolean protege = b != null && m.size() > 1;
+		for (Mob x : m) if (x != b && (protege || m.size() < 4)) x.addEffect(new MobEffectInstance(MobEffects.GLOWING, 25, 0, false, false));
+		if (protege) {
+			b.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 25, 4, false, false));
+			run("execute at @e[tag=cabane_gardien" + e.place + ",limit=1] run particle minecraft:enchanted_hit ~ ~1.5 ~ 0.8 1 0.8 0 30");
+		}
+		if (protege != e.protege) {
+			e.protege = protege;
+			if (b != null) Outils.titre(e.tous(), protege ? e.boss : "", protege ? "Ses gardes le protègent : tue-les" : "Il n'est plus protégé", "#8fe8ff");
+		}
+		return b;
+	}
+
+	/** Une onde autour du boss : le sol prévient deux secondes avant, puis elle traverse l'armure. */
+	private static void onde(Equipe e, int periode, int rayon, double degats, String particule, String effet) {
+		int t = e.depuis % periode;
+		String boss = "@e[tag=cabane_gardien" + e.place + ",limit=1]", ou = "execute at " + boss + " run ", cible = e.tous().replace("]", ",distance=.." + rayon + "]");
+		if (t >= periode - 2) {
+			run(ou + String.format(Locale.ROOT, "particle minecraft:%s ~ ~0.2 ~ %.1f 0 %.1f 0 200 force", particule, rayon * .45, rayon * .45));
+			run(ou + "playsound minecraft:block.beacon.power_select hostile @a ~ ~ ~ 1 " + (t == periode - 2 ? "0.6" : "1"));
+		}
+		if (t != 0) return;
+		run(ou + "particle minecraft:explosion ~ ~1 ~ 3 0.3 3 0 20 force");
+		run(ou + "playsound minecraft:entity.generic.explode hostile @a ~ ~ ~ 1 0.6");
+		run(ou + "execute as " + cible + " run damage @s " + Math.round(degats * e.niveau.degats) + " minecraft:indirect_magic by " + boss);
+		run(ou + "effect give " + cible + " " + effet);
+	}
+
 	private static void salle(Equipe e) {
 		boolean fini = false;
-		int n = e.vies.size();
+		int n = e.vies.size(), plus = e.niveau.renfort;
 		List<Mob> m = monstres(e);
+		Mob b = chef(e, m);
 		switch (e.salle) {
 			case 0 -> {
-				if (e.depuis == 0 || e.vague == 1 && m.isEmpty() && e.depuis > 3) {
-					for (int i = 0; i < 2 + n; i++) monstre(e, "garde", 0, i);
-					if (e.vague == 0) for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Leur bouclier pare devant : frappe les gardes dans le dos.");
-					e.vague++;
-					e.depuis = 1;
-				} else fini = e.vague == 2 && m.isEmpty() && e.depuis > 3;
+				int avant = e.vague;
+				fini = vagues(e, m, "garde", 2 + n + plus / 2, 2 + plus);
+				if (e.vague > avant && avant == 0) for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Leur bouclier pare devant : frappe les gardes dans le dos.");
+				if (e.vague > avant && e.vague == 2 + plus) gardien(e, "Le Capitaine des gardes", "garde", 70, 6, 0, "#ffb84a");
 			}
 			case 1 -> {
-				if (e.depuis % 5 == 1 && m.size() < 3 + 2 * n) {
+				if (e.depuis % 5 == 1 && m.size() < 3 + 2 * n + plus) {
 					int i = 0;
 					for (BlockPos b : e.nids.keySet()) { run("particle minecraft:witch " + b.getX() + ".5 " + (b.getY() + 1) + " " + b.getZ() + ".5 0.4 0.4 0.4 0.02 20"); monstre(e, "araignee", 1, i++); }
 				}
-				if (e.depuis == 1) for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Frappe quatre fois chaque nid pour le casser.");
+				if (e.depuis == 1) for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Frappe chaque nid " + coups(e) + " fois pour le casser.");
 				fini = e.nids.isEmpty() && m.isEmpty();
 			}
 			case 2 -> {
-				if (e.depuis == 1) for (int i = 0; i < 2 + n; i++) monstre(e, "spectre", 2, i);
-				for (ServerPlayer p : e.vies.keySet()) if (p.getX() > e.cx() + 38 && p.getZ() < Z - 40 && p.onGround()) fini = true;
+				// Un spectre tombé du pont serait hors d'atteinte, et la salle impossible à finir.
+				for (Mob x : m) if (x.getY() < Y - 7.3) { int[] a = Places.APPARITIONS[2][0]; x.teleportTo(e.cx() + a[0] + .5, Y + a[1], Z + a[2] + .5); }
+				if (e.vague == 0) for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Tue tous les spectres, puis passe le pont.");
+				if (vagues(e, m, "spectre", 2 + n, 1 + plus)) for (ServerPlayer p : e.vies.keySet()) if (p.getX() > e.cx() + 38 && p.getZ() < Z - 40 && p.onGround()) fini = true;
 			}
 			case 3 -> {
 				if (e.depuis == 1) {
 					gardien(e, "Le Gardien gelé", "gardien", 190, 7, 3, "#8fe8ff");
 					for (int i = 0; i < n; i++) monstre(e, "garde", 3, 1 + i);
+					for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Quand le sol brille autour d'un boss, recule : son onde traverse l'armure.");
+				}
+				if (b != null) {
+					if (e.vague == 0 && b.getHealth() < b.getMaxHealth() / 2) { e.vague = 1; for (int i = 0; i < n + plus; i++) monstre(e, "garde", 3, 1 + i); }
+					onde(e, 7, 7, 4, "snowflake", "minecraft:slowness 3 2 true");
 				}
 				fini = e.depuis > 4 && m.isEmpty();
 			}
-			default -> trone(e, m, n);
+			default -> trone(e, b, n);
 		}
 		if (!fini) return;
 		e.boss = null;
@@ -214,7 +272,7 @@ final class Cryptes {
 		Outils.son(e.tous(), "block.iron_door.open");
 	}
 
-	private static void trone(Equipe e, List<Mob> m, int n) {
+	private static void trone(Equipe e, Mob b, int n) {
 		// Le boss attend que quelqu'un entre.
 		if (e.vague == 0) {
 			for (ServerPlayer p : e.vies.keySet()) if (p.getX() < e.cx() + 11 && p.getY() < Y - 14) e.vague = 1;
@@ -225,15 +283,14 @@ final class Cryptes {
 			}
 			return;
 		}
-		LivingEntity b = null;
-		for (Mob x : m) if (x.entityTags().contains("cabane_gardien" + e.place)) b = x;
 		if (b == null) {
 			if (e.depuis <= 3) return;
-			// Il se relève une fois, avec un tiers de sa vie.
+			// Il se relève une fois, avec la moitié de sa vie, et rappelle ses gardes.
 			if (e.releve) { finir(e, true); return; }
 			e.releve = true;
 			e.depuis = 1;
-			gardien(e, "Le Seigneur des Cryptes", "seigneur", 135, 11, 4, "#b26bff");
+			e.vague = 1;
+			gardien(e, "Le Seigneur des Cryptes", "seigneur", 200, 11, 4, "#b26bff");
 			Outils.titre(e.tous(), "", "Il se relève", "#b26bff");
 			Outils.son(e.tous(), "entity.wither.spawn");
 			return;
@@ -242,16 +299,12 @@ final class Cryptes {
 		if (palier > e.vague) {
 			e.vague = palier;
 			Outils.titre(e.tous(), "", palier == 3 ? "Il enrage" : "Il appelle ses gardes", "#d5573f");
-			for (int i = 0; i < 1 + n; i++) monstre(e, "garde", 4, 1 + i);
+			for (int i = 0; i < n + e.niveau.renfort; i++) monstre(e, "garde", 4, 1 + i);
 			if (palier == 3) run("effect give @e[tag=cabane_gardien" + e.place + "] minecraft:speed infinite 0 true");
 		}
-		if (e.depuis % 8 == 0) {
-			String ou = "execute as @e[tag=cabane_gardien" + e.place + ",limit=1] at @s run ";
-			run(ou + "particle minecraft:explosion ~ ~1 ~ 3 0.3 3 0 20 force");
-			run(ou + "playsound minecraft:entity.generic.explode hostile @a ~ ~ ~ 1 0.6");
-			run(ou + "execute as " + e.tous().replace("]", ",distance=..6]") + " run damage @s " + Math.round(5 * e.niveau.degats) + " minecraft:mob_attack by @e[tag=cabane_gardien" + e.place + ",limit=1]");
-			run(ou + "effect give " + e.tous().replace("]", ",distance=..6]") + " minecraft:levitation 1 5 true");
-		}
+		// Fuir ou se cacher ne sert à rien : il surgit sur quelqu'un.
+		if (e.vague > 1 && e.depuis % 8 == 3) { run("tp @e[tag=cabane_gardien" + e.place + ",limit=1] " + e.tous().replace("@a", "@r")); Outils.son(e.tous(), "entity.enderman.teleport"); }
+		onde(e, 8, 6, 5, "witch", "minecraft:levitation 1 5 true");
 	}
 
 	private static String attribut(String nom, double v) { return String.format(Locale.ROOT, "{id:\"minecraft:%s\",base:%.2fd}", nom, v); }
@@ -271,9 +324,12 @@ final class Cryptes {
 	}
 
 	private static void gardien(Equipe e, String nom, String type, int vie, double degats, int salle, String couleur) {
-		int pv = (int) Math.min(1000, vie * e.niveau.vie * (1 + 0.45 * (e.vies.size() - 1)));
+		double voulu = vie * e.niveau.vie * (1 + 0.45 * (e.vies.size() - 1));
+		int pv = (int) Math.min(1000, voulu), dur = (int) Math.min(3, Math.round((1 - pv / voulu) * 5));
 		e.boss = nom;
 		run("summon cabane:" + type + " " + place(e, salle, 0) + " {Tags:[\"cabane_gardien" + e.place + "\"],PersistenceRequired:1b,CustomName:" + Outils.json(nom, couleur) + ",Health:" + pv + "f,attributes:[" + attribut("max_health", pv) + "," + attribut("attack_damage", degats * e.niveau.degats) + "," + attribut("follow_range", 50) + "," + attribut("knockback_resistance", 0.8) + "]}");
+		// shortcut: le jeu plafonne la vie à 1024, le reste devient de la résistance, 60 % au plus. À revoir si un boss dépasse 2500.
+		if (dur > 0) run("effect give @e[tag=cabane_gardien" + e.place + "] minecraft:resistance infinite " + (dur - 1) + " true");
 		Outils.titre(e.tous(), nom, "", couleur);
 	}
 
@@ -310,13 +366,20 @@ final class Cryptes {
 	static boolean frapper(ServerPlayer p, BlockPos pos) {
 		Equipe e = de(p);
 		if (e == null || !e.partie || !e.nids.containsKey(pos)) return false;
-		int reste = e.nids.merge(pos, -1, Integer::sum);
+		// Un coup compte par demi-seconde : cliquer comme un fou ne suffit pas.
+		int[] nid = e.nids.get(pos);
+		int t = Outils.serveur.getTickCount();
+		if (t - nid[1] < 10) return true;
+		nid[1] = t;
+		int reste = --nid[0];
 		String ou = pos.getX() + " " + pos.getY() + " " + pos.getZ();
 		run("particle minecraft:crit " + ou + " 0.6 0.6 0.6 0.1 15");
 		Outils.son(Outils.nom(p), "block.anvil.land");
 		if (reste <= 0) {
 			e.nids.remove(pos);
 			Arene.monde().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+			for (Interaction i : Arene.monde().getEntitiesOfClass(Interaction.class, new AABB(pos), i -> true)) i.discard();
+			for (int i = 0; i <= e.niveau.renfort; i++) monstre(e, "araignee", 1, i);
 			for (ServerPlayer x : e.vies.keySet()) Outils.dire(x, e.nids.isEmpty() ? "Plus de nid. Finis les araignées." : "Nid cassé. Encore " + e.nids.size() + ".");
 		}
 		return true;

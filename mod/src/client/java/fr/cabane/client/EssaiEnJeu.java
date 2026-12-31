@@ -73,7 +73,8 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			essaiMinerais(c, s, moi);
 			essaiSpawn(c, s, moi);
 			essaiCombat(c, s, moi);
-			essaiCryptes(c, s, moi);
+			essaiCryptes(c, s, moi, "facile", "cabane:brut_ambrine", 8);
+			essaiCryptes(c, s, moi, "cauchemar", "cabane:brut_astrium", 3);
 			essaiMetiers(c, s, moi);
 			// Un boss complet : on y va, on tombe, et tout doit être rendu.
 			int avant = c.computeOnClient(m -> m.player.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT));
@@ -475,24 +476,24 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 	}
 
 	/** Une Crypte entière, salle par salle, jusqu'au butin. */
-	private static void essaiCryptes(ClientGameTestContext c, TestSingleplayerContext s, String moi) {
+	private static void essaiCryptes(ClientGameTestContext c, TestSingleplayerContext s, String moi, String niveau, String metal, int combien) {
 		var srv = s.getServer();
+		boolean dur = niveau.equals("cauchemar");
 		int fer = compter(c, net.minecraft.world.item.Items.IRON_INGOT);
 		c.runOnClient(m -> CabaneClient.envoyer("ouvrir cryptes"));
 		c.waitForScreen(EcranMenu.class);
-		c.runOnClient(m -> CabaneClient.envoyer("crypte facile"));
+		c.runOnClient(m -> CabaneClient.envoyer("crypte " + niveau));
 		c.waitTicks(30);
-		c.takeScreenshot("cryptes-menu");
+		c.takeScreenshot("cryptes-menu-" + niveau);
 		c.runOnClient(m -> CabaneClient.envoyer("crypte partir"));
 		c.setScreen(() -> null);
 		c.waitTicks(80);
 		s.getConnection().waitForChunksRender();
 		srv.runCommand("effect give " + moi + " resistance 600 4 true");
 		c.waitTicks(80);
-		c.takeScreenshot("cryptes-1-hall");
+		c.takeScreenshot("cryptes-1-hall-" + niveau);
 		// Le joueur entre dans la salle, on la photographie, on la vide, la grille doit s'ouvrir.
-		tuer(c, srv); c.waitTicks(100); tuer(c, srv); c.waitTicks(60);
-		srv.runOnServer(m -> verifier(m.getLevel(m.getPlayerList().getPlayers().get(0).level().dimension()).getBlockState(new net.minecraft.core.BlockPos(0, 64, 4984)).isAir(), "grille du hall fermée"));
+		ouvrir(c, srv, 0, 64, -16);
 		// Aucun couloir ne donne sur le vide : depuis chaque case où l'on marche, un sol, et un bloc avant de sortir.
 		srv.runOnServer(m -> {
 			var l = m.getPlayerList().getPlayers().get(0).level();
@@ -508,25 +509,42 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		});
 		aller(c, s, moi, .5, 57, -27.5, 180);
 		c.waitTicks(130);
-		c.takeScreenshot("cryptes-2-nid");
-		srv.runOnServer(m -> {
-			var p = m.getPlayerList().getPlayers().get(0);
-			for (int[] n : new int[][] {{-6, -40}, {6, -42}, {7, -32}}) for (int i = 0; i < 4; i++)
-				net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.core.BlockPos(n[0], 57, 5000 + n[1]), net.minecraft.core.Direction.UP);
-		});
-		tuer(c, srv); c.waitTicks(60);
+		c.takeScreenshot("cryptes-2-nid-" + niveau);
+		// De vrais clics, comme un joueur : appeler le serveur directement avait caché que le jeu n'envoie rien en mode aventure.
+		verifier(c.computeOnClient(m -> m.gameMode.getPlayerMode().getName()).equals("adventure"), "pas en aventure dans les Cryptes");
+		for (int[] n : new int[][] {{-6, -40}, {6, -42}, {7, -32}}) {
+			double l = Math.hypot(n[0], n[1] + 37), x = n[0] + .5 - n[0] / l * 2, z = 5000 + n[1] + .5 - (n[1] + 37) / l * 2;
+			var nid = new net.minecraft.core.BlockPos(n[0], 57, 5000 + n[1]);
+			for (int i = 0; i < 25 && !vide(srv, nid); i++) {
+				tuer(c, srv);
+				srv.runCommand("execute in cabane:arenes run tp " + moi + " " + x + " 57 " + z + " facing " + (n[0] + .5) + " 57.6 " + (5000 + n[1] + .5));
+				c.waitTicks(4);
+				c.getInput().pressKey(o -> o.keyAttack);
+				c.waitTicks(9);
+			}
+			verifier(vide(srv, nid), "nid impossible à casser : " + nid);
+		}
+		ouvrir(c, srv, 14, 57, -36);
 		aller(c, s, moi, 21.5, 57, -35.5, -90);
 		c.waitTicks(40);
-		c.takeScreenshot("cryptes-3-pont");
+		c.takeScreenshot("cryptes-3-pont-" + niveau);
+		// Un spectre tombé du pont remonte.
+		srv.runCommand("execute in cabane:arenes run tp @e[type=cabane:spectre,limit=1] 29.5 54.5 4969.5");
+		c.waitTicks(30);
+		srv.runOnServer(m -> verifier(monstres(m).stream().noneMatch(x -> x.getY() < 55.7) && !monstres(m).isEmpty(), "un spectre reste sous le pont"));
 		// Tomber dans la lave ramène au début de la salle.
 		aller(c, s, moi, 29.5, 54.5, -30.5, 180);
 		c.waitTicks(60);
 		verifier(c.computeOnClient(m -> m.player.getX()) < 27 && c.computeOnClient(m -> m.player.getY()) > 56, "la lave du pont ne ramène pas : " + c.computeOnClient(m -> m.player.position().toString()));
 		aller(c, s, moi, 42.5, 57, -41.5, 180);
-		c.waitTicks(60);
+		ouvrir(c, srv, 42, 57, -47);
 		aller(c, s, moi, 42.5, 51, -61.5, 180);
 		c.waitTicks(40);
-		c.takeScreenshot("cryptes-4-gelee");
+		c.takeScreenshot("cryptes-4-gelee-" + niveau);
+		// L'onde du boss part vraiment : une faute dans la commande passerait inaperçue.
+		boolean onde = false;
+		for (int i = 0; i < 400 && !onde; i++) { c.waitTicks(1); onde = srv.computeOnServer(m -> { var d = m.getPlayerList().getPlayers().get(0).getLastDamageSource(); return d != null && d.getMsgId().equals("indirectMagic"); }); }
+		verifier(onde, "aucune onde du Gardien");
 		// Perdre une vie : on reste dans la Crypte, soigné.
 		srv.runCommand("effect clear " + moi);
 		srv.runCommand("damage " + moi + " 1000 minecraft:generic");
@@ -534,20 +552,55 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		srv.runCommand("effect give " + moi + " resistance 600 4 true");
 		verifier(c.computeOnClient(m -> m.level.dimension().identifier().toString()).equals("cabane:arenes") && c.computeOnClient(m -> m.player.getHealth()) > 15, "une chute fait sortir");
 		c.waitTicks(80);
-		tuer(c, srv); c.waitTicks(60);
+		ouvrir(c, srv, 28, 51, -74);
 		aller(c, s, moi, 9.5, 45, -73.5, 90);
 		c.waitTicks(50);
-		c.takeScreenshot("cryptes-5-trone");
+		c.takeScreenshot("cryptes-5-trone-" + niveau);
 		c.waitTicks(60);
+		if (dur) {
+			// Ses gardes le protègent, et sans eux il redevient vulnérable.
+			String mal = "execute in cabane:arenes run damage @e[tag=cabane_gardien0,limit=1] ";
+			srv.runCommand(mal + "1200 minecraft:generic");
+			c.waitTicks(50);
+			c.takeScreenshot("cryptes-5-protege");
+			float avant = vieBoss(srv);
+			verifier(avant < 667 && srv.computeOnServer(m -> monstres(m).size()) == 5, "gardes du Seigneur : " + avant);
+			srv.runCommand(mal + "300 minecraft:generic");
+			c.waitTicks(5);
+			verifier(vieBoss(srv) == avant, "le Seigneur n'est pas protégé");
+			srv.runCommand("kill @e[type=cabane:garde]");
+			c.waitTicks(60);
+			srv.runCommand(mal + "300 minecraft:generic");
+			c.waitTicks(5);
+			verifier(vieBoss(srv) < avant, "le Seigneur reste protégé");
+		}
 		// Il se relève une fois.
 		tuer(c, srv); c.waitTicks(120);
 		verifier(c.computeOnClient(m -> m.level.dimension().identifier().toString()).equals("cabane:arenes"), "le Seigneur ne se relève pas");
 		tuer(c, srv); c.waitTicks(100);
 		verifier(c.computeOnClient(m -> m.level.dimension().identifier().toString()).equals("minecraft:overworld"), "pas sorti des Cryptes");
-		verifier(compter(c, it("cabane:brut_ambrine")) >= 8 && compter(c, net.minecraft.world.item.Items.IRON_INGOT) == fer, "butin des Cryptes");
+		verifier(compter(c, it(metal)) >= combien && compter(c, net.minecraft.world.item.Items.IRON_INGOT) == fer, "butin des Cryptes");
 	}
 
-	private static void tuer(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) { s.runCommand("execute in cabane:arenes positioned 20 56 4962 run kill @e[type=!player,distance=..120]"); }
+	private static void tuer(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) { s.runCommand("execute in cabane:arenes positioned 20 56 4962 run kill @e[type=!player,type=!interaction,distance=..120]"); }
+
+	/** Vide la salle, vague après vague, jusqu'à ce que sa grille s'ouvre. */
+	private static void ouvrir(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, int x, int y, int z) {
+		var grille = new net.minecraft.core.BlockPos(x, y, 5000 + z);
+		for (int i = 0; i < 20 && !vide(s, grille); i++) { tuer(c, s); c.waitTicks(40); }
+		verifier(vide(s, grille), "grille fermée : " + grille);
+	}
+
+	private static boolean vide(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, net.minecraft.core.BlockPos b) { return s.computeOnServer(m -> m.getPlayerList().getPlayers().get(0).level().getBlockState(b).isAir()); }
+
+	private static java.util.List<net.minecraft.world.entity.Mob> monstres(net.minecraft.server.MinecraftServer m) {
+		var p = m.getPlayerList().getPlayers().get(0);
+		return p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(80), net.minecraft.world.entity.LivingEntity::isAlive);
+	}
+
+	private static float vieBoss(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) {
+		return s.computeOnServer(m -> monstres(m).stream().filter(x -> x.entityTags().contains("cabane_gardien0")).findFirst().orElseThrow().getHealth());
+	}
 
 	private static void aller(ClientGameTestContext c, TestSingleplayerContext s, String moi, double x, double y, double z, int yaw) {
 		s.getServer().runCommand("execute in cabane:arenes run tp " + moi + " " + x + " " + y + " " + (5000 + z) + " " + yaw + " 5");

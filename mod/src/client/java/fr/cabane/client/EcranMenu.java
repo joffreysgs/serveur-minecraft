@@ -420,7 +420,7 @@ final class EcranMenu extends Ecran {
 	}
 
 	private void cryptes(GuiGraphicsExtractor g) {
-		bandeau(g, "cryptes", "Les Cryptes", "Cinq salles, deux boss, trois vies. Finies : " + n("finies"));
+		bandeau(g, "cryptes", "Les Cryptes", "Cinq salles, trois boss, trois vies. Finies : " + n("finies"));
 		if (b("dedans")) {
 			plaque(g, C, CORPS, LC, 70, BOIS, VIF, 0xFF161B28);
 			grand(g, "Tu es dans les Cryptes", C + 14, CORPS + 14, 1.4f, CREME);
@@ -428,7 +428,7 @@ final class EcranMenu extends Ecran {
 			return;
 		}
 		String chef = s("chef");
-		String[][] l = {{"facile", "Facile", "Fer ou ambrine", "300", "Ambrine", "cabane:brut_ambrine"}, {"normal", "Normal", "Diamant ou givrine", "700", "Givrine, un livre", "cabane:brut_givrine"}, {"cauchemar", "Cauchemar", "Braisite, en équipe", "1 500", "Astrium, trophée", "cabane:brut_astrium"}};
+		String[][] l = {{"facile", "Facile", "Ambrine ou diamant", "300", "Ambrine", "cabane:brut_ambrine"}, {"normal", "Normal", "Givrine ou braisite", "700", "Givrine, un livre", "cabane:brut_givrine"}, {"cauchemar", "Cauchemar", "Astrium, en équipe", "1 500", "Astrium, trophée", "cabane:brut_astrium"}};
 		int[] c = {VERT, AMBRE, VIF};
 		int w = 134;
 		for (int i = 0; i < 3; i++) {

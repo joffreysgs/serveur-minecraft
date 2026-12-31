@@ -24,6 +24,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -96,6 +97,7 @@ public final class Cabane implements ModInitializer {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, degats) -> !(e instanceof ServerPlayer p && Donnees.de(p).gele) && Zone.degatsPermis(e, source));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, recus, pare) -> { Zone.blesse(e, source); Materiaux.frappe(e, source); Pouvoirs.frappe(e, source); if (e instanceof Enemy && source.getEntity() instanceof ServerPlayer p) Metiers.touche(p, e); });
 		PlayerBlockBreakEvents.BEFORE.register((level, joueur, pos, etat, be) -> !(joueur instanceof ServerPlayer p && Zone.interdit(p, pos)));
+		AttackEntityCallback.EVENT.register((joueur, level, main, cible, vise) -> joueur instanceof ServerPlayer p && cible.entityTags().contains("cabane_nid") && Cryptes.frapper(p, cible.blockPosition()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
 		AttackBlockCallback.EVENT.register((joueur, level, main, pos, face) -> joueur instanceof ServerPlayer p && Cryptes.frapper(p, pos.immutable()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
 		UseBlockCallback.EVENT.register((joueur, level, main, vise) -> joueur instanceof ServerPlayer p && main == InteractionHand.MAIN_HAND && Metiers.recolter(p, vise.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
 		// Les seaux ne passent pas par le bloc visé.
