@@ -130,8 +130,7 @@ final class Cryptes {
 			run("setblock " + b.getX() + " " + b.getY() + " " + b.getZ() + " minecraft:spawner");
 			// En mode aventure, le jeu n'envoie pas les coups sur un bloc : c'est cette boîte invisible qu'on frappe.
 			run("summon minecraft:interaction " + (b.getX() + .5) + " " + b.getY() + " " + (b.getZ() + .5) + " {width:1.2f,height:1.15f,response:1b,Tags:[\"cabane_nid\"]}");
-			// Son contour brille à travers le décor, et plus aucune toile ne prend les coups à sa place.
-			run("summon minecraft:block_display " + b.getX() + " " + b.getY() + " " + b.getZ() + " {block_state:{Name:\"minecraft:spawner\"},Glowing:1b,glow_color_override:11692031,Tags:[\"cabane_nid\"]}");
+			// Plus aucune toile ne prend les coups à sa place.
 			run("fill " + (b.getX() - 3) + " " + b.getY() + " " + (b.getZ() - 3) + " " + (b.getX() + 3) + " " + (b.getY() + 3) + " " + (b.getZ() + 3) + " minecraft:air replace minecraft:cobweb");
 			e.nids.put(b, new int[] {coups(e), 0});
 		}
@@ -238,6 +237,8 @@ final class Cryptes {
 				if (e.vague > avant && e.vague == 2 + plus) gardien(e, "Le Capitaine des gardes", "garde", 70, 6, 0, "#ffb84a");
 			}
 			case 1 -> {
+				// Une colonne de lumière au-dessus de chaque nid, pour le trouver de loin.
+				for (BlockPos q : e.nids.keySet()) run("particle minecraft:end_rod " + (q.getX() + .5) + " " + (q.getY() + 3) + " " + (q.getZ() + .5) + " 0.05 1.2 0.05 0.005 25 force");
 				if (e.depuis % 5 == 1 && m.size() < 3 + 2 * n + plus) {
 					int i = 0;
 					for (BlockPos q : e.nids.keySet()) { run("particle minecraft:witch " + (q.getX() + .5) + " " + (q.getY() + 1) + " " + (q.getZ() + .5) + " 0.4 0.4 0.4 0.02 20"); monstre(e, "araignee", 1, i++); }

@@ -516,7 +516,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		srv.runOnServer(m -> {
 			var p = m.getPlayerList().getPlayers().get(0);
 			int n = p.level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, p.getBoundingBox().inflate(40), x -> x.entityTags().contains("cabane_nid")).size();
-			verifier(n == 6, "nids : " + n + " entités au lieu de 6");
+			verifier(n == 3, "nids : " + n + " au lieu de 3");
 		});
 		for (int[] n : new int[][] {{-6, -40}, {6, -42}, {7, -32}}) {
 			double l = Math.hypot(n[0], n[1] + 37), x = n[0] + .5 - n[0] / l * 2, z = 5000 + n[1] + .5 - (n[1] + 37) / l * 2;
@@ -593,7 +593,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		verifier(compter(c, it(metal)) >= combien && compter(c, net.minecraft.world.item.Items.IRON_INGOT) == fer, "butin des Cryptes");
 	}
 
-	private static void tuer(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) { s.runCommand("execute in cabane:arenes positioned 20 56 4962 run kill @e[type=!player,type=!interaction,type=!block_display,distance=..120]"); }
+	private static void tuer(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) { s.runCommand("execute in cabane:arenes positioned 20 56 4962 run kill @e[type=!player,type=!interaction,distance=..120]"); }
 
 	/** Vide la salle, vague après vague, jusqu'à ce que sa grille s'ouvre. */
 	private static void ouvrir(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, int x, int y, int z) {
