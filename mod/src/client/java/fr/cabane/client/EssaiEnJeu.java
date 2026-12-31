@@ -79,6 +79,9 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		double[] ile = c.computeOnClient(m -> new double[] {Math.floor(m.player.getX()), Math.floor(m.player.getY()) - 1, Math.floor(m.player.getZ()) - 7});
 		int x = (int) ile[0], y = (int) ile[1], z = (int) ile[2];
 		if (y < 140) throw new AssertionError("pas sur l'île : " + y);
+		s.getServer().runCommand("effect clear " + moi);
+		s.getServer().runCommand("effect give " + moi + " instant_health 1 4");
+		c.waitTicks(5);
 		s.getServer().runCommand("damage " + moi + " 8 minecraft:player_attack");
 		s.getServer().runCommand("setblock " + (x + 8) + " " + (y + 1) + " " + z + " minecraft:stone");
 		s.getServer().runCommand("summon minecraft:tnt " + (x + 9) + " " + (y + 1) + " " + z + " {fuse:1}");
