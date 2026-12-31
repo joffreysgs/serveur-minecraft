@@ -154,7 +154,7 @@ public final class Metiers {
 		casserTout(p, tronc, outil);
 		String essence = nom(e).replace("_log", "");
 		BlockPos sol = pos.below();
-		if (!a(p, BUCHERON, 20) || !l.getBlockState(pos).isAir() || !l.getBlockState(sol).is(BlockTags.DIRT)) return;
+		if (!a(p, BUCHERON, 20) || !l.getBlockState(pos).isAir() || !l.getBlockState(sol).is(BlockTags.SUPPORTS_VEGETATION)) return;
 		Block pousse = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(essence.equals("mangrove") ? "mangrove_propagule" : essence + "_sapling"));
 		if (pousse.defaultBlockState().is(BlockTags.SAPLINGS)) { l.setBlockAndUpdate(pos, pousse.defaultBlockState()); planter(p, pos); }
 	}

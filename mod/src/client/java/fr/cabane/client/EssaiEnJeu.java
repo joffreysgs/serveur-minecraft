@@ -69,6 +69,12 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			s.getServer().runOnServer(m -> appeler("Arene", "entrer", m.getPlayerList().getPlayers().get(0), true));
 			c.waitTicks(20);
 			if (compter(c, net.minecraft.world.item.Items.IRON_INGOT) != 0) throw new AssertionError("inventaire non vidé");
+			// L'équipement prêté est bien celui annoncé.
+			for (String[] kit : new String[][] {{"chevalier", "iron_sword"}, {"archer", "bow"}, {"berserker", "diamond_axe"}}) {
+				s.getServer().runOnServer(m -> { m.getPlayerList().getPlayers().get(0).getInventory().clearContent(); appeler("Duels", "equiper", moi, kit[0]); });
+				c.waitTicks(10);
+				verifier(compter(c, it(kit[1])) == 1 && compter(c, it("golden_apple")) > 0 && !c.computeOnClient(m -> m.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS)).isEmpty(), "équipement du duel " + kit[0]);
+			}
 			s.getServer().runOnServer(m -> appeler("Arene", "sortir", m.getPlayerList().getPlayers().get(0), null));
 			c.waitTicks(20);
 			if (compter(c, net.minecraft.world.item.Items.IRON_INGOT) != avant || compter(c, net.minecraft.world.item.Items.DIAMOND_SWORD) != 1) throw new AssertionError("inventaire du duel perdu");
