@@ -54,7 +54,7 @@ func installer(mc string, c pack.Config, avance func(int, int, string)) error {
 	if len(profils) == 0 {
 		return errors.New("Je ne trouve pas Minecraft. Installe le launcher officiel, ouvre-le une fois en te connectant, puis réessaie.")
 	}
-	cle := "survie-" + slug(c.Nom)
+	cle := "survie-" + pack.Canal + slug(c.Nom)
 	jeu := filepath.Join(mc, cle)
 	if err := pack.InstallerMods(filepath.Join(jeu, "mods"), "client", avance); err != nil {
 		return err

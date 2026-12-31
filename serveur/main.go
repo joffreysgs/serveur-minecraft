@@ -51,7 +51,7 @@ func (c config) sauver() error {
 
 func main() {
 	if exe, err := os.Executable(); err == nil {
-		fait, err := pack.MettreAJour(exe, "Serveur.exe", nil)
+		fait, err := pack.MettreAJour(exe, pack.NomServeur(), nil)
 		if err != nil {
 			fmt.Println("Mise à jour impossible, je continue avec cette version :", err)
 		}
@@ -63,7 +63,7 @@ func main() {
 			return
 		}
 	}
-	fmt.Println("Serveur Minecraft, version", pack.Version)
+	fmt.Println(strings.TrimSpace("Serveur Minecraft, version " + pack.Version + " " + pack.Canal))
 	entree := bufio.NewReader(os.Stdin)
 	err := lancer(entree)
 	if err != nil {
@@ -81,7 +81,15 @@ func lancer(entree *bufio.Reader) error {
 	if err != nil {
 		return err
 	}
-	if err := os.Chdir(filepath.Dir(exe)); err != nil {
+	ici := filepath.Dir(exe)
+	if pack.Canal != "" {
+		// Une préversion a son propre dossier : posée à côté du vrai serveur, elle ne touche ni à son monde ni à ses réglages.
+		ici = filepath.Join(ici, "Hautebrume "+pack.Canal)
+		if err := os.MkdirAll(ici, 0o755); err != nil {
+			return err
+		}
+	}
+	if err := os.Chdir(ici); err != nil {
 		return err
 	}
 	c, err := configurer(entree)
@@ -161,8 +169,11 @@ func configurer(e *bufio.Reader) (c config, err error) {
 		return c, err
 	}
 	fmt.Print("Première installation. Trois questions et c'est parti.\n\n")
-	if c.Nom, err = demander(e, "Nom du serveur : ", func(s string) bool { return s != "" && len(s) <= 40 }); err != nil {
+	if c.Nom, err = demander(e, "Nom du serveur (Entrée pour Hautebrume) : ", func(s string) bool { return len(s) <= 40 }); err != nil {
 		return
+	}
+	if c.Nom == "" {
+		c.Nom = "Hautebrume"
 	}
 	if c.Pseudo, err = demander(e, "Ton pseudo Minecraft exact (il deviendra administrateur) : ", pseudoOK.MatchString); err != nil {
 		return
@@ -505,7 +516,11 @@ func tourner(entree *bufio.Reader, c config, java, jar string) error {
 		if sansAdresse {
 			fmt.Print(aideTunnel)
 		}
-		fmt.Printf("\nPour jouer sur ce PC : ouvre « %s », à côté de Serveur.exe.\n", monLauncher)
+		ou := "à côté de Serveur.exe"
+		if pack.Canal != "" {
+			ou = "dans le dossier « Hautebrume " + pack.Canal + " »"
+		}
+		fmt.Printf("\nPour jouer sur ce PC : ouvre « %s », %s.\n", monLauncher, ou)
 		fmt.Println("Serveur prêt. Tape « aide » pour les commandes utiles.")
 		for {
 			select {

@@ -6,9 +6,9 @@ mkdir -p dist
 export CGO_ENABLED=0
 L=serveur/launchers
 if [ -d mod ] && [ -z "$SANS_MOD" ]; then (cd mod && ./gradlew build -x test --console=plain) && cp mod/build/libs/cabane-1.0.0.jar pack/cabane.jar; fi
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0} -H windowsgui" -o $L/launcher.exe ./launcher
-GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0}" -o dist/arm ./launcher
-GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0}" -o dist/intel ./launcher
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0} -X survie/pack.Canal=$CANAL -H windowsgui" -o $L/launcher.exe ./launcher
+GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0} -X survie/pack.Canal=$CANAL" -o dist/arm ./launcher
+GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0} -X survie/pack.Canal=$CANAL" -o dist/intel ./launcher
 python3 - $L/launcher-mac <<'P'
 # Binaire universel : un en-tête, puis les deux versions alignées sur 16 Ko.
 import struct, sys
@@ -22,7 +22,7 @@ P
 rm dist/arm dist/intel
 node icone/icone.mjs $L/launcher.exe "Launcher Minecraft"
 go vet ./... && go test ./...
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0}" -o dist/Serveur.exe ./serveur
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -X survie/pack.Version=${VERSION:-0} -X survie/pack.Canal=$CANAL" -o dist/Serveur.exe ./serveur
 node icone/icone.mjs dist/Serveur.exe "Serveur Minecraft"
 cp $L/launcher.exe $L/launcher-mac dist/
 ls -la dist

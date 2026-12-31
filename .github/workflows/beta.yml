@@ -1,0 +1,30 @@
+# Chaque envoi sur beta publie une préversion, à part : les serveurs normaux ne la voient pas.
+name: Publier la bêta
+on:
+  push:
+    branches: [beta]
+permissions:
+  contents: write
+concurrency: publier-beta
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.run_number }}
+      CANAL: beta
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --prefix icone
+      - run: ./construire.sh
+      - run: mv dist/Serveur.exe dist/Serveur-beta.exe
+      - run: gh release create "beta-$VERSION" dist/Serveur-beta.exe dist/launcher.exe dist/launcher-mac --prerelease --title "Bêta $VERSION" --notes "${{ github.sha }}"

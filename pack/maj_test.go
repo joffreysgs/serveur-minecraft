@@ -20,8 +20,11 @@ func TestMettreAJour(t *testing.T) {
 	mux.HandleFunc("/repos/"+Depot+"/releases/latest", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, `{"tag_name":%q,"assets":[{"name":"x.exe","digest":%q,"browser_download_url":"%s/f"}]}`, tag, digest, s.URL)
 	})
+	mux.HandleFunc("/repos/"+Depot+"/releases", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, `[{"tag_name":"v9","assets":[]},{"tag_name":"beta-3","assets":[{"name":"x.exe","digest":%q,"browser_download_url":"%s/f"}]},{"tag_name":"beta-2","assets":[]}]`, digest, s.URL)
+	})
 	GitHub = s.URL
-	defer func() { Version = "0" }()
+	defer func() { Version, Canal = "0", "" }()
 	exe := filepath.Join(t.TempDir(), "x.exe")
 	essai := func(version, contenu string, fait, echec bool) {
 		t.Helper()
@@ -37,6 +40,10 @@ func TestMettreAJour(t *testing.T) {
 	essai("3", "vieux", false, false)
 	essai("4", "vieux", false, false)
 	essai("2", "neuf+fin", true, false)
+	Canal = "beta"
+	essai("2", "neuf+fin", true, false)
+	essai("3", "vieux", false, false)
+	Canal = ""
 	digest = fmt.Sprintf("sha256:%064d", 0)
 	essai("2", "vieux", false, true)
 	digest = ""

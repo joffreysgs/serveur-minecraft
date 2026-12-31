@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -20,8 +21,25 @@ const (
 
 var (
 	Version = "0" // numéro posé à la compilation ; 0 = version locale, jamais mise à jour
+	Canal   = ""  // « beta » pour les préversions : elles ne suivent que les préversions, et ne touchent à rien d'autre
 	GitHub  = "https://api.github.com"
 )
+
+type publication struct {
+	Tag    string `json:"tag_name"`
+	Assets []struct {
+		Name, Digest string
+		URL          string `json:"browser_download_url"`
+	}
+}
+
+// NomServeur est le nom du programme du serveur dans les publications de ce canal.
+func NomServeur() string {
+	if Canal != "" {
+		return "Serveur-" + Canal + ".exe"
+	}
+	return "Serveur.exe"
+}
 
 // MettreAJour remplace le programme exe par le fichier « nom » de la dernière version publiée.
 // fin est recopié au bout du nouveau fichier : c'est là que le launcher Windows garde sa config.
@@ -32,7 +50,11 @@ func MettreAJour(exe, nom string, fin []byte) (bool, error) {
 	if actuelle == 0 || os.Getenv(dejaFait) != "" {
 		return false, nil
 	}
-	res, err := (&http.Client{Timeout: 8 * time.Second}).Get(GitHub + "/repos/" + Depot + "/releases/latest")
+	ou := "/releases/latest"
+	if Canal != "" {
+		ou = "/releases?per_page=30"
+	}
+	res, err := (&http.Client{Timeout: 8 * time.Second}).Get(GitHub + "/repos/" + Depot + ou)
 	if err != nil {
 		return false, err
 	}
@@ -40,17 +62,20 @@ func MettreAJour(exe, nom string, fin []byte) (bool, error) {
 	if res.StatusCode != 200 {
 		return false, errors.New("GitHub a répondu " + res.Status)
 	}
-	var r struct {
-		Tag    string `json:"tag_name"`
-		Assets []struct {
-			Name, Digest string
-			URL          string `json:"browser_download_url"`
+	var r publication
+	if Canal == "" {
+		err = json.NewDecoder(res.Body).Decode(&r)
+	} else {
+		var l []publication // de la plus récente à la plus ancienne
+		err = json.NewDecoder(res.Body).Decode(&l)
+		if i := slices.IndexFunc(l, func(p publication) bool { return strings.HasPrefix(p.Tag, Canal+"-") }); i >= 0 {
+			r = l[i]
 		}
 	}
-	if err := json.NewDecoder(res.Body).Decode(&r); err != nil {
+	if err != nil {
 		return false, err
 	}
-	derniere, err := strconv.Atoi(strings.TrimPrefix(r.Tag, "v"))
+	derniere, err := strconv.Atoi(strings.TrimPrefix(strings.TrimPrefix(r.Tag, "v"), Canal+"-"))
 	if err != nil || derniere <= actuelle {
 		return false, err
 	}
