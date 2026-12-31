@@ -27,6 +27,10 @@ R=$?; printf '\ncode %s\n' $R >> sortie.txt; tail -c 90000 sortie.txt > "$D/serv
 grep -q 'Serveur pr' sortie.txt && ! grep -v ClassNotFound sortie.txt | grep -qE 'Exception|Encountered an unexpected|Unknown or incomplete' && [ $R = 0 ];;
 joueur)
 sudo apt-get update -qq; sudo apt-get install -y -qq mesa-vulkan-drivers xvfb > /dev/null
+# Les mêmes mods que les joueurs, pris dans pack.json (Fabric API vient déjà de Gradle).
+mkdir -p mods-essai; for v in $(jq -r '.[]|select(.cote!="serveur" and .nom!="fabric-api").version' ../pack/pack.json); do
+  u=$(curl -sf https://api.modrinth.com/v2/version/$v | jq -r '([.files[]|select(.primary)]+.files)[0].url'); (cd mods-essai; curl -sfO "$u") || echo "échec $v $u"; done
+ls mods-essai > ../rapport/mods.txt
 timeout 840 ./gradlew essaiEnJeu --console=plain > ../rapport/jeu.txt 2>&1; R=$?
 tail -c 90000 ../rapport/jeu.txt > ../rapport/j && mv ../rapport/j ../rapport/jeu.txt; echo "code $R" >> ../rapport/jeu.txt
 sudo find / -xdev -path '*screenshots*' -name '*.png' -newer essai.sh -exec cp {} ../rapport/ \; 2>/dev/null; sudo chown -R $(id -u) ../rapport
