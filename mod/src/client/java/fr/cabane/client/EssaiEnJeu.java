@@ -535,7 +535,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		verifier(compter(c, it("cabane:brut_ambrine")) >= 8 && compter(c, net.minecraft.world.item.Items.IRON_INGOT) == fer, "butin des Cryptes");
 	}
 
-	private static void tuer(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) { s.runCommand("execute in cabane:arenes positioned 20 56 3962 run kill @e[type=!player,distance=..120]"); }
+	private static void tuer(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) { s.runCommand("execute in cabane:arenes positioned 20 56 4962 run kill @e[type=!player,distance=..120]"); }
 
 	private static void aller(ClientGameTestContext c, TestSingleplayerContext s, String moi, double x, double y, double z, int yaw) {
 		s.getServer().runCommand("execute in cabane:arenes run tp " + moi + " " + x + " " + y + " " + (5000 + z) + " " + yaw + " 5");
