@@ -1,0 +1,409 @@
+Serveur Minecraft, version 0
+Première installation. Trois questions et c'est parti.
+
+Nom du serveur : Ton pseudo Minecraft exact (il deviendra administrateur) : 
+Minecraft demande d'accepter son contrat : https://aka.ms/MinecraftEULA
+L'acceptes-tu ? (oui/non) : 
+Vérification des fichiers (le premier lancement télécharge environ 200 Mo)...
+  mod 1/30 : ferrite-core
+  mod 2/30 : fabric-language-kotlin
+  mod 3/30 : banhammer
+  mod 4/30 : vanish
+  mod 5/30 : veinminer
+  mod 6/30 : waystones
+  mod 7/30 : netherportalfix
+  mod 8/30 : jamlib
+  mod 9/30 : rightclickharvest
+  mod 10/30 : balm
+  mod 11/30 : ledger
+  mod 12/30 : trek
+  mod 13/30 : structory
+  mod 14/30 : polymer
+  mod 15/30 : lithium
+  mod 16/30 : universal-graves
+  mod 17/30 : travelersbackpack
+  mod 18/30 : appleskin
+  mod 19/30 : jade
+  mod 20/30 : invview
+  mod 21/30 : chunky
+  mod 22/30 : mezzconfig
+  mod 23/30 : jei
+  mod 24/30 : forge-config-api-port
+  mod 25/30 : fallingtree
+  mod 26/30 : fabric-api
+  mod 27/30 : luckperms
+  mod 28/30 : servercore
+  mod 29/30 : open-parties-and-claims
+  mod 30/30 : toms-storage
+
+Démarrage avec 3 Go de mémoire...
+Downloading Minecraft server
+Installing Fabric Loader 0.20.1(26.4.1) on the server
+Downloading required files
+Downloading library org.ow2.asm:asm:9.10.1
+Downloading library org.ow2.asm:asm-analysis:9.10.1
+Downloading library org.ow2.asm:asm-commons:9.10.1
+Downloading library org.ow2.asm:asm-tree:9.10.1
+Downloading library org.ow2.asm:asm-util:9.10.1
+Downloading library net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7
+Downloading library net.fabricmc:fabric-loader:0.20.1
+Generating server launch JAR
+Unpacking 26.4.1/server-26.4.1.jar (versions:26.4.1) to versions/26.4.1/server-26.4.1.jar
+Unpacking at/yawk/lz4/lz4-java/1.12.1-mojang/lz4-java-1.12.1-mojang.jar (libraries:at.yawk.lz4:lz4-java:1.12.1-mojang) to libraries/at/yawk/lz4/lz4-java/1.12.1-mojang/lz4-java-1.12.1-mojang.jar
+Unpacking com/azure/azure-json/1.4.0/azure-json-1.4.0.jar (libraries:com.azure:azure-json:1.4.0) to libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar
+Unpacking com/github/oshi/oshi-common/7.7.2/oshi-common-7.7.2.jar (libraries:com.github.oshi:oshi-common:7.7.2) to libraries/com/github/oshi/oshi-common/7.7.2/oshi-common-7.7.2.jar
+Unpacking com/github/oshi/oshi-core-ffm/7.7.2/oshi-core-ffm-7.7.2.jar (libraries:com.github.oshi:oshi-core-ffm:7.7.2) to libraries/com/github/oshi/oshi-core-ffm/7.7.2/oshi-core-ffm-7.7.2.jar
+Unpacking com/google/code/gson/gson/2.15.0/gson-2.15.0.jar (libraries:com.google.code.gson:gson:2.15.0) to libraries/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar
+Unpacking com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar (libraries:com.google.guava:failureaccess:1.0.3) to libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar
+Unpacking com/google/guava/guava/33.8.0-jre/guava-33.8.0-jre.jar (libraries:com.google.guava:guava:33.8.0-jre) to libraries/com/google/guava/guava/33.8.0-jre/guava-33.8.0-jre.jar
+Unpacking com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar (libraries:com.microsoft.azure:msal4j:1.24.1) to libraries/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar
+Unpacking com/mojang/authlib/13.0.85/authlib-13.0.85.jar (libraries:com.mojang:authlib:13.0.85) to libraries/com/mojang/authlib/13.0.85/authlib-13.0.85.jar
+Unpacking com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar (libraries:com.mojang:brigadier:1.3.11) to libraries/com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar
+Unpacking com/mojang/datafixerupper/11.0.22/datafixerupper-11.0.22.jar (libraries:com.mojang:datafixerupper:11.0.22) to libraries/com/mojang/datafixerupper/11.0.22/datafixerupper-11.0.22.jar
+Unpacking com/mojang/jtracy/1.14.42/jtracy-1.14.42.jar (libraries:com.mojang:jtracy:1.14.42) to libraries/com/mojang/jtracy/1.14.42/jtracy-1.14.42.jar
+Unpacking com/mojang/logging/1.7.12/logging-1.7.12.jar (libraries:com.mojang:logging:1.7.12) to libraries/com/mojang/logging/1.7.12/logging-1.7.12.jar
+Unpacking commons-codec/commons-codec/1.23.0/commons-codec-1.23.0.jar (libraries:commons-codec:commons-codec:1.23.0) to libraries/commons-codec/commons-codec/1.23.0/commons-codec-1.23.0.jar
+Unpacking commons-io/commons-io/2.22.0/commons-io-2.22.0.jar (libraries:commons-io:commons-io:2.22.0) to libraries/commons-io/commons-io/2.22.0/commons-io-2.22.0.jar
+Unpacking io/netty/netty-buffer/4.2.19.Final/netty-buffer-4.2.19.Final.jar (libraries:io.netty:netty-buffer:4.2.19.Final) to libraries/io/netty/netty-buffer/4.2.19.Final/netty-buffer-4.2.19.Final.jar
+Unpacking io/netty/netty-codec-base/4.2.19.Final/netty-codec-base-4.2.19.Final.jar (libraries:io.netty:netty-codec-base:4.2.19.Final) to libraries/io/netty/netty-codec-base/4.2.19.Final/netty-codec-base-4.2.19.Final.jar
+Unpacking io/netty/netty-codec-compression/4.2.19.Final/netty-codec-compression-4.2.19.Final.jar (libraries:io.netty:netty-codec-compression:4.2.19.Final) to libraries/io/netty/netty-codec-compression/4.2.19.Final/netty-codec-compression-4.2.19.Final.jar
+Unpacking io/netty/netty-codec-http/4.2.19.Final/netty-codec-http-4.2.19.Final.jar (libraries:io.netty:netty-codec-http:4.2.19.Final) to libraries/io/netty/netty-codec-http/4.2.19.Final/netty-codec-http-4.2.19.Final.jar
+Unpacking io/netty/netty-common/4.2.19.Final/netty-common-4.2.19.Final.jar (libraries:io.netty:netty-common:4.2.19.Final) to libraries/io/netty/netty-common/4.2.19.Final/netty-common-4.2.19.Final.jar
+Unpacking io/netty/netty-handler/4.2.19.Final/netty-handler-4.2.19.Final.jar (libraries:io.netty:netty-handler:4.2.19.Final) to libraries/io/netty/netty-handler/4.2.19.Final/netty-handler-4.2.19.Final.jar
+Unpacking io/netty/netty-resolver/4.2.19.Final/netty-resolver-4.2.19.Final.jar (libraries:io.netty:netty-resolver:4.2.19.Final) to libraries/io/netty/netty-resolver/4.2.19.Final/netty-resolver-4.2.19.Final.jar
+Unpacking io/netty/netty-transport/4.2.19.Final/netty-transport-4.2.19.Final.jar (libraries:io.netty:netty-transport:4.2.19.Final) to libraries/io/netty/netty-transport/4.2.19.Final/netty-transport-4.2.19.Final.jar
+Unpacking io/netty/netty-transport-classes-epoll/4.2.19.Final/netty-transport-classes-epoll-4.2.19.Final.jar (libraries:io.netty:netty-transport-classes-epoll:4.2.19.Final) to libraries/io/netty/netty-transport-classes-epoll/4.2.19.Final/netty-transport-classes-epoll-4.2.19.Final.jar
+Unpacking io/netty/netty-transport-classes-kqueue/4.2.19.Final/netty-transport-classes-kqueue-4.2.19.Final.jar (libraries:io.netty:netty-transport-classes-kqueue:4.2.19.Final) to libraries/io/netty/netty-transport-classes-kqueue/4.2.19.Final/netty-transport-classes-kqueue-4.2.19.Final.jar
+Unpacking io/netty/netty-transport-native-epoll/4.2.19.Final/netty-transport-native-epoll-4.2.19.Final-linux-x86_64.jar (libraries:io.netty:netty-transport-native-epoll:4.2.19.Final:linux-x86_64) to libraries/io/netty/netty-transport-native-epoll/4.2.19.Final/netty-transport-native-epoll-4.2.19.Final-linux-x86_64.jar
+Unpacking io/netty/netty-transport-native-epoll/4.2.19.Final/netty-transport-native-epoll-4.2.19.Final-linux-aarch_64.jar (libraries:io.netty:netty-transport-native-epoll:4.2.19.Final:linux-aarch_64) to libraries/io/netty/netty-transport-native-epoll/4.2.19.Final/netty-transport-native-epoll-4.2.19.Final-linux-aarch_64.jar
+Unpacking io/netty/netty-transport-native-kqueue/4.2.19.Final/netty-transport-native-kqueue-4.2.19.Final-osx-x86_64.jar (libraries:io.netty:netty-transport-native-kqueue:4.2.19.Final:osx-x86_64) to libraries/io/netty/netty-transport-native-kqueue/4.2.19.Final/netty-transport-native-kqueue-4.2.19.Final-osx-x86_64.jar
+Unpacking io/netty/netty-transport-native-kqueue/4.2.19.Final/netty-transport-native-kqueue-4.2.19.Final-osx-aarch_64.jar (libraries:io.netty:netty-transport-native-kqueue:4.2.19.Final:osx-aarch_64) to libraries/io/netty/netty-transport-native-kqueue/4.2.19.Final/netty-transport-native-kqueue-4.2.19.Final-osx-aarch_64.jar
+Unpacking io/netty/netty-transport-native-unix-common/4.2.19.Final/netty-transport-native-unix-common-4.2.19.Final.jar (libraries:io.netty:netty-transport-native-unix-common:4.2.19.Final) to libraries/io/netty/netty-transport-native-unix-common/4.2.19.Final/netty-transport-native-unix-common-4.2.19.Final.jar
+Unpacking it/unimi/dsi/fastutil/8.5.19/fastutil-8.5.19.jar (libraries:it.unimi.dsi:fastutil:8.5.19) to libraries/it/unimi/dsi/fastutil/8.5.19/fastutil-8.5.19.jar
+Unpacking net/java/dev/jna/jna/5.19.1-mojang/jna-5.19.1-mojang.jar (libraries:net.java.dev.jna:jna:5.19.1-mojang) to libraries/net/java/dev/jna/jna/5.19.1-mojang/jna-5.19.1-mojang.jar
+Unpacking net/java/dev/jna/jna-platform/5.19.1-mojang/jna-platform-5.19.1-mojang.jar (libraries:net.java.dev.jna:jna-platform:5.19.1-mojang) to libraries/net/java/dev/jna/jna-platform/5.19.1-mojang/jna-platform-5.19.1-mojang.jar
+Unpacking net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar (libraries:net.sf.jopt-simple:jopt-simple:5.0.4) to libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar
+Unpacking org/apache/commons/commons-lang3/3.22.0/commons-lang3-3.22.0.jar (libraries:org.apache.commons:commons-lang3:3.22.0) to libraries/org/apache/commons/commons-lang3/3.22.0/commons-lang3-3.22.0.jar
+Unpacking org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar (libraries:org.apache.logging.log4j:log4j-api:2.26.0) to libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar
+Unpacking org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar (libraries:org.apache.logging.log4j:log4j-core:2.26.0) to libraries/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar
+Unpacking org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar (libraries:org.apache.logging.log4j:log4j-slf4j2-impl:2.26.0) to libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar
+Unpacking org/joml/joml/1.10.9/joml-1.10.9.jar (libraries:org.joml:joml:1.10.9) to libraries/org/joml/joml/1.10.9/joml-1.10.9.jar
+Unpacking org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar (libraries:org.jspecify:jspecify:1.0.1) to libraries/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar
+Unpacking org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar (libraries:org.slf4j:slf4j-api:2.0.20) to libraries/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar
+Starting net.fabricmc.loader.impl.game.minecraft.BundlerClassPathCapture
+[01:13:59] [main/INFO]: Loading Minecraft 26.4.1 with Fabric Loader 0.20.1
+[01:13:59] [main/INFO]: Mappings not present!
+[01:13:59] [ForkJoinPool-1-worker-3/WARN]: The mod "openpartiesandclaims" contains invalid entries in its mod json:
+- Unsupported root entry "mixins_temp_disabled" at line 33 column 27
+[01:13:59] [main/WARN]: Warnings were found!
+ - Mod 'Forge Config API Port' (forgeconfigapiport) 26.4.4 recommends any version of modmenu, which is missing!
+	 - You should install any version of modmenu for the optimal experience.
+[01:13:59] [main/INFO]: Loading 136 mods:
+	- appleskin 3.0.10+mc26.4
+	- balm 26.4.0.3
+	   \-- kuma_api 26.4.0.3
+	- banhammer 0.20.0+26.4
+	   |-- com_mysql_mysql-connector-j 26.10.0
+	   |-- org_postgresql_postgresql 42.7.15
+	   |-- org_xerial_sqlite-jdbc 3.54.1.0
+	   |-- placeholder-api 3.3.0+26.4
+	   \-- sgui 2.3.0+26.4
+	- cabane 1.0.0
+	- chunky 1.5.123
+	- fabric-api 0.170.1+26.4.1
+	   |-- fabric-advancement-api-v1 1.0.12+d014d2f6ed
+	   |-- fabric-api-base 2.2.0+d014d2f6ed
+	   |-- fabric-api-lookup-api-v1 2.0.32+d014d2f6ed
+	   |-- fabric-biome-api-v1 20.2.12+d014d2f6ed
+	   |-- fabric-block-api-v1 3.2.1+d014d2f6ed
+	   |-- fabric-block-getter-api-v2 2.0.16+d014d2f6ed
+	   |-- fabric-command-api-v2 4.0.6+d014d2f6ed
+	   |-- fabric-content-registries-v0 16.0.3+d014d2f6ed
+	   |-- fabric-convention-tags-v2 4.12.6+a5185b5eed
+	   |-- fabric-crash-report-info-v1 1.0.12+d014d2f6ed
+	   |-- fabric-creative-tab-api-v1 5.0.33+d014d2f6ed
+	   |-- fabric-data-attachment-api-v1 2.2.56+d014d2f6ed
+	   |-- fabric-data-generation-api-v1 28.0.18+a5185b5eed
+	   |-- fabric-debug-api-v1 1.0.13+d014d2f6ed
+	   |-- fabric-dimensions-v1 5.1.30+d014d2f6ed
+	   |-- fabric-entity-events-v1 6.0.12+d014d2f6ed
+	   |-- fabric-events-interaction-v0 5.3.24+d014d2f6ed
+	   |-- fabric-game-rule-api-v1 5.0.5+d014d2f6ed
+	   |-- fabric-item-api-v1 15.0.7+d014d2f6ed
+	   |-- fabric-lifecycle-events-v1 4.1.16+d014d2f6ed
+	   |-- fabric-loot-api-v3 4.0.20+d014d2f6ed
+	   |-- fabric-menu-api-v1 2.0.51+d014d2f6ed
+	   |-- fabric-message-api-v1 7.1.5+d014d2f6ed
+	   |-- fabric-mod-protocol-api-v1 1.0.7+d014d2f6ed
+	   |-- fabric-networking-api-v1 6.4.11+d014d2f6ed
+	   |-- fabric-object-builder-api-v1 25.0.21+d014d2f6ed
+	   |-- fabric-particles-v1 5.0.43+d014d2f6ed
+	   |-- fabric-permission-api-v1 2.0.7+d014d2f6ed
+	   |-- fabric-recipe-api-v1 10.0.26+d014d2f6ed
+	   |-- fabric-registry-sync-v0 8.1.17+67194773ed
+	   |-- fabric-rendering-fluids-v1 7.0.3+d014d2f6ed
+	   |-- fabric-resource-conditions-api-v1 7.0.4+d014d2f6ed
+	   |-- fabric-resource-loader-v0 3.3.37+4fc5413fed
+	   |-- fabric-resource-loader-v1 3.1.9+d014d2f6ed
+	   |-- fabric-serialization-api-v1 2.0.14+d014d2f6ed
+	   |-- fabric-tag-api-v1 2.1.21+d014d2f6ed
+	   |-- fabric-transfer-api-v1 8.0.41+d014d2f6ed
+	   \-- fabric-transitive-access-wideners-v1 9.0.9+d014d2f6ed
+	- fabric-language-kotlin 1.14.4+kotlin.2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-reflect 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk7 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk8 2.5.0
+	   |-- org_jetbrains_kotlinx_atomicfu-jvm 0.33.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-core-jvm 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-jdk8 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-datetime-jvm 0.8.0
+	   |-- org_jetbrains_kotlinx_kotlinx-io-bytestring-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-io-core-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-cbor-jvm 1.13.0
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-core-jvm 1.13.0
+	   \-- org_jetbrains_kotlinx_kotlinx-serialization-json-jvm 1.13.0
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- fallingtree 25
+	- ferritecore 9.0.0
+	- forgeconfigapiport 26.4.4
+	   |-- com_electronwill_night-config_core 3.9.0
+	   \-- com_electronwill_night-config_toml 3.9.0
+	- invview 1.4.23-26.4+
+	   \-- sgui 2.3.0+26.4
+	- jade 26.4.3+fabric
+	- jamlib 2.3.3+26.4.x
+	- java 25
+	- jei 32.5.0.18
+	- ledger 1.3.26
+	   |-- com_fasterxml_jackson_core_jackson-annotations 2.12.2
+	   |-- com_fasterxml_jackson_core_jackson-core 2.12.2
+	   |-- com_fasterxml_jackson_core_jackson-databind 2.12.2
+	   |-- com_fasterxml_jackson_datatype_jackson-datatype-jsr310 2.12.2
+	   |-- com_fasterxml_jackson_module_jackson-module-kotlin 2.12.2
+	   |-- com_moandjiezana_toml_toml4j 0.7.2
+	   |-- com_uchuhimo_konf-core 1.1.2
+	   |-- com_uchuhimo_konf-toml 1.1.2
+	   |-- fabric-permissions-api-v0 0.7.2
+	   |-- org_apache_commons_commons-text 1.9
+	   |-- org_javassist_javassist 3.26.0-GA
+	   |-- org_jetbrains_exposed_exposed-core 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-dao 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-java-time 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-jdbc 1.0.0-rc-2
+	   |-- org_reflections_reflections 0.9.12
+	   \-- server_translations_api 3.2.0+26.3
+	- lithium 0.27.1+mc26.4
+	- luckperms 5.5.98
+	   \-- fabric-permissions-api-v0 0.7.2
+	- mezz_config 0.7.6
+	- minecraft 26.4.1
+	- mr_trek 1-B0.6.2.2
+	- netherportalfix 26.4.0.1
+	- openpartiesandclaims 0.34.2
+	- polymer-bundled 0.19.1+26.4.1
+	   |-- polymer-autohost 0.19.1+26.4.1
+	   |-- polymer-blocks 0.19.1+26.4.1
+	   |-- polymer-common 0.19.1+26.4.1
+	   |-- polymer-core 0.19.1+26.4.1
+	   |    |-- polymer-networking 0.19.1+26.4.1
+	   |    |    \-- polymer-common 0.19.1+26.4.1
+	   |    \-- polymer-registry-sync-manipulator 0.19.1+26.4.1
+	   |-- polymer-resource-pack 0.19.1+26.4.1
+	   |    \-- polymer-common 0.19.1+26.4.1
+	   |-- polymer-resource-pack-extras 0.19.1+26.4.1
+	   |-- polymer-sound-patcher 0.19.1+26.4.1
+	   \-- polymer-virtual-entity 0.19.1+26.4.1
+	        \-- polymer-common 0.19.1+26.4.1
+	- rightclickharvest 4.7.2+26.4.x
+	- servercore 1.6.2+26.4.1
+	   |-- org_yaml_snakeyaml 2.7
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- space_arim_dazzleconf_dazzleconf-core 1.3.0-M2
+	   \-- space_arim_dazzleconf_dazzleconf-ext-snakeyaml 1.3.0-M2
+	- structory 1.3.18+26.4
+	- toms_storage 2.13.1
+	   \-- cloth-config 26.4.173
+	        \-- cloth-basic-math 0.6.1
+	- travelersbackpack 11.5.3
+	- universal-graves 3.14.1+26.4.1
+	   |-- common-protection-api 2.0.0
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- predicate-api 0.11.0+26.4
+	   |-- server_translations_api 3.2.0+26.3
+	   \-- sgui 2.3.0+26.4
+	- vanish 1.6.17+26.4-rc-1
+	   |-- com_typesafe_config 1.4.1
+	   |-- fabric-permissions-api-v0 0.7.2
+	   |-- io_leangen_geantyref_geantyref 1.3.11
+	   |-- org_spongepowered_configurate-core 4.1.2
+	   |-- org_spongepowered_configurate-hocon 4.1.2
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- player-data-api 0.12.0+26.4
+	   \-- server_translations_api 3.2.0+26.3
+	- veinminer 2.14.1
+	   |-- de_miraculixx_core 2.14.1
+	   \-- de_miraculixx_veinminer-common 2.14.1
+	- waystones 26.4.0.1
+	   \-- shogi_api 26.4.0.1
+[01:13:59] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/tmp/srv/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[01:13:59] [main/INFO]: Loaded configuration file for Lithium: 169 options available, 0 override(s) found.
+[01:13:59] [main/WARN]: Reference map 'openpartiesandclaims.refmap.json' for openpartiesandclaims.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:14:00] [main/WARN]: Error loading class: net/minecraft/client/gui/components/AbstractWidget (java.lang.ClassNotFoundException: net/minecraft/client/gui/components/AbstractWidget)
+[01:14:00] [main/WARN]: @Mixin target net.minecraft.client.gui.components.AbstractWidget was not found openpartiesandclaims.mixins.json:MixinAbstractWidget from mod openpartiesandclaims
+[01:14:00] [main/WARN]: Error loading class: net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub (java.lang.ClassNotFoundException: net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub)
+[01:14:00] [main/WARN]: @Mixin target net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub was not found polymer-core.mixins.json:command.ArgumentNodeStubMixin from mod polymer-core
+[01:14:00] [main/WARN]: Error loading class: com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity (java.lang.ClassNotFoundException: com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity)
+[01:14:00] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/tmp/srv/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[01:14:07] [main/INFO]: Mod proxy balm:permissions resolved as net.blay09.mods.balm.platform.permissions.internal.CommonBalmPermissions@7e9e0513
+[01:14:07] [main/INFO]: Initializing JamLib on Fabric
+[01:14:08] [main/INFO]: Updated config file at /tmp/srv/./config/rightclickharvest.json5
+[01:14:08] [main/INFO]: Initializing Right Click Harvest on FABRIC
+[01:14:08] [main/INFO]: [ServerCore] Loaded V1.6.2+26.4.1!
+[01:14:08] [main/INFO]: Tom's Storage Setup starting
+[01:14:08] [main/WARN]: Configuration file ./config/forgeconfigapiport.toml is not correct. Correcting
+[01:14:08] [main/INFO]: Incorrect key [defaultConfigPath] was corrected from null to defaultconfigs
+[01:14:08] [main/INFO]: Incorrect key [disableConfigWatcher] was corrected from null to false
+[01:14:08] [main/INFO]: Incorrect key [logUntranslatedConfigurationWarnings] was corrected from null to true
+[01:14:08] [main/INFO]: Registered the FluidEffect with Unique ID of minecraft:water for Water (Fluid Amount Required: 81000) with the ID 0
+[01:14:08] [main/INFO]: Registered the FluidEffect with Unique ID of minecraft:lava for Lava (Fluid Amount Required: 81000) with the ID 1
+[01:14:08] [main/INFO]: Registered the FluidEffect with Unique ID of travelersbackpack:potion for block.travelersbackpack.potion_still (Fluid Amount Required: 27000) with the ID 2
+[01:14:08] [main/INFO]: Registered the FluidEffect with Unique ID of minecraft:milk for Air (Fluid Amount Required: 81000) with the ID 3
+[01:14:08] [main/INFO]: Loading vanish configuration...
+[01:14:08] [main/INFO]: Creating vanish configuration file!
+[01:14:08] [main/INFO]: Veinminer Version: 2.14.1 (fabric)
+[01:14:08] [main/INFO]: Created settings.json default config
+[01:14:08] [DefaultDispatcher-worker-1/INFO]: veinminer is up to date
+[01:14:08] [main/INFO]: Initializing Ledger 1.3.26
+[01:14:08] [main/INFO]: No config file, Creating
+[01:14:11] [main/INFO]: Loading configuration...
+[01:14:11] [main/INFO]: Loading Open Parties and Claims!
+[01:14:11] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[01:14:12] [Worker-Main-1/INFO]: No existing world data, creating new world
+[01:14:13] [Worker-Main-1/INFO]: Loaded 2144 advancements
+[01:14:13] [ForkJoinPool.commonPool-worker-1/INFO]: Loaded 924 translation keys
+[01:14:13] [main/INFO]: Applied 64 biome modifications to 63 of 68 new biomes in 13.06 ms
+[01:14:13] [Server thread/INFO]: BanHammer connected successfully to SQLite database!
+[01:14:13] [Server thread/INFO]: Created blocks.json default config
+[01:14:13] [Server thread/INFO]: Created groups.json default config
+[01:14:13] [Server thread/WARN]: No player list available!
+[01:14:13] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS players (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id BINARY(16) NOT NULL, player_name VARCHAR(16) NOT NULL, first_join TEXT NOT NULL, last_join TEXT NOT NULL, CONSTRAINT chk_players_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[01:14:13] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX players_player_id ON players (player_id)
+[01:14:13] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS ActionIdentifiers (id INTEGER PRIMARY KEY AUTOINCREMENT, action_identifier VARCHAR(16) NOT NULL, CONSTRAINT chk_ActionIdentifiers_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[01:14:13] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX ActionIdentifiers_action_identifier ON ActionIdentifiers (action_identifier)
+[01:14:13] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS worlds (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier VARCHAR(191) NOT NULL, CONSTRAINT chk_worlds_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[01:14:13] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX worlds_identifier ON worlds (identifier)
+[01:14:13] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS ObjectIdentifiers (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier VARCHAR(191) NOT NULL, CONSTRAINT chk_ObjectIdentifiers_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[01:14:13] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX ObjectIdentifiers_identifier ON ObjectIdentifiers (identifier)
+[01:14:13] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS sources (id INTEGER PRIMARY KEY AUTOINCREMENT, "name" VARCHAR(30) NOT NULL, CONSTRAINT chk_sources_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[01:14:13] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX sources_name ON sources ("name")
+[01:14:13] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS actions (id INTEGER PRIMARY KEY AUTOINCREMENT, action_id INT NOT NULL, "time" TEXT NOT NULL, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL, world_id INT NOT NULL, object_id INT NOT NULL, old_object_id INT NOT NULL, block_state TEXT NULL, old_block_state TEXT NULL, "source" INT NOT NULL, player_id INT NULL, extra_data TEXT NULL, rolled_back BOOLEAN NOT NULL, CONSTRAINT fk_actions_action_id__id FOREIGN KEY (action_id) REFERENCES ActionIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_world_id__id FOREIGN KEY (world_id) REFERENCES worlds(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_object_id__id FOREIGN KEY (object_id) REFERENCES ObjectIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_old_object_id__id FOREIGN KEY (old_object_id) REFERENCES ObjectIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_source__id FOREIGN KEY ("source") REFERENCES sources(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_player_id__id FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT chk_actions_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_x CHECK (x BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_y CHECK (y BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_z CHECK (z BETWEEN -2147483648 AND 2147483647))
+[01:14:13] [Server thread/INFO]: SQL: CREATE INDEX actions_action_id ON actions (action_id)
+[01:14:13] [Server thread/INFO]: SQL: CREATE INDEX actions_time ON actions ("time")
+[01:14:13] [Server thread/INFO]: SQL: CREATE INDEX actions_object_id ON actions (object_id)
+[01:14:13] [Server thread/INFO]: SQL: CREATE INDEX actions_old_object_id ON actions (old_object_id)
+[01:14:13] [Server thread/INFO]: SQL: CREATE INDEX actions_source ON actions ("source")
+[01:14:13] [Server thread/INFO]: SQL: CREATE INDEX actions_player_id ON actions (player_id)
+[01:14:13] [Server thread/INFO]: SQL: CREATE INDEX actions_by_location ON actions (x, y, z, world_id)
+[01:14:13] [Server thread/INFO]: Tables created
+[01:14:13] [DefaultDispatcher-worker-1/INFO]: Inserting 2116 registry keys into the database...
+[01:14:13] [Server thread/INFO]:         __    
+  |    |__)   LuckPerms v5.5.98
+  |___ |      Running on Fabric - fabric@unknown
+
+[01:14:13] [Server thread/INFO]: Loading storage provider... [H2]
+[01:14:14] [Server thread/INFO]: Loading internal permission managers...
+[01:14:14] [Server thread/INFO]: Performing initial data load...
+[01:14:14] [Server thread/INFO]: Successfully enabled. (took 518ms)
+[01:14:14] [Server thread/INFO]: Starting minecraft server version 26.4.1
+[01:14:14] [Server thread/INFO]: Loading properties
+[01:14:14] [Server thread/INFO]: Default game type: SURVIVAL
+[01:14:14] [Server thread/INFO]: Starting Minecraft server on *:25565
+[01:14:14] [Server thread/INFO]: Preparing level "world"
+[01:14:14] [Server thread/INFO]: Initializing Open Parties and Claims for the server...
+[01:14:14] [Server thread/INFO]: Loading server info!
+[01:14:14] [Server thread/INFO]: Loading player configs...
+[01:14:14] [Server thread/INFO]: Loaded player configs!
+[01:14:14] [Server thread/INFO]: Loading parties...
+[01:14:14] [Server thread/INFO]: Loaded parties!
+[01:14:14] [Server thread/INFO]: Fixing party inconsistencies...
+[01:14:14] [Server thread/INFO]: Registered party system for OPAC: default
+[01:14:14] [Server thread/INFO]: Registered permission system for OPAC: luck_perms
+[01:14:14] [Server thread/INFO]: Registered permission system for OPAC: permission_api
+[01:14:14] [Server thread/WARN]: The configured primary party system "argonauts_guilds" isn't registered!
+[01:14:14] [Server thread/INFO]: Configured OPAC to use the following party system as primary: default
+[01:14:14] [Server thread/INFO]: Loading claims...
+[01:14:14] [Server thread/INFO]: Loaded claims in 1ms
+[01:14:14] [Server thread/WARN]: The configured permission system "prometheus" isn't registered!
+[01:14:14] [Server thread/INFO]: Configured OPAC to use the following permission system: luck_perms
+[01:14:14] [Server thread/INFO]: Selecting global world spawn...
+[01:14:15] [DefaultDispatcher-worker-4/INFO]: Registry insert complete
+[01:14:19] [Server thread/INFO]: Loading 0 persistent chunks...
+[01:14:19] [Server thread/INFO]: Preparing spawn area: 100%
+[01:14:19] [Server thread/INFO]: Time elapsed: 4217 ms
+[01:14:19] [Server thread/INFO]: Done (4.700s)! For help, type "help"
+
+Pour que tes amis puissent te rejoindre (une seule fois) :
+  1. Va sur https://playit.gg, crée un compte et installe leur programme Windows.
+  2. Crée un tunnel « Minecraft Java » vers le port local 25565.
+  3. Copie l'adresse obtenue et tape ici :   adresse xxxx.joinmc.link
+Les launchers à envoyer à tes amis apparaîtront dans le dossier « Pour tes amis ».
+
+Pour jouer sur ce PC : ouvre « Mon launcher.exe », à côté de Serveur.exe.
+Serveur prêt. Tape « aide » pour les commandes utiles.
+[01:14:19] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[01:14:19] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[01:14:19] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/cabane:arenes
+[01:14:19] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[01:14:19] [Server thread/INFO]: Start loading plugin from Balm: net.blay09.mods.balm.platform.compatibility.hudinfo.internal.JadeModIntegration
+[01:14:19] [Server thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.core.CorePlugin
+[01:14:19] [Server thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.vanilla.VanillaPlugin
+[01:14:19] [Server thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.universal.UniversalPlugin
+[01:14:19] [Server thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.access.AccessibilityPlugin
+[01:14:19] [Server thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.debug.DebugPlugin
+[01:14:19] [Server thread/INFO]: Start loading plugin from Polymer (Core): eu.pb4.polymer.core.impl.client.compat.JadeCompatibility
+[01:14:19] [Server thread/INFO]: Start loading plugin from Tom's Simple Storage Mod: com.tom.storagemod.jade.JadePlugin
+[01:14:19] [Server thread/INFO]: Veinminer sends anonymous usage statistics once a day (versions, settings, amounts). Opt out with "metrics": false in config/Veinminer/settings.json
+[01:14:19] [Server thread/INFO]: System chat: Added Testeur to the whitelist
+[01:14:19] [Server thread/INFO]: System chat: Made Testeur a server operator
+[01:14:25] [Server thread/INFO]: System chat: Testeur n'est encore jamais venu.
+C'est noté. Envoie à tes amis le fichier de leur système, dans « Pour tes amis ».
+[01:14:28] [Server thread/INFO]: System chat: Automatic saving is now disabled
+[01:14:28] [Server thread/INFO]: System chat: Saving the game (this may take a moment!)
+[01:14:28] [Server thread/INFO]: System chat: Saved the game
+Sauvegarde faite : sauvegardes/2026-12-31_01h14m28.zip
+[01:14:28] [Server thread/INFO]: System chat: Automatic saving is now enabled
+[01:14:29] [Server thread/INFO]: System chat: There are 6 team(s): [cabane_1], [cabane_5], [cabane_4], [cabane_3], [cabane_0], [cabane_2]
+[01:14:31] [Server thread/INFO]: System chat: No force loaded chunks were found in cabane:arenes
+[01:14:32] [Server thread/INFO]: System chat: Server version info:
+[01:14:32] [Server thread/INFO]: System chat: id = 26.4.1
+[01:14:32] [Server thread/INFO]: System chat: name = 26.4.1
+[01:14:32] [Server thread/INFO]: System chat: data = 5141
+[01:14:32] [Server thread/INFO]: System chat: series = main
+[01:14:32] [Server thread/INFO]: System chat: protocol = 779 (0x30b)
+[01:14:32] [Server thread/INFO]: System chat: build_time = Thu Dec 17 14:34:37 UTC 2026
+[01:14:32] [Server thread/INFO]: System chat: pack_resource = 104.0
+[01:14:32] [Server thread/INFO]: System chat: pack_data = 129.0
+[01:14:32] [Server thread/INFO]: System chat: stable = yes
+[01:14:39] [Server thread/INFO]: System chat: Stopping the server
+[01:14:39] [Server thread/INFO]: Starting shutdown process...
+[01:14:39] [Server thread/INFO]: Closing storage...
+[01:14:39] [Server thread/INFO]: Goodbye!
+[01:14:39] [Server thread/INFO]: Stopping IO worker...
+[01:14:39] [Server thread/INFO]: Stopped IO worker!
+[01:14:39] [Server thread/INFO]: Stopping server
+[01:14:39] [Server thread/INFO]: Saving players
+[01:14:39] [Server thread/INFO]: Saving worlds
+[01:14:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[01:14:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[01:14:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/cabane:arenes
+[01:14:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[01:14:39] [Server thread/INFO]: Successfully drained database queue
+Serveur arrêté, monde enregistré.
+
+Appuie sur Entrée pour fermer.code 0
