@@ -10,6 +10,10 @@ for c in client.gui.GuiGraphicsExtractor client.gui.Hud client.gui.Gui client.gu
  world.item.ToolMaterial world.item.equipment.ArmorMaterial world.item.equipment.ArmorType world.item.Item\$Properties world.level.block.state.BlockBehaviour world.level.block.state.BlockBehaviour\$Properties world.level.block.state.BlockBehaviour\$BlockStateBase world.item.component.CustomData nbt.CompoundTag world.level.storage.loot.LootContext server.level.ServerPlayerGameMode sounds.SoundEvents world.item.equipment.EquipmentAssets world.level.LevelAccessor world.level.ScheduledTickAccess world.effect.MobEffects world.phys.BlockHitResult client.KeyMapping  server.level.ServerPlayer server.players.PlayerList server.level.ServerLevel server.MinecraftServer world.entity.player.Player world.entity.player.Inventory world.entity.LivingEntity world.entity.Entity world.item.ItemStack world.item.BlockItem world.level.block.CropBlock world.level.storage.LevelResource commands.CommandSourceStack server.permissions.LevelBasedPermissionSet server.permissions.PermissionLevel network.chat.Style network.chat.FontDescription world.level.levelgen.structure.templatesystem.StructureTemplateManager world.level.GameType world.entity.Relative core.registries.BuiltInRegistries tags.BlockTags world.food.FoodData  resources.Identifier; do
   javap -protected -cp "$CP" net.minecraft.$c > ../rapport/$c.txt 2>&1
 done
+# Le détail des méthodes que nos mixins modifient.
+for c in world.entity.player.Player world.entity.LivingEntity world.food.FoodData world.entity.projectile.FishingHook world.entity.projectile.throwableitemprojectile.Snowball world.entity.projectile.throwableitemprojectile.ThrownEgg client.renderer.ItemInHandRenderer world.item.component.BlocksAttacks world.item.component.ItemAttributeModifiers core.component.DataComponentMap\$Builder world.item.Item world.entity.Entity client.Minecraft; do
+  javap -p -c -cp "$CP" net.minecraft.$c > "../rapport/detail-$c.txt" 2>&1
+done
 echo "$CP" | tr ':' '\n' > ../rapport/cp.txt
 jar tf "$(echo "$CP" | tr ':' '\n' | grep -m1 'minecraft-client')" 2>/dev/null | grep -iE 'face|taboverlay|TabList' > ../rapport/recherche.txt
 
