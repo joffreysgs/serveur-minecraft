@@ -54,6 +54,10 @@ L.append('\tstatic final Place[] LIEUX = {' + ', '.join('new Place("%s", "", %d,
 from cryptes import cryptes
 c = cryptes()
 c.boite(39, -7, -45, 46, -7, -38, 'stone_bricks'); c.boite(41, -10, -43, 43, -8, -40, 'deepslate_bricks')  # du pont à la sortie
+# Le nid n'avait que trois lanternes : des champignons lumineux au sol, espacés.
+for x in range(-11, 12, 4):
+    for z in range(-47, -25, 4):
+        if c.get((x, -7, z)) in ('moss_block', 'mossy_cobblestone', 'deepslate') and (x, -6, z) not in c: c.b(x, -7, z, 'shroomlight' if (x + z) % 3 else 'verdant_froglight')
 ecrire('crypte', c, True)
 # Depuis l'entrée on doit atteindre les cinq salles à pied, et aucun trou ne doit donner sur le vide.
 def marche(depart):
@@ -90,13 +94,12 @@ def arene(nom, herbe, sol_, decor):
     c.disque(0, 21, 0, 28.2, 'barrier'); ecrire(nom, c, True)
 def tour_(n, r1, r2=None): return [(round((r1 + (r.random() * ((r2 or r1) - r1))) * math.cos(a * math.tau / n + .1)), round((r1 + (r.random() * ((r2 or r1) - r1))) * math.sin(a * math.tau / n + .1))) for a in range(n)]
 def foret(c):
-    for x, z in tour_(20, 22, 25): pin(c, x, 1, z, r.randint(9, 14))
-    for x, z in tour_(9, 18, 20): arbre(c, x, 1, z, r.randint(3, 5), ('oak_leaves', 'azalea_leaves', 'moss_block'))
-    for a, (x, z) in enumerate(tour_(6, 12)): c.boite(x, 1, z, x + a % 2, 1 + a % 3, z + (a + 1) % 2, 'mossy_cobblestone'); c.b(x, 2 + a % 3, z, 'lantern')
+    for x, z in tour_(22, 24.5, 26): pin(c, x, 1, z, r.randint(9, 14))
+    for a, (x, z) in enumerate(tour_(6, 19)): c.boite(x, 1, z, x + a % 2, 1 + a % 3, z + (a + 1) % 2, 'mossy_cobblestone'); c.b(x, 2 + a % 3, z, 'lantern')
     for x, z in tour_(40, 3, 21): c.setdefault((x, 1, z), r.choice(['short_grass', 'fern', 'red_mushroom', 'brown_mushroom']))
 def glace(c):
     for a, (x, z) in enumerate(tour_(26, 22, 25)): cristal(c, x, 1, z, r.randint(6, 15), -x * .006, -z * .006, 'blue_ice' if a % 3 == 0 else 'packed_ice')
-    for x, z in tour_(6, 14): c.boite(x, 1, z, x, 5, z, 'packed_ice'); c.b(x, 6, z, 'sea_lantern')
+    for x, z in tour_(6, 19): c.boite(x, 1, z, x, 5, z, 'packed_ice'); c.b(x, 6, z, 'sea_lantern')
 def volcan(c):
     for x in range(-27, 28):
         for z in range(-27, 28):
@@ -105,7 +108,7 @@ def volcan(c):
     for a in range(9):   # côtes de géant qui se referment au-dessus de l'arène
         q = a * math.tau / 9
         for t in range(24): R = 24.5 - 9 * (t / 23) ** 2.2; c.b(round(R * math.cos(q)), 1 + round(t * .72), round(R * math.sin(q)), 'bone_block')
-    for x, z in tour_(5, 13): c.boite(x, 1, z, x, 3, z, 'polished_blackstone_bricks'); c.b(x, 4, z, 'shroomlight')
+    for x, z in tour_(5, 18): c.boite(x, 1, z, x, 3, z, 'polished_blackstone_bricks'); c.b(x, 4, z, 'shroomlight')
 arene('arene_bete', 'grass_block', lambda x, z: 'moss_block' if bruit(x, z, 1) > .5 else 'podzol' if bruit(x, z, 4) > .6 else 'coarse_dirt' if bruit(x * 2, z * 2, 2) > 1 else 'grass_block', foret)
 arene('arene_reine', 'snow_block', lambda x, z: 'blue_ice' if abs(math.hypot(x, z) - 9) < .7 or abs(bruit(x, z, 2)) < .08 else 'packed_ice' if bruit(x, z, 5) > .3 else 'snow_block', glace)
 arene('arene_os', 'blackstone', lambda x, z: 'magma_block' if abs(bruit(x, z, 3)) < .07 else 'basalt' if bruit(x, z, 6) > .5 else 'blackstone', volcan)

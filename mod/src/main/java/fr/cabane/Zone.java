@@ -146,6 +146,9 @@ public final class Zone {
 
 	/** Sur un monde tout neuf, le spawn se construit seul au point de départ. Un monde déjà joué attend /creerspawn : il y a peut-être une base là. */
 	static void premierDemarrage() {
+		// shortcut: les mondes de la bêta 1 ont le lieu « marche » dans une maison, à retirer quand plus personne n'en a
+		Donnees.Lieu m = centre() == null ? null : Donnees.tout.lieux.get("marche");
+		if (m != null && m.x == centre().x - 12 && m.z == centre().z + 72) for (Places.Place k : Places.LIEUX) if (k.nom().equals("marche")) lieu(k.nom(), k);
 		if (centre() != null || Outils.serveur.overworld().getGameTime() > 20 || !Outils.serveur.isDedicatedServer()) return;
 		BlockPos d = Outils.serveur.overworld().getRespawnData().pos();
 		construire(d.getX(), d.getZ());
