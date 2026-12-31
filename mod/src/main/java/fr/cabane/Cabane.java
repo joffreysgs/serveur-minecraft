@@ -188,8 +188,9 @@ public final class Cabane implements ModInitializer {
 		return Commands.argument(nom, StringArgument.word()).suggests(idees(idees)).executes(c -> { e.faire(c.getSource().getPlayerOrException(), StringArgument.getString(c, nom)); return 1; });
 	}
 
+	@SuppressWarnings("unchecked") // toujours appelé côté serveur, donc avec une source serveur
 	private static SuggestionProvider<CommandSourceStack> idees(Function<CommandContext<CommandSourceStack>, Collection<String>> f) {
-		return SuggestionProviders.serverOnly((serveur, c, b) -> SuggestionContext.suggest(f.apply(c), b));
+		return SuggestionProviders.serverOnly((serveur, c, b) -> SuggestionContext.suggest(f.apply((CommandContext<CommandSourceStack>) (CommandContext<?>) c), b));
 	}
 
 	private static Collection<String> joueurs(CommandContext<CommandSourceStack> c) { return Outils.serveur.getPlayerList().getPlayers().stream().map(Outils::nom).toList(); }
