@@ -25,11 +25,11 @@ def ecrire(nom, c, coule=False):
     print(nom, len(c), 'blocs', *[(min(k[i] for k in c), max(k[i] for k in c)) for i in range(3)])
 
 MOU = {'air', 'short_grass', 'poppy', 'dandelion', 'allium', 'cornflower', 'light_blue_stained_glass', 'orange_stained_glass', 'lime_stained_glass', 'purple_stained_glass'}
-def libre(c, x, y, z, r=6):
-    """La place libre la plus proche où tenir debout : un sol plein, trois blocs de vide."""
+def libre(c, x, y, z, r=6, ciel=False):
+    """La place libre la plus proche où tenir debout : un sol plein, trois blocs de vide, et le ciel au-dessus si on le demande."""
     for a, b, d in sorted(((a, b, d) for a in range(-r, r + 1) for b in range(-3, 4) for d in range(-r, r + 1)), key=lambda q: q[0] ** 2 + 2 * q[1] ** 2 + q[2] ** 2):
         X, Y, Z = x + a, y + b, z + d
-        if c.get((X, Y - 1, Z), 'air') not in MOU | {'water', 'lava', 'magma_block'} and all(c.get((X, Y + h, Z), 'air') in MOU for h in range(3)): return X, Y, Z
+        if c.get((X, Y - 1, Z), 'air') not in MOU | {'water', 'lava', 'magma_block'} and all(c.get((X, Y + h, Z), 'air') in MOU for h in range(24 if ciel else 3)): return X, Y, Z
     raise SystemExit(f'pas de place en {x} {y} {z}')
 
 # --- l'archipel
@@ -44,11 +44,11 @@ P = {}
 P['ARRIVEE'] = (*libre(i, 0, 1, 24), 180)
 PNJ = [('marchande', 'Rosalie', 'boutique', MX + 2, MY + 1, MZ - 3, 180), ('forgeron', 'Bertil', 'quetes', MX + 10, MY + 1, MZ + 10, 180), ('capitaine', 'Capitaine Aldric', 'duels', -62 + 12, 15, -62 + 1, -90), ('mage', 'Ozwin', 'cryptes', 22 + 4, 5, -84 + 11, 0), ('mage', 'Le Passeur', 'lieux', -86 + 5, 4, 20 - 2, -90)]
 COINS = [('Partir en survie', 'aventure', -95, 9, 13, 3), ('Les boss', 'boss', -97, 9, 22, 3), ('Les Cryptes', 'cryptes', -90, 9, 7, 3), ('Lieux publics', 'lieux', -92, 9, 30, 3), ('Entrée des Cryptes', 'cryptes', 22, 6, -78, 3), ("L'arène du boss", 'boss', 80, 0, -22, 4), ('Duels', 'duels', 64, -7, 56, 5)]
-LIEUX = [('marche', MX + 2, MY + 1, MZ - 10, 0), ('chateau', -62 + 19, 15, -62 + 10, 90), ('cryptes', 22 - 1, 5, -84 + 14, 180), ('boss', 80 - 3, -2, -24 + 13, 180), ('arene', 64 - 12, -8, 56 - 12, 0), ('portails', -86 + 8, 4, 20, 90)]
+LIEUX = [('marche', MX + 6, MY + 1, MZ + 1, 200), ('chateau', -62 + 19, 15, -62 + 10, 90), ('cryptes', 22 - 1, 5, -84 + 14, 180), ('boss', 80 - 3, -2, -24 + 13, 180), ('arene', 64 - 12, -8, 56 - 12, 0), ('portails', -86 + 8, 4, 20, 90)]
 L = [f'\tstatic final Place ARRIVEE = new Place("", "", {P["ARRIVEE"][0]}, {P["ARRIVEE"][1]}, {P["ARRIVEE"][2]}, {P["ARRIVEE"][3]});']
 L.append('\t/** Personnage, nom, page ouverte : « genre/nom ». */\n\tstatic final Place[] PNJ = {' + ', '.join('new Place("%s/%s", "%s", %d, %d, %d, %d)' % (g, n, p, *libre(i, x, y, z), a) for g, n, p, x, y, z, a in PNJ) + '};')
 L.append('\t/** Endroits où entrer ouvre une page ; le dernier nombre est le rayon. */\n\tstatic final Place[] COINS = {' + ', '.join('new Place("%s", "%s", %d, %d, %d, %d)' % q for q in COINS) + '};')
-L.append('\tstatic final Place[] LIEUX = {' + ', '.join('new Place("%s", "", %d, %d, %d, %d)' % (n, *libre(i, x, y, z), a) for n, x, y, z, a in LIEUX) + '};')
+L.append('\tstatic final Place[] LIEUX = {' + ', '.join('new Place("%s", "", %d, %d, %d, %d)' % (n, *libre(i, x, y, z, ciel=True), a) for n, x, y, z, a in LIEUX) + '};')
 
 # --- les Cryptes
 from cryptes import cryptes

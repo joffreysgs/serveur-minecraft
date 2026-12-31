@@ -20,7 +20,7 @@ import (
 	"survie/pack"
 )
 
-//go:embed ui.html police.woff2
+//go:embed ui.html police.woff2 fond.webp logo.webp
 var fichiers embed.FS
 
 const marque = "SURVIECF"
@@ -97,9 +97,9 @@ func routes(jeton, hote string, c pack.Config, cfgErr error, partis chan<- bool)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write(b)
 	})
-	mux.HandleFunc("GET /"+jeton+"/police.woff2", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, fichiers, "police.woff2")
-	})
+	for _, f := range []string{"police.woff2", "fond.webp", "logo.webp"} {
+		mux.HandleFunc("GET /"+jeton+"/"+f, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, fichiers, f) })
+	}
 	mux.HandleFunc("GET /"+jeton+"/config", func(w http.ResponseWriter, r *http.Request) { envoyer(w, c) })
 	mux.HandleFunc("GET /"+jeton+"/etat", func(w http.ResponseWriter, r *http.Request) {
 		if cfgErr != nil {

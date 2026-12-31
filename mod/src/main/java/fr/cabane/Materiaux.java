@@ -154,7 +154,7 @@ public final class Materiaux {
 		bloc("foreuse", p -> new Fermes.Machine(p, "foreuse"), BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3, 12).noOcclusion());
 		bloc("attrape_etoiles", p -> new Fermes.Machine(p, "attrape_etoiles"), BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(2, 6).noOcclusion().lightLevel(e -> 8));
 		bloc("pousse_ancienne", p -> new Fermes.Machine(p, "pousse_ancienne"), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD).strength(1, 3).noOcclusion());
-		bloc("souche", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD).strength(-1, 3_600_000).noLootTable().noOcclusion());
+		bloc("souche", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD).strength(3, 6).noLootTable().noOcclusion());
 
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceKey.create(Registries.CREATIVE_MODE_TAB, Reseau.id("cabane")), FabricCreativeModeTab.builder()
 			.icon(() -> new ItemStack(objet("epee_astrium"))).title(Component.translatable("creativeTab.cabane")).displayItems((p, sortie) -> OBJETS.values().forEach(sortie::accept)).build());
