@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Interaction;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
@@ -130,6 +130,9 @@ final class Cryptes {
 			run("setblock " + b.getX() + " " + b.getY() + " " + b.getZ() + " minecraft:spawner");
 			// En mode aventure, le jeu n'envoie pas les coups sur un bloc : c'est cette boîte invisible qu'on frappe.
 			run("summon minecraft:interaction " + b.getX() + ".5 " + b.getY() + " " + b.getZ() + ".5 {width:1.2f,height:1.15f,response:1b,Tags:[\"cabane_nid\"]}");
+			// Son contour brille à travers le décor, et plus aucune toile ne prend les coups à sa place.
+			run("summon minecraft:block_display " + b.getX() + " " + b.getY() + " " + b.getZ() + " {block_state:{Name:\"minecraft:spawner\"},Glowing:1b,glow_color_override:11692031,Tags:[\"cabane_nid\"]}");
+			run("fill " + (b.getX() - 3) + " " + b.getY() + " " + (b.getZ() - 3) + " " + (b.getX() + 3) + " " + (b.getY() + 3) + " " + (b.getZ() + 3) + " minecraft:air replace minecraft:cobweb");
 			e.nids.put(b, new int[] {coups(e), 0});
 		}
 		e.partie = true;
@@ -147,9 +150,11 @@ final class Cryptes {
 
 	private static void nettoyer(Equipe e) {
 		for (Mob m : Arene.monde().getEntitiesOfClass(Mob.class, e.zone(), m -> true)) m.discard();
-		for (Interaction i : Arene.monde().getEntitiesOfClass(Interaction.class, e.zone(), i -> true)) i.discard();
+		oterNids(e.zone());
 		e.boss = null;
 	}
+
+	private static void oterNids(AABB ou) { for (Entity x : Arene.monde().getEntitiesOfClass(Entity.class, ou, x -> x.entityTags().contains("cabane_nid"))) x.discard(); }
 
 	private static void revenir(Equipe e, ServerPlayer p) {
 		int n = Math.max(0, e.salle), t[] = Places.RETOURS[n];
@@ -336,7 +341,7 @@ final class Cryptes {
 	private static final Map<String, String> BUTIN = Map.of("garde", "plaque_garde", "araignee", "cristal_araignee", "spectre", "flamme_spectre");
 
 	/** Vrai si le coup vient de derrière. */
-	static boolean dansLeDos(LivingEntity e, net.minecraft.world.entity.Entity qui) {
+	static boolean dansLeDos(LivingEntity e, Entity qui) {
 		net.minecraft.world.phys.Vec3 v = qui.position().subtract(e.position());
 		double a = Math.toRadians(e.yBodyRot);
 		return v.x * -Math.sin(a) + v.z * Math.cos(a) < 0;
@@ -378,7 +383,7 @@ final class Cryptes {
 		if (reste <= 0) {
 			e.nids.remove(pos);
 			Arene.monde().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-			for (Interaction i : Arene.monde().getEntitiesOfClass(Interaction.class, new AABB(pos), i -> true)) i.discard();
+			oterNids(new AABB(pos).inflate(.1));
 			for (int i = 0; i <= e.niveau.renfort; i++) monstre(e, "araignee", 1, i);
 			for (ServerPlayer x : e.vies.keySet()) Outils.dire(x, e.nids.isEmpty() ? "Plus de nid. Finis les araignées." : "Nid cassé. Encore " + e.nids.size() + ".");
 		}
