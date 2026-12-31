@@ -144,11 +144,11 @@ final class EcranMenu extends Ecran {
 	private static final String[] METIERS = {"cabane:marteau_ambrine", "minecraft:iron_axe", "minecraft:wheat", "cabane:epee_hiver", "cabane:forge", "cabane:manche_runique"};
 
 	/** Un objet du jeu en grand. */
-	private static void objet(GuiGraphicsExtractor g, String id, int x, int y, float k) {
+	private static void image(GuiGraphicsExtractor g, String id, int x, int y, float k) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(k);
-		g.item(Dessin.objet(id), 0, 0);
+		g.item(objet(id), 0, 0);
 		g.pose().popMatrix();
 	}
 
@@ -172,7 +172,7 @@ final class EcranMenu extends Ecran {
 			JsonObject x = m.get(i).getAsJsonObject();
 			int px = X + i % 2 * (w + 5), py = 163 + i / 2 * 43;
 			bouton(g, px, py, w, 38, BOIS, 0, dire("ouvrir metier" + i));
-			objet(g, METIERS[i], px + 6, py + 7, 1.5f);
+			image(g, METIERS[i], px + 6, py + 7, 1.5f);
 			texte(g, x.get("nom").getAsString(), px + 36, py + 7, CREME);
 			droite(g, "Niveau " + x.get("niveau").getAsInt(), px + w - 8, py + 7, VERT);
 			barre(g, px + 36, py + 23, w - 44, 6, x.get("part").getAsFloat(), 0xFF0C0E16, VERT, 0xFFD8FF9A);
@@ -181,7 +181,7 @@ final class EcranMenu extends Ecran {
 
 	private void metier(GuiGraphicsExtractor g) {
 		int niveau = n("niveau"), xp = n("xp"), haut = n("haut"), bas = n("bas");
-		objet(g, METIERS[n("metier")], X, 12, 2.5f);
+		image(g, METIERS[n("metier")], X, 12, 2.5f);
 		grand(g, s("titre"), X + 52, 14, 1.6f, CREME);
 		droite(g, "Niveau " + niveau, X + W, 18, VERT);
 		barre(g, X + 52, 34, W - 52, 7, haut == 0 ? 1 : (xp - bas) / (float) (haut - bas), 0xFF0C0E16, VERT, 0xFFD8FF9A);
@@ -279,7 +279,7 @@ final class EcranMenu extends Ecran {
 			boolean vaincu = x.get("vaincu").getAsBoolean(), autel = t > 0;
 			bloc(g, X, y, W, 35, BOIS);
 			bloc(g, X, y, 3, 35, hex(x.get("couleur").getAsString()));
-			objet(g, "cabane:" + x.get("butin").getAsString(), X + 10, y + 5, 1.5f);
+			image(g, "cabane:" + x.get("butin").getAsString(), X + 10, y + 5, 1.5f);
 			texte(g, x.get("nom").getAsString(), X + 42, y + 6, CREME);
 			texte(g, x.get("jour").getAsBoolean() ? "Butin du jour déjà pris, une chance sur quatre" : "Son matériau est garanti aujourd'hui", X + 42, y + 20, x.get("jour").getAsBoolean() ? SABLE : VERT);
 			petit(g, autel ? "Autel : 8 cristaux" : "Réveiller", X + W - 92, y + 10, 84, AMBRE, ENCRE, !ph.equals("LIBRE") || autel && (!vaincu || n("cristaux") < 8) ? null : dire("boss " + x.get("id").getAsString()));
@@ -305,8 +305,8 @@ final class EcranMenu extends Ecran {
 				int ai = x.get("ai").getAsInt(), px = X + i % 3 * (w + 5), py = haut + 14 + i / 3 * 45;
 				boolean pris = s == 0 && id.equals(donne);
 				bouton(g, px, py, w, 41, pris ? CLAIR : BOIS, pris ? AMBRE : 0, s == 0 ? ai >= 3 ? () -> donne = id : null : donne != null && !donne.equals(id) ? dire("troquer " + donne + " " + id) : null);
-				objet(g, "cabane:" + id, px + 6, py + 6, 1.5f);
-				texte(g, couper(Dessin.objet("cabane:" + id).getHoverName().getString(), w - 38), px + 35, py + 9, CREME);
+				image(g, "cabane:" + id, px + 6, py + 6, 1.5f);
+				texte(g, couper(objet("cabane:" + id).getHoverName().getString(), w - 38), px + 35, py + 9, CREME);
 				texte(g, "Tu en as " + ai, px + 35, py + 23, s == 0 && ai < 3 ? 0xFFFFB09A : SABLE);
 			}
 		}

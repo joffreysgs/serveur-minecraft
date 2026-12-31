@@ -12,6 +12,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -40,7 +41,7 @@ final class Creature3D extends MobRenderer<Mob, Creature3D.Etat, Creature3D.Mode
 	private static <T extends Mob> void dessinateur(String nom, EntityType<T> type) {
 		@SuppressWarnings("unchecked") // un seul dessinateur pour tous les genres de Mob
 		EntityType<Mob> t = (EntityType<Mob>) type;
-		EntityRenderers.register(t, c -> new Creature3D(c, nom, lire(nom)));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER_PROVIDER, t, c -> new Creature3D(c, nom, lire(nom)));
 	}
 
 	private static JsonObject lire(String nom) {

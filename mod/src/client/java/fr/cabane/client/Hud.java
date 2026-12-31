@@ -24,7 +24,7 @@ final class Hud {
 	private static final int INK = 0xFF12151F, FOND = 0xFF0C0E16;
 
 	static void enregistrer() {
-		HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, v -> ici(v, Hud::barre));
+		HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, v -> ici(v, Hud::bas));
 		for (Identifier i : List.of(VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL)) HudElementRegistry.replaceElement(i, v -> ici(v, g -> { }));
 		// Ce que le jeu pose au-dessus de la barre monte d'un cran pour ne pas la toucher.
 		for (Identifier i : List.of(VanillaHudElements.ARMOR_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.OVERLAY_MESSAGE)) HudElementRegistry.replaceElement(i, v -> ici(v, g -> {
@@ -53,7 +53,7 @@ final class Hud {
 	}
 
 	/** Deux ailes de part et d'autre du niveau, puis les neuf cases. */
-	private static void barre(GuiGraphicsExtractor g) {
+	private static void bas(GuiGraphicsExtractor g) {
 		Minecraft m = CabaneClient.jeu();
 		LocalPlayer p = m.player;
 		if (p == null || p.isSpectator()) return;
