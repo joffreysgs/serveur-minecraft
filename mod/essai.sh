@@ -11,7 +11,7 @@ for c in client.gui.GuiGraphicsExtractor client.gui.Hud client.gui.Gui client.gu
   javap -protected -cp "$CP" net.minecraft.$c > ../rapport/$c.txt 2>&1
 done
 # Le détail des méthodes que nos mixins modifient.
-for c in world.entity.player.Player world.entity.LivingEntity world.food.FoodData world.entity.projectile.FishingHook world.entity.projectile.throwableitemprojectile.Snowball world.entity.projectile.throwableitemprojectile.ThrownEgg client.renderer.ItemInHandRenderer world.item.component.BlocksAttacks world.item.component.ItemAttributeModifiers core.component.DataComponentMap\$Builder world.item.Item world.entity.Entity client.Minecraft; do
+for c in world.entity.player.Player world.entity.LivingEntity world.food.FoodData world.entity.projectile.FishingHook world.entity.projectile.throwableitemprojectile.Snowball world.entity.projectile.throwableitemprojectile.ThrownEgg client.renderer.FirstPersonHandsAndItemsRenderer world.item.component.BlocksAttacks world.item.component.ItemAttributeModifiers core.component.DataComponentMap\$Builder world.item.Item world.entity.Entity client.Minecraft; do
   javap -p -c -cp "$CP" net.minecraft.$c > "../rapport/detail-$c.txt" 2>&1
 done
 echo "$CP" | tr ':' '\n' > ../rapport/cp.txt

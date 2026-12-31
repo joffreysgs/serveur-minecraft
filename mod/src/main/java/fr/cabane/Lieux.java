@@ -40,7 +40,7 @@ final class Lieux {
 		if (nom == null && !m.isEmpty()) nom = m.keySet().iterator().next();
 		Donnees.Lieu l = nom == null ? null : m.get(nom);
 		if (l == null) { Outils.refuser(p, nom == null ? "Tu n'as pas encore de maison. Tape /sethome là où tu veux revenir." : "Tu n'as pas de maison nommée " + nom + "."); return; }
-		partir(p, l, "Te voilà à " + nom + ".");
+		partir(p, l, (nom.equals("spawn") ? "Te voilà au spawn." : "Te voilà à " + nom + "."));
 	}
 
 	static void poserMaison(ServerPlayer p, String nom) {
@@ -62,7 +62,7 @@ final class Lieux {
 	static void lieu(ServerPlayer p, String nom) {
 		Donnees.Lieu l = Donnees.tout.lieux.get(nom);
 		if (l == null) { Outils.refuser(p, "Ce lieu n'existe pas encore. Un admin peut le créer avec /setwarp " + nom + "."); return; }
-		partir(p, l, "Te voilà à " + nom + ".");
+		partir(p, l, (nom.equals("spawn") ? "Te voilà au spawn." : "Te voilà à " + nom + "."));
 	}
 
 	static void poserLieu(ServerPlayer p, String nom) {

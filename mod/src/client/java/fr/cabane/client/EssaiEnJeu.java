@@ -335,7 +335,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			p.setDeltaMovement(0, 0, 0);
 		});
 		// Une boule de neige compte comme un coup.
-		srv.runCommand("summon minecraft:snowball 305.5 -56 303.5 {Motion:[0d,-0.6d,0d]}");
+		srv.runCommand("execute at " + moi + " run summon minecraft:snowball ~ ~4 ~ {Motion:[0d,-0.6d,0d]}");
 		c.waitTicks(12);
 		srv.runOnServer(m -> { var d = m.getPlayerList().getPlayers().get(0).getLastDamageSource(); verifier(d != null && d.getMsgId().equals("thrown"), "la boule de neige ne touche pas : " + d); });
 		srv.runCommand("kill @e[type=pig]");
