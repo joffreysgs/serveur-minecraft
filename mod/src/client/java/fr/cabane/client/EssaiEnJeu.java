@@ -14,7 +14,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		try (TestSingleplayerContext s = c.worldBuilder().create()) {
 			s.getConnection().waitForChunksRender();
 			String moi = c.computeOnClient(m -> m.getGameProfile().name());
-			String[] prep = {"give @a diamond_sword", "give @a bread 12", "give @a iron_ingot 40", "xp add @a 23 levels", "effect give @a hunger 6 60 true", "damage @a 5", "execute as @a run setwarp spawn", "execute as @a run sethome Cabane", "execute as @a run sethome Mine"};
+			String[] prep = {"grade " + moi + " fondateur", "give @a diamond_sword", "give @a bread 12", "give @a iron_ingot 40", "xp add @a 23 levels", "effect give @a hunger 6 60 true", "damage @a 5", "execute as @a run setwarp spawn", "execute as @a run sethome Cabane", "execute as @a run sethome Mine"};
 			for (String p : prep) s.getServer().runCommand(p);
 			c.waitFor(m -> CabaneClient.hud != null);
 			c.waitTicks(60);
