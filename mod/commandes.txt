@@ -4,3 +4,21 @@ sauvegarde
 team list
 execute in cabane:arenes run forceload query
 version
+forceload add 1000 1000 1095 1095
+execute in the_nether run forceload add 1000 1000 1095 1095
+execute in the_end run forceload add 1000 1000 1127 1127
+list
+list
+list
+list
+fill 1000 -64 1000 1031 -33 1031 minecraft:stone replace cabane:minerai_givrine
+fill 1000 -32 1000 1031 -1 1031 minecraft:stone replace cabane:minerai_givrine
+fill 1000 -32 1000 1031 -1 1031 minecraft:stone replace cabane:minerai_ambrine_profond
+fill 1000 0 1000 1031 31 1031 minecraft:stone replace cabane:minerai_ambrine
+fill 1000 32 1000 1031 63 1031 minecraft:stone replace cabane:minerai_ambrine
+execute in the_nether run fill 1000 0 1000 1031 31 1031 minecraft:stone replace cabane:minerai_braisite
+execute in the_nether run fill 1032 32 1032 1063 63 1063 minecraft:stone replace cabane:minerai_braisite
+execute in the_end run fill 1000 30 1000 1031 61 1031 minecraft:stone replace cabane:minerai_astrium
+execute in the_end run fill 1032 30 1032 1063 61 1063 minecraft:stone replace cabane:minerai_astrium
+execute in the_end run fill 1064 30 1064 1095 61 1095 minecraft:stone replace cabane:minerai_astrium
+execute in the_end run fill 1000 30 1000 1031 61 1031 minecraft:stone replace minecraft:end_stone

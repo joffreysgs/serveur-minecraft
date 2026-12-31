@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -78,7 +79,7 @@ final class Machines {
 	static void donner(ServerPlayer p, ItemStack s) {
 		while (!s.isEmpty()) {
 			ItemStack part = s.split(Math.min(s.getCount(), s.getMaxStackSize()));
-			if (!p.getInventory().add(part)) p.drop(part, false);
+			if (!p.getInventory().add(part)) p.level().addFreshEntity(new ItemEntity(p.level(), p.getX(), p.getY(), p.getZ(), part));
 		}
 	}
 

@@ -37,6 +37,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.waitTicks(5);
 			c.takeScreenshot("moderation");
 			c.setScreen(() -> null);
+			essaiMinerais(c, s, moi);
 			essaiSpawn(c, s, moi);
 			// Un boss complet : on y va, on tombe, et tout doit être rendu.
 			int avant = c.computeOnClient(m -> m.player.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT));
@@ -68,6 +69,134 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.waitTicks(20);
 			if (compter(c, net.minecraft.world.item.Items.IRON_INGOT) != avant || compter(c, net.minecraft.world.item.Items.DIAMOND_SWORD) != 1) throw new AssertionError("inventaire du duel perdu");
 		}
+	}
+
+	private static void verifier(boolean ok, String quoi) { if (!ok) throw new AssertionError(quoi); }
+
+	private static net.minecraft.world.item.Item it(String id) { return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(id)); }
+
+	/** Minerais, équipement, machines et pouvoirs. */
+	private static void essaiMinerais(ClientGameTestContext c, TestSingleplayerContext s, String moi) {
+		var srv = s.getServer();
+		srv.runCommand("clear " + moi);
+		srv.runCommand("time set noon");
+		srv.runCommand("fill 2 -60 5 14 -58 5 minecraft:stone");
+		int x = 2;
+		for (String b : new String[] {"minerai_ambrine", "minerai_ambrine_profond", "minerai_givrine", "minerai_braisite", "minerai_astrium", "broyeur", "forge"}) srv.runCommand("setblock " + (x += 1) + " -59 5 cabane:" + b);
+		int z = 0;
+		for (String m : new String[] {"ambrine", "givrine", "braisite", "astrium"}) {
+			z++;
+			srv.runCommand("summon armor_stand " + (1 - z * 2) + ".5 -60 5.5 {Rotation:[180f,0f],ShowArms:1b,equipment:{head:{id:'cabane:casque_" + m + "'},chest:{id:'cabane:" + (m.equals("astrium") ? "plastron_aile" : "plastron_" + m) + "'},legs:{id:'cabane:jambieres_" + m + "'},feet:{id:'cabane:bottes_" + m + "'},mainhand:{id:'cabane:epee_" + m + "'}}}");
+			srv.runCommand("give " + moi + " cabane:marteau_" + m);
+			srv.runCommand("give " + moi + " cabane:lingot_" + m);
+		}
+		srv.runCommand("tp " + moi + " 1 -60 -1 facing 1 -58.5 5");
+		c.waitTicks(40);
+		c.takeScreenshot("minerais-monde");
+		srv.runCommand("clear " + moi);
+
+		// Broyeur : 10 bruts et 2 charbons donnent 20 lingots.
+		srv.runCommand("give " + moi + " cabane:brut_ambrine 10");
+		srv.runCommand("give " + moi + " minecraft:raw_iron 3");
+		srv.runCommand("give " + moi + " minecraft:coal 5");
+		srv.runCommand("tp " + moi + " 8.5 -60 2.5 facing 8.5 -58.5 5");
+		c.waitTicks(10);
+		srv.runOnServer(m -> cliquer(m, 8));
+		c.waitForScreen(EcranMenu.class);
+		c.waitTicks(5);
+		c.takeScreenshot("minerais-broyeur");
+		c.runOnClient(m -> CabaneClient.envoyer("broyer cabane:brut_ambrine 2304"));
+		c.waitTicks(10);
+		verifier(compter(c, it("cabane:lingot_ambrine")) == 20 && compter(c, it("cabane:brut_ambrine")) == 0 && compter(c, net.minecraft.world.item.Items.COAL) == 3, "broyeur");
+		c.setScreen(() -> null);
+
+		// Forge : améliorer, ajouter les élytres, puis tout récupérer à l'identique.
+		srv.runCommand("clear " + moi);
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with cabane:plastron_braisite[minecraft:enchantments={'minecraft:protection':4},minecraft:damage=50]");
+		srv.runCommand("give " + moi + " cabane:lingot_astrium 14");
+		srv.runCommand("give " + moi + " minecraft:elytra[minecraft:enchantments={'minecraft:unbreaking':3},minecraft:damage=7]");
+		c.waitTicks(10);
+		srv.runOnServer(m -> cliquer(m, 9));
+		c.waitForScreen(EcranMenu.class);
+		c.waitTicks(5);
+		c.takeScreenshot("minerais-forge");
+		c.runOnClient(m -> CabaneClient.envoyer("forger ameliorer"));
+		c.waitTicks(10);
+		verifier(compter(c, it("cabane:plastron_astrium")) == 1 && compter(c, it("cabane:lingot_astrium")) == 6, "amélioration");
+		c.takeScreenshot("minerais-forge-2");
+		c.runOnClient(m -> CabaneClient.envoyer("forger ailer"));
+		c.waitTicks(10);
+		verifier(compter(c, it("cabane:plastron_aile")) == 1 && compter(c, net.minecraft.world.item.Items.ELYTRA) == 0 && compter(c, it("cabane:lingot_astrium")) == 2, "plastron ailé");
+		c.runOnClient(m -> CabaneClient.envoyer("forger separer"));
+		c.waitTicks(10);
+		srv.runOnServer(m -> {
+			var inv = m.getPlayerList().getPlayers().get(0).getInventory();
+			boolean ailes = false, plastron = false;
+			for (int i = 0; i < 36; i++) {
+				var o = inv.getItem(i);
+				if (o.is(net.minecraft.world.item.Items.ELYTRA)) ailes = o.getDamageValue() == 7 && o.isEnchanted();
+				if (o.is(it("cabane:plastron_astrium"))) plastron = o.isEnchanted();
+			}
+			verifier(ailes, "élytres rendues sans leurs enchantements ou leur usure");
+			verifier(plastron, "enchantement du plastron perdu");
+		});
+		c.setScreen(() -> null);
+
+		// Marteau en braisite : neuf blocs d'un coup, et le minerai de fer sort en lingots.
+		srv.runCommand("clear " + moi);
+		srv.runCommand("fill 20 -60 20 24 -56 24 minecraft:stone");
+		srv.runCommand("setblock 22 -58 20 minecraft:iron_ore");
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with cabane:marteau_braisite");
+		srv.runCommand("tp " + moi + " 22.5 -60 17.5 facing 22.5 -58.5 20");
+		c.waitTicks(10);
+		srv.runOnServer(m -> {
+			m.getPlayerList().getPlayers().get(0).gameMode.destroyBlock(new net.minecraft.core.BlockPos(22, -58, 20));
+			int trous = 0;
+			for (int a = 20; a <= 24; a++) for (int b = -60; b <= -56; b++) if (m.overworld().getBlockState(new net.minecraft.core.BlockPos(a, b, 20)).isAir()) trous++;
+			verifier(trous == 9, "le marteau a cassé " + trous + " blocs");
+			verifier(!m.overworld().getBlockState(new net.minecraft.core.BlockPos(22, -58, 21)).isAir(), "le marteau casse derrière");
+		});
+		srv.runCommand("tp " + moi + " 22.5 -60 19.5");
+		c.waitTicks(40);
+		verifier(compter(c, net.minecraft.world.item.Items.IRON_INGOT) == 1, "la braisite ne fond pas le minerai");
+
+		// Pouvoirs portés.
+		srv.runCommand("fill 30 -61 30 40 -61 40 minecraft:water");
+		srv.runCommand("item replace entity " + moi + " armor.feet with cabane:bottes_givrine");
+		srv.runCommand("item replace entity " + moi + " armor.chest with cabane:plastron_braisite");
+		srv.runCommand("item replace entity " + moi + " armor.head with cabane:casque_astrium");
+		srv.runCommand("item replace entity " + moi + " armor.legs with cabane:jambieres_ambrine");
+		srv.runCommand("tp " + moi + " 29.5 -60 35.5 -90 10");
+		c.waitTicks(30);
+		srv.runOnServer(m -> {
+			var p = m.getPlayerList().getPlayers().get(0);
+			verifier(m.overworld().getBlockState(new net.minecraft.core.BlockPos(30, -61, 35)).is(net.minecraft.world.level.block.Blocks.FROSTED_ICE), "l'eau ne gèle pas");
+			verifier(p.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE) && p.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION) && p.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "pouvoirs d'armure absents");
+		});
+		c.takeScreenshot("minerais-glace");
+		// Double saut : on monte plus haut qu'un saut normal.
+		srv.runCommand("item replace entity " + moi + " armor.feet with cabane:bottes_astrium");
+		srv.runCommand("tp " + moi + " 45.5 -60 45.5");
+		c.waitTicks(20);
+		double sol = c.computeOnClient(m -> m.player.getY()), haut = sol;
+		c.getInput().holdKeyFor(o -> o.keyJump, 2);
+		c.waitTicks(4);
+		c.getInput().holdKeyFor(o -> o.keyJump, 2);
+		for (int i = 0; i < 12; i++) { c.waitTicks(1); haut = Math.max(haut, c.computeOnClient(m -> m.player.getY())); }
+		verifier(haut - sol > 1.7, "double saut trop bas : " + (haut - sol));
+		srv.runCommand("clear " + moi);
+		srv.runCommand("give " + moi + " diamond_sword");
+		srv.runCommand("give " + moi + " bread 12");
+		srv.runCommand("give " + moi + " iron_ingot 40");
+		srv.runCommand("tp " + moi + " 0.5 -60 0.5");
+		c.waitTicks(20);
+	}
+
+	private static void cliquer(net.minecraft.server.MinecraftServer m, int x) {
+		var p = m.getPlayerList().getPlayers().get(0);
+		var pos = new net.minecraft.core.BlockPos(x, -59, 5);
+		var vise = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.NORTH, pos, false);
+		p.level().getBlockState(pos).useWithoutItem(p.level(), p, vise);
 	}
 
 	/** L'île du spawn et sa zone sûre. */
