@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -24,6 +23,12 @@ var (
 	Canal   = ""  // « beta » pour les préversions : elles ne suivent que les préversions, et ne touchent à rien d'autre
 	GitHub  = "https://api.github.com"
 )
+
+func numero(tag string) (int, bool) {
+	s, ok := strings.CutPrefix(tag, Canal+"-")
+	n, err := strconv.Atoi(s)
+	return n, ok && err == nil
+}
 
 type publication struct {
 	Tag    string `json:"tag_name"`
@@ -66,10 +71,14 @@ func MettreAJour(exe, nom string, fin []byte) (bool, error) {
 	if Canal == "" {
 		err = json.NewDecoder(res.Body).Decode(&r)
 	} else {
-		var l []publication // de la plus récente à la plus ancienne
+		var l []publication // GitHub ne les range pas par date : on garde le plus grand numéro du canal
 		err = json.NewDecoder(res.Body).Decode(&l)
-		if i := slices.IndexFunc(l, func(p publication) bool { return strings.HasPrefix(p.Tag, Canal+"-") }); i >= 0 {
-			r = l[i]
+		for _, p := range l {
+			if n, ok := numero(p.Tag); ok {
+				if haut, _ := numero(r.Tag); n > haut {
+					r = p
+				}
+			}
 		}
 	}
 	if err != nil {
