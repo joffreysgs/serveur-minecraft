@@ -81,6 +81,7 @@ final class Actions {
 			case "quetes" -> Economie.remplirProgres(p, o);
 			case "duels" -> Duels.remplir(p, o);
 			case "boss" -> Boss.remplir(p, o);
+			case "metier0", "metier1", "metier2", "metier3", "metier4" -> { Metiers.remplir(p, page.charAt(6) - '0', o); o.addProperty("page", "metier"); }
 			case "cryptes" -> Cryptes.remplir(p, o);
 			case "broyeur" -> Machines.remplirBroyeur(p, o);
 			case "forge" -> Machines.remplirForge(p, o);

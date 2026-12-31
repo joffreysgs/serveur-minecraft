@@ -325,7 +325,7 @@ final class Cryptes {
 			Economie.fait(p, "crypte");
 			int pieces = premiere ? e.niveau.pieces : e.niveau.pieces / 3;
 			Economie.gagner(p, pieces);
-			Machines.donner(p, new ItemStack(Materiaux.objet("brut_" + e.niveau.metal), premiere ? e.niveau.bruts + hasard.nextInt(3) : 1));
+			Machines.donner(p, new ItemStack(Materiaux.objet("brut_" + e.niveau.metal), (premiere ? e.niveau.bruts + hasard.nextInt(3) : 1) * (Metiers.pilleur(p) ? 2 : 1)));
 			String n = Outils.nom(p);
 			if (premiere && !e.niveau.id.equals("facile")) {
 				String[] livres = {"protection:4", "sharpness:4", "efficiency:4", "unbreaking:3", "fortune:3", "mending:1", "feather_falling:4", "looting:3"};

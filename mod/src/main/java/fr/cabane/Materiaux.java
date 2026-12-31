@@ -210,7 +210,7 @@ public final class Materiaux {
 
 	/** Le marteau casse aussi les huit blocs autour, dans le plan de la face visée. Accroupi, il n'en casse qu'un. */
 	static void marteler(ServerPlayer p, BlockPos pos, BlockState etat) {
-		if (enCours || p.isShiftKeyDown() || !nom(p.getMainHandItem()).startsWith("marteau_") || !etat.is(BlockTags.MINEABLE_WITH_PICKAXE)) return;
+		if (enCours || p.isShiftKeyDown() || !nom(p.getMainHandItem()).startsWith("marteau_") || !Metiers.marteau(p) || !etat.is(BlockTags.MINEABLE_WITH_PICKAXE)) return;
 		HitResult vise = p.pick(6, 0, false);
 		// Le bloc vient de disparaître : le regard tombe souvent derrière lui, mais la direction reste la bonne.
 		Direction.Axis axe = vise instanceof BlockHitResult v && vise.getType() == HitResult.Type.BLOCK ? v.getDirection().getAxis() : Math.abs(p.getXRot()) > 50 ? Direction.Axis.Y : p.getDirection().getAxis();

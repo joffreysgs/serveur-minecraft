@@ -50,8 +50,8 @@ MINERAIS ET MACHINES
    Astrium      End et boss             le meilleur
    Ils n'apparaissent que dans les endroits jamais visités : sur un monde déjà
    joué, il faut partir plus loin.
-   Marteau      casse 3 x 3, accroupi un seul bloc
-   Broyeur      2 lingots par minerai brut, avec du charbon
+   Marteau      casse 3 x 3 dès le niveau 10 de Mineur, accroupi un seul bloc
+   Broyeur      2 lingots par minerai brut, avec du charbon, dès le niveau 5
    Forge        répare, améliore d'un métal au suivant sans perdre les
                 enchantements, réunit plastron en astrium et élytres
    Pouvoirs     bottes en givrine : l'eau gèle sous tes pas
@@ -60,6 +60,11 @@ MINERAIS ET MACHINES
                 casque en astrium : vision nocturne, minage sous l'eau
                 bottes en astrium : un saut de plus dans les airs
    Les recettes sont dans JEI, à droite de l'inventaire.
+
+MÉTIERS
+   Mineur, Bûcheron, Fermier, Chasseur et Forgeron montent en jouant, jusqu'au
+   niveau 20. Un bonus aux niveaux 5, 10, 15 et 20 : touche H, Métiers.
+   Pour tous : accroupi, un coup de pioche casse tout le filon (32 blocs).
 
 COMMANDES ADMIN
    /ff Pseudo                   ouvre le menu de modération : aller le voir,

@@ -25,6 +25,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.permission.v1.PermissionContext;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
@@ -38,6 +39,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -66,7 +68,7 @@ public final class Cabane implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			Outils.serveur = s;
 			Donnees.charger(s.getWorldPath(LevelResource.ROOT));
-			Duels.vider(); Boss.vider(); Cryptes.vider(); Lieux.vider(); Zone.vider(); Machines.vider(); poses.clear();
+			Duels.vider(); Boss.vider(); Cryptes.vider(); Lieux.vider(); Zone.vider(); Machines.vider(); Metiers.vider(); poses.clear();
 		});
 		// Certains mods livrent des bâtiments dans un ancien format : convertis pendant la création du terrain, ils la bloquent environ une fois sur deux.
 		ServerLifecycleEvents.SERVER_STARTING.register(Cabane::chargerBatiments);
@@ -88,9 +90,10 @@ public final class Cabane implements ModInitializer {
 			return false;
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, degats) -> !(e instanceof ServerPlayer p && Donnees.de(p).gele) && Zone.degatsPermis(e, source));
-		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, recus, pare) -> { Zone.blesse(e, source); Materiaux.frappe(e, source); });
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, recus, pare) -> { Zone.blesse(e, source); Materiaux.frappe(e, source); if (e instanceof Enemy && source.getEntity() instanceof ServerPlayer p) Metiers.touche(p, e); });
 		PlayerBlockBreakEvents.BEFORE.register((level, joueur, pos, etat, be) -> !(joueur instanceof ServerPlayer p && Zone.interdit(p, pos)));
 		AttackBlockCallback.EVENT.register((joueur, level, main, pos, face) -> joueur instanceof ServerPlayer p && Cryptes.frapper(p, pos.immutable()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
+		UseBlockCallback.EVENT.register((joueur, level, main, vise) -> joueur instanceof ServerPlayer p && main == InteractionHand.MAIN_HAND && Metiers.recolter(p, vise.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
 		// Les seaux ne passent pas par le bloc visé.
 		UseItemCallback.EVENT.register((joueur, level, main) -> joueur instanceof ServerPlayer p && p.getItemInHand(main).getItem() instanceof BucketItem && (Zone.interdit(p, p.blockPosition())) ? InteractionResult.FAIL : InteractionResult.PASS);
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, source) -> {
@@ -104,7 +107,10 @@ public final class Cabane implements ModInitializer {
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, joueur, pos, etat, be) -> {
 			if (!(joueur instanceof ServerPlayer p)) return;
+			// casse() oublie le bloc posé : il faut le savoir avant.
+			boolean naturel = !poses.contains(level.dimension().identifier() + " " + pos.asLong());
 			if (!p.isCreative()) casse(p, level, pos, etat);
+			Metiers.casse(p, pos, etat, naturel);
 			Materiaux.marteler(p, pos, etat);
 		});
 		CommandRegistrationCallback.EVENT.register((d, acces, env) -> commandes(d));
@@ -131,6 +137,7 @@ public final class Cabane implements ModInitializer {
 		String nom = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
 		Economie.travailler(p, 3, 3);
 		Economie.gagner(p, 1);
+		Metiers.tue(p, e, nom);
 		Economie.fait(p, "monstre");
 		if (nom.equals("creeper") || nom.equals("skeleton")) Economie.fait(p, nom.equals("creeper") ? "creeper" : "squelette");
 	}
@@ -164,6 +171,7 @@ public final class Cabane implements ModInitializer {
 		Boss.seconde();
 		Cryptes.seconde();
 		Zone.seconde();
+		Metiers.seconde();
 		if (++secondes % 60 == 0) Donnees.sauver();
 		List<ServerPlayer> joueurs = Outils.serveur.getPlayerList().getPlayers();
 		JsonArray liste = new JsonArray();

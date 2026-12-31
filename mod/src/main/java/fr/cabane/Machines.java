@@ -88,6 +88,7 @@ final class Machines {
 	// --- broyeur ---
 
 	static void remplirBroyeur(ServerPlayer p, JsonObject o) {
+		o.addProperty("ouvert", Metiers.broyeur(p));
 		JsonArray l = new JsonArray();
 		Materiaux.bruts().forEach((brut, lingot) -> {
 			int n = compter(p, brut);
@@ -103,7 +104,7 @@ final class Machines {
 	}
 
 	static void broyer(ServerPlayer p, String objet, int max) {
-		if (!present(p, "broyeur") || max < 1) return;
+		if (!present(p, "broyeur") || max < 1 || !Metiers.broyeur(p)) return;
 		Item brut = BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(objet)), lingot = Materiaux.fondu(brut);
 		if (lingot == null) return;
 		int bois = compter(p, Items.CHARCOAL), charbon = compter(p, Items.COAL) + bois, n = Math.min(Math.min(max, compter(p, brut)), charbon * PAR_CHARBON);
@@ -113,6 +114,7 @@ final class Machines {
 		prendre(p, Items.COAL, brule - deBois);
 		prendre(p, brut, n);
 		donner(p, new ItemStack(lingot, n * 2));
+		if (n >= 4) Economie.travailler(p, Metiers.FORGERON, n / 4);
 		Outils.son(Outils.nom(p), "block.grindstone.use");
 	}
 
@@ -128,13 +130,13 @@ final class Machines {
 		JsonArray l = new JsonArray();
 		Materiaux.Metal m = metal(n);
 		if (m != null) {
-			int cout = reparation(s, n);
+			int cout = Metiers.prixReparation(p, reparation(s, n));
 			if (cout > 0) option(p, l, "reparer", "Réparer entièrement", m, cout, null);
 			Materiaux.Metal haut = suivant(m);
-			if (haut != null && !n.equals("plastron_aile")) option(p, l, "ameliorer", "Passer en " + haut.id + ", enchantements gardés", haut, Materiaux.PRIX.get(piece(n)), id(Materiaux.objet(piece(n) + "_" + haut.id)));
+			if (haut != null && !n.equals("plastron_aile")) option(p, l, "ameliorer", "Passer en " + haut.id + ", enchantements gardés", haut, Metiers.prixAmelioration(p, haut.ordinal(), Materiaux.PRIX.get(piece(n))), id(Materiaux.objet(piece(n) + "_" + haut.id)));
 		}
 		if (n.equals("plastron_astrium")) {
-			option(p, l, "ailer", "Ajouter tes élytres", Materiaux.Metal.ASTRIUM, LINGOTS_AILES, "cabane:plastron_aile");
+			option(p, l, "ailer", "Ajouter tes élytres", Materiaux.Metal.ASTRIUM, Metiers.prixAmelioration(p, 3, LINGOTS_AILES), "cabane:plastron_aile");
 			if (elytres(p) < 0) { JsonObject x = l.get(l.size() - 1).getAsJsonObject(); x.addProperty("possible", false); x.addProperty("texte", "Ajouter des élytres (à avoir sur toi)"); }
 		}
 		if (n.equals("plastron_aile")) option(p, l, "separer", "Séparer le plastron et les élytres", Materiaux.Metal.ASTRIUM, 0, "cabane:plastron_astrium");
@@ -181,14 +183,16 @@ final class Machines {
 		ItemStack neuf;
 		switch (action) {
 			case "reparer" -> {
-				int cout = reparation(s, n);
+				int cout = Metiers.prixReparation(p, reparation(s, n));
 				if (cout == 0 || !payer(p, m, cout)) return;
+				Economie.travailler(p, Metiers.FORGERON, 4 * cout);
 				s.setDamageValue(0);
 				neuf = s;
 			}
 			case "ameliorer" -> {
 				Materiaux.Metal haut = suivant(m);
-				if (haut == null || n.equals("plastron_aile") || !payer(p, haut, Materiaux.PRIX.get(piece(n)))) return;
+				if (haut == null || n.equals("plastron_aile") || !payer(p, haut, Metiers.prixAmelioration(p, haut.ordinal(), Materiaux.PRIX.get(piece(n))))) return;
+				Economie.travailler(p, Metiers.FORGERON, Materiaux.PRIX.get(piece(n)) * (2 + 2 * haut.ordinal()));
 				neuf = copie(s, piece(n) + "_" + haut.id);
 				neuf.setDamageValue(0);
 			}
@@ -197,7 +201,7 @@ final class Machines {
 				if (!n.equals("plastron_astrium") || e < 0) return;
 				// Les élytres sont gardées dans le plastron, avec leurs enchantements, pour être rendues telles quelles.
 				String json = ItemStack.CODEC.encodeStart(Arene.ops(), p.getInventory().getItem(e)).getOrThrow().toString();
-				if (!payer(p, Materiaux.Metal.ASTRIUM, LINGOTS_AILES)) return;
+				if (!payer(p, Materiaux.Metal.ASTRIUM, Metiers.prixAmelioration(p, 3, LINGOTS_AILES))) return;
 				p.getInventory().setItem(e, ItemStack.EMPTY);
 				neuf = copie(s, "plastron_aile");
 				CompoundTag t = new CompoundTag();
@@ -215,6 +219,7 @@ final class Machines {
 			}
 			default -> { return; }
 		}
+		if (!action.equals("separer")) Economie.fait(p, "forge");
 		p.setItemInHand(InteractionHand.MAIN_HAND, neuf);
 		Outils.son(Outils.nom(p), "block.anvil.use");
 	}

@@ -55,6 +55,7 @@ final class EcranMenu extends Ecran {
 			case "amis" -> noms(g, "Rejoindre un ami", "amis", "ramener", "rejoindre ", "Personne d'autre n'est en ligne.");
 			case "boutique" -> boutique(g);
 			case "quetes" -> quetes(g);
+			case "metier" -> metier(g);
 			case "duels" -> duels(g);
 			case "boss" -> boss(g);
 			case "parcelles" -> parcelles(g);
@@ -139,33 +140,62 @@ final class EcranMenu extends Ecran {
 		texte(g, "Jaune : acheter. Vert : vendre. Molette pour la suite.", X, H - 14, SABLE);
 	}
 
+	private static final String[] METIERS = {"pioche", "hache", "ble", "epee", "enclume"};
+
 	private void quetes(GuiGraphicsExtractor g) {
 		titre(g, "Quêtes du jour");
 		JsonArray q = o.getAsJsonArray("quetes");
 		for (int i = 0; i < q.size(); i++) {
 			JsonObject x = q.get(i).getAsJsonObject();
-			int y = 38 + i * 38, fait = x.get("fait").getAsInt(), cible = x.get("cible").getAsInt();
+			int y = 36 + i * 34, fait = x.get("fait").getAsInt(), cible = x.get("cible").getAsInt();
 			boolean fini = fait >= cible, recue = x.get("recue").getAsBoolean();
-			bloc(g, X, y, W, 34, BOIS);
-			texte(g, x.get("texte").getAsString(), X + 8, y + 6, CREME);
-			barre(g, X + 8, y + 21, 170, 6, fait / (float) cible, 0xFF26361A, VERT, 0xFFC0E68A);
-			texte(g, fait + " sur " + cible, X + 186, y + 19, SABLE);
-			petit(g, recue ? "Reçu" : x.get("gain").getAsInt() + " pièces", X + W - 78, y + 9, 70, AMBRE, ENCRE, fini && !recue ? dire("quete " + i) : null);
+			bloc(g, X, y, W, 31, BOIS);
+			texte(g, x.get("texte").getAsString(), X + 8, y + 5, CREME);
+			barre(g, X + 8, y + 20, 170, 6, fait / (float) cible, 0xFF26361A, VERT, 0xFFC0E68A);
+			texte(g, fait + " sur " + cible, X + 186, y + 18, SABLE);
+			petit(g, recue ? "Reçu" : x.get("gain").getAsInt() + " pièces", X + W - 78, y + 8, 70, AMBRE, ENCRE, fini && !recue ? dire("quete " + i) : null);
 		}
-		grand(g, "Métiers", X, 160, 1.4f, CREME);
+		grand(g, "Métiers", X, 144, 1.4f, CREME);
 		JsonArray m = o.getAsJsonArray("metiers");
-		String[] ic = {"pioche", "torche", "pain", "epee"};
 		int w = (W - 5) / 2;
 		for (int i = 0; i < m.size(); i++) {
 			JsonObject x = m.get(i).getAsJsonObject();
-			int px = X + i % 2 * (w + 5), py = 182 + i / 2 * 42;
-			bloc(g, px, py, w, 38, BOIS);
-			icone(g, ic[i], px + 7, py + 8, 22);
+			int px = X + i % 2 * (w + 5), py = 163 + i / 2 * 42;
+			bouton(g, px, py, w, 38, BOIS, 0, dire("ouvrir metier" + i));
+			icone(g, METIERS[i], px + 7, py + 8, 22);
 			texte(g, x.get("nom").getAsString(), px + 36, py + 7, CREME);
 			droite(g, "Niveau " + x.get("niveau").getAsInt(), px + w - 8, py + 7, VERT);
 			barre(g, px + 36, py + 23, w - 44, 6, x.get("part").getAsFloat(), 0xFF26361A, VERT, 0xFFC0E68A);
 		}
-		texte(g, "Chaque niveau rapporte des pièces.", X, H - 28, SABLE);
+		texte(g, "Clique sur un métier pour", X + w + 15, 255, SABLE);
+		texte(g, "voir ce qu'il débloque.", X + w + 15, 268, SABLE);
+	}
+
+	private void metier(GuiGraphicsExtractor g) {
+		int niveau = n("niveau"), xp = n("xp"), haut = n("haut"), bas = n("bas");
+		icone(g, METIERS[n("metier")], X, 14, 40);
+		grand(g, s("titre"), X + 52, 14, 1.6f, CREME);
+		droite(g, "Niveau " + niveau, X + W, 18, VERT);
+		barre(g, X + 52, 34, W - 52, 7, haut == 0 ? 1 : (xp - bas) / (float) (haut - bas), 0xFF26361A, VERT, 0xFFC0E68A);
+		texte(g, haut == 0 ? "Niveau maximum" : nombre(xp) + " sur " + nombre(haut) + " xp", X + 52, 46, SABLE);
+		if (haut > 0) droite(g, "Niveau " + (niveau + 1) + " : " + n("gain") + " pièces", X + W, 46, SABLE);
+		JsonArray b = o.getAsJsonArray("bonus"), r = o.getAsJsonArray("rapporte");
+		for (int i = 0; i < 4; i++) {
+			int y = 68 + i * 34, palier = 5 + 5 * i;
+			boolean ok = niveau >= palier;
+			bloc(g, X, y, W, 31, ok ? CLAIR : BOIS);
+			bloc(g, X, y, 3, 31, ok ? VERT : 0xFF6B5A48);
+			texte(g, b.get(i * 2).getAsString(), X + 12, y + 5, ok ? CREME : SABLE);
+			texte(g, b.get(i * 2 + 1).getAsString(), X + 12, y + 17, SABLE);
+			droite(g, ok ? "Débloqué" : "Niveau " + palier, X + W - 8, y + 11, ok ? VERT : AMBRE);
+		}
+		texte(g, "Ce qui rapporte", X, 212, SABLE);
+		for (int i = 0; i * 2 < r.size(); i++) {
+			int y = 226 + i * 15;
+			texte(g, r.get(i * 2).getAsString(), X, y, CREME);
+			texte(g, r.get(i * 2 + 1).getAsString(), X + 170, y, VERT);
+		}
+		petit(g, "Tous les métiers", X + W - 100, H - 26, 100, CLAIR, CREME, dire("ouvrir quetes"));
 	}
 
 	private void duels(GuiGraphicsExtractor g) {
@@ -300,6 +330,12 @@ final class EcranMenu extends Ecran {
 		droite(g, "Charbon : " + n("charbon"), X + W, 18, n("charbon") > 0 ? SABLE : 0xFFFFB59E);
 		texte(g, "Deux lingots par minerai brut. Un charbon en broie huit.", X, 36, SABLE);
 		JsonArray l = o.getAsJsonArray("bruts");
+		if (!o.get("ouvert").getAsBoolean()) {
+			bloc(g, X, 56, W, 44, BOIS);
+			texte(g, "Le broyeur s'ouvre au niveau 5 du métier de Mineur.", X + 10, 64, CREME);
+			texte(g, "Casse des minerais pour y arriver.", X + 10, 80, SABLE);
+			return;
+		}
 		if (l.isEmpty()) texte(g, "Tu n'as pas de minerai brut sur toi.", X, 58, CREME);
 		boolean feu = n("charbon") > 0;
 		for (int i = 0; i < l.size(); i++) {

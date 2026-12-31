@@ -31,7 +31,7 @@ final class Economie {
 		new Article("name_tag", "Étiquette", 120, 0), new Article("saddle", "Selle", 150, 0), new Article("spyglass", "Longue-vue", 80, 0));
 	static final int PLAFOND_VENTES = 2000; // par jour, sinon une ferme automatique rend les pièces inutiles
 
-	static final String[] METIERS = {"Mineur", "Bûcheron", "Fermier", "Chasseur"};
+	static final String[] METIERS = {"Mineur", "Bûcheron", "Fermier", "Chasseur", "Forgeron"};
 
 	record Quete(String fait, String texte, int cible, int gain) {}
 
@@ -39,11 +39,11 @@ final class Economie {
 		new Quete("pierre", "Casser 128 pierres", 128, 80), new Quete("minerai", "Miner 40 minerais", 40, 120), new Quete("fer", "Miner 16 minerais de fer", 16, 100),
 		new Quete("diamant", "Trouver 3 diamants", 3, 200), new Quete("buche", "Couper 64 bûches", 64, 80), new Quete("recolte", "Récolter 64 plants mûrs", 64, 80),
 		new Quete("monstre", "Battre 25 monstres", 25, 110), new Quete("creeper", "Battre 4 creepers", 4, 90), new Quete("squelette", "Battre 8 squelettes", 8, 80),
-		new Quete("duel", "Jouer un duel", 1, 60), new Quete("boss", "Vaincre un boss", 1, 250), new Quete("crypte", "Finir les Cryptes", 1, 250));
+		new Quete("duel", "Jouer un duel", 1, 60), new Quete("boss", "Vaincre un boss", 1, 250), new Quete("forge", "Améliorer ou réparer 2 pièces", 2, 100), new Quete("crypte", "Finir les Cryptes", 1, 250));
 
 	static final int NIVEAU_MAX = 20;
 	/** Exigence par métier, réglée pour viser environ 25 h jusqu'au niveau 20 (estimations : 900, 1 500, 2 500 et 450 xp par heure). */
-	private static final int[] EXIGENCE = {55, 95, 155, 30};
+	private static final int[] EXIGENCE = {55, 95, 155, 30, 8};
 
 	static int niveau(int metier, int xp) { return Math.min(NIVEAU_MAX, (int) Math.sqrt(xp / (double) EXIGENCE[metier])); }
 
@@ -65,7 +65,7 @@ final class Economie {
 		if (niveau(metier, avant + xp) > n) {
 			int gain = 20 + 10 * (n + 1);
 			gagner(p, gain);
-			p.sendSystemMessage(Outils.texte(METIERS[metier] + " niveau " + (n + 1) + ". Tu gagnes " + gain + " pièces.", "#8fc255"));
+			p.sendSystemMessage(Outils.texte(METIERS[metier] + " niveau " + (n + 1) + ". Tu gagnes " + gain + " pièces." + Metiers.message(metier, n + 1), "#8fc255"));
 			Outils.son(Outils.nom(p), "entity.player.levelup");
 		}
 	}

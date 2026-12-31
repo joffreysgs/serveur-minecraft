@@ -25,7 +25,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.waitTicks(5);
 			c.takeScreenshot("joueurs");
 			c.getInput().releaseKey(InputConstants.KEY_TAB);
-			for (String page : new String[] {"menu", "boutique", "quetes", "duels", "boss", "parcelles", "grades", "regles", "lieux", "amis"}) {
+			for (String page : new String[] {"menu", "boutique", "quetes", "duels", "boss", "parcelles", "metier0", "metier4", "grades", "regles", "lieux", "amis"}) {
 				c.runOnClient(m -> CabaneClient.envoyer("ouvrir " + page));
 				c.waitForScreen(EcranMenu.class);
 				c.waitTicks(15);
@@ -40,6 +40,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			essaiMinerais(c, s, moi);
 			essaiSpawn(c, s, moi);
 			essaiCryptes(c, s, moi);
+			essaiMetiers(c, s, moi);
 			// Un boss complet : on y va, on tombe, et tout doit être rendu.
 			int avant = c.computeOnClient(m -> m.player.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT));
 			c.runOnClient(m -> m.player.connection.sendCommand("boss"));
@@ -81,6 +82,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 	/** Minerais, équipement, machines et pouvoirs. */
 	private static void essaiMinerais(ClientGameTestContext c, TestSingleplayerContext s, String moi) {
 		var srv = s.getServer();
+		niveaux(srv, 100_000);
 		srv.runCommand("clear " + moi);
 		srv.runCommand("time set noon");
 		srv.runCommand("fill 2 -60 5 14 -58 5 minecraft:stone");
@@ -125,11 +127,11 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		c.takeScreenshot("minerais-forge");
 		c.runOnClient(m -> CabaneClient.envoyer("forger ameliorer"));
 		c.waitTicks(10);
-		verifier(compter(c, it("cabane:plastron_astrium")) == 1 && compter(c, it("cabane:lingot_astrium")) == 6, "amélioration");
+		verifier(compter(c, it("cabane:plastron_astrium")) == 1 && compter(c, it("cabane:lingot_astrium")) == 8, "amélioration");
 		c.takeScreenshot("minerais-forge-2");
 		c.runOnClient(m -> CabaneClient.envoyer("forger ailer"));
 		c.waitTicks(10);
-		verifier(compter(c, it("cabane:plastron_aile")) == 1 && compter(c, net.minecraft.world.item.Items.ELYTRA) == 0 && compter(c, it("cabane:lingot_astrium")) == 2, "plastron ailé");
+		verifier(compter(c, it("cabane:plastron_aile")) == 1 && compter(c, net.minecraft.world.item.Items.ELYTRA) == 0 && compter(c, it("cabane:lingot_astrium")) == 5, "plastron ailé");
 		c.runOnClient(m -> CabaneClient.envoyer("forger separer"));
 		c.waitTicks(10);
 		srv.runOnServer(m -> {
@@ -200,6 +202,73 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		var pos = new net.minecraft.core.BlockPos(x, -59, 5);
 		var vise = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.NORTH, pos, false);
 		p.level().getBlockState(pos).useWithoutItem(p.level(), p, vise);
+	}
+
+	/** Donne la même expérience à tous les métiers. */
+	private static void niveaux(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext srv, int xp) {
+		srv.runOnServer(m -> {
+			try {
+				var de = Class.forName("fr.cabane.Donnees").getDeclaredMethod("de", net.minecraft.server.level.ServerPlayer.class);
+				de.setAccessible(true);
+				Object j = de.invoke(null, m.getPlayerList().getPlayers().get(0));
+				var champ = j.getClass().getDeclaredField("metiers");
+				champ.setAccessible(true);
+				@SuppressWarnings("unchecked") var carte = (java.util.Map<String, Integer>) champ.get(j);
+				for (String n : new String[] {"Mineur", "Bûcheron", "Fermier", "Chasseur", "Forgeron"}) carte.put(n, xp);
+			} catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+		});
+	}
+
+	private static void essaiMetiers(ClientGameTestContext c, TestSingleplayerContext s, String moi) {
+		var srv = s.getServer();
+		srv.runCommand("fill 200 -60 200 230 -40 230 minecraft:air");
+		srv.runCommand("tp " + moi + " 215.5 -60 205.5");
+		c.waitTicks(20);
+		// Une maison en bois ne tombe pas, un arbre si, et il se replante.
+		srv.runCommand("fill 204 -60 210 204 -56 210 minecraft:oak_log");
+		srv.runCommand("fill 212 -60 210 212 -55 210 minecraft:oak_log");
+		srv.runCommand("fill 211 -56 209 213 -54 211 minecraft:oak_leaves keep");
+		// Filon de six minerais, champ de 7 x 7.
+		srv.runCommand("fill 220 -60 210 222 -59 210 minecraft:coal_ore");
+		srv.runCommand("fill 204 -61 218 210 -61 224 minecraft:farmland[moisture=7]");
+		srv.runCommand("fill 204 -60 218 210 -60 224 minecraft:wheat[age=7]");
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with minecraft:diamond_axe");
+		c.waitTicks(5);
+		srv.runOnServer(m -> {
+			var p = m.getPlayerList().getPlayers().get(0);
+			var l = m.overworld();
+			p.gameMode.destroyBlock(new net.minecraft.core.BlockPos(204, -60, 210));
+			verifier(!l.getBlockState(new net.minecraft.core.BlockPos(204, -58, 210)).isAir(), "une construction en bois est tombée");
+			p.gameMode.destroyBlock(new net.minecraft.core.BlockPos(212, -60, 210));
+			verifier(l.getBlockState(new net.minecraft.core.BlockPos(212, -56, 210)).isAir(), "l'arbre ne tombe pas");
+			verifier(l.getBlockState(new net.minecraft.core.BlockPos(212, -60, 210)).is(net.minecraft.tags.BlockTags.SAPLINGS), "l'arbre ne se replante pas");
+		});
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with minecraft:diamond_hoe");
+		c.waitTicks(5);
+		srv.runOnServer(m -> {
+			var p = m.getPlayerList().getPlayers().get(0);
+			var pos = new net.minecraft.core.BlockPos(207, -60, 221);
+			net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.UP, pos, false));
+			for (int a = 204; a <= 210; a++) for (int b = 218; b <= 224; b++) {
+				var e = m.overworld().getBlockState(new net.minecraft.core.BlockPos(a, -60, b));
+				verifier(e.is(net.minecraft.world.level.block.Blocks.WHEAT) && !((net.minecraft.world.level.block.CropBlock) e.getBlock()).isMaxAge(e), "champ mal récolté en " + a + " " + b);
+			}
+		});
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with minecraft:diamond_pickaxe");
+		c.getInput().holdKey(o -> o.keyShift);
+		c.waitTicks(10);
+		srv.runOnServer(m -> {
+			m.getPlayerList().getPlayers().get(0).gameMode.destroyBlock(new net.minecraft.core.BlockPos(220, -60, 210));
+			verifier(m.overworld().getBlockState(new net.minecraft.core.BlockPos(222, -59, 210)).isAir(), "le filon ne se casse pas");
+		});
+		c.getInput().releaseKey(o -> o.keyShift);
+		c.waitTicks(20 * 25);
+		srv.runOnServer(m -> verifier(m.overworld().getBlockState(new net.minecraft.core.BlockPos(212, -60, 210)).is(net.minecraft.tags.BlockTags.LOGS), "la pousse n'a pas grandi"));
+		c.takeScreenshot("metiers-champ");
+		srv.runCommand("clear " + moi);
+		srv.runCommand("give " + moi + " iron_ingot 40");
+		srv.runCommand("give " + moi + " diamond_sword");
+		c.waitTicks(10);
 	}
 
 	/** Une Crypte entière, salle par salle, jusqu'au butin. */
