@@ -48,6 +48,7 @@ final class Lieux {
 		for (int i = 1; nom == null; i++) if (!m.containsKey("Maison" + i)) nom = "Maison" + i;
 		if (!NOM.matcher(nom).matches()) { Outils.refuser(p, "Le nom doit faire 1 à 16 lettres ou chiffres, sans espace."); return; }
 		if (!libre(p, true) || Arene.dedans(p)) return;
+		if (p.isSpectator()) { Outils.refuser(p, "Reviens d'abord en survie."); return; }
 		if (!m.containsKey(nom) && m.size() >= maximum(p)) { Outils.refuser(p, "Tu as déjà " + m.size() + " maisons. Supprime-en une avec /delhome."); return; }
 		m.put(nom, Outils.ici(p));
 		Donnees.sauver();

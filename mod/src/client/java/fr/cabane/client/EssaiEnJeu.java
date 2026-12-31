@@ -57,6 +57,18 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			}
 			c.getInput().resizeWindow(1280, 720);
 			c.setScreen(() -> null);
+			// Xray : des minerais enfermés dans la pierre, vus depuis le spectateur, puis retour exactement au point de départ.
+			for (String x : new String[] {"tp " + moi + " 40.5 -57 0.5 -90 0", "fill 48 -60 -8 60 -48 8 stone", "fill 52 -56 -3 53 -55 -2 diamond_ore", "fill 54 -57 3 54 -55 3 cabane:minerai_ambrine", "setblock 51 -53 1 deepslate_gold_ore", "setblock 40 -58 0 stone"}) s.getServer().runCommand(x);
+			c.waitTicks(10);
+			c.runOnClient(m -> m.player.connection.sendCommand("xray"));
+			c.waitTicks(30);
+			verifier(c.computeOnClient(m -> m.player.isSpectator()) && c.computeOnClient(m -> VueXray.blocs.length) == 12, "xray : " + c.computeOnClient(m -> VueXray.blocs.length) + " minerais au lieu de 12");
+			c.takeScreenshot("xray");
+			s.getServer().runCommand("tp " + moi + " 52 -50 0");
+			c.waitTicks(10);
+			c.runOnClient(m -> m.player.connection.sendCommand("xray"));
+			c.waitTicks(30);
+			verifier(c.computeOnClient(m -> !m.player.isSpectator() && VueXray.blocs.length == 0 && m.player.distanceToSqr(40.5, -57, .5) < 1), "le xray ne ramène pas au départ");
 			essaiNouveau(c, s, moi);
 			essaiMinerais(c, s, moi);
 			essaiSpawn(c, s, moi);

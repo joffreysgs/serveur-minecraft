@@ -72,7 +72,7 @@ public final class Cabane implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			Outils.serveur = s;
 			Donnees.charger(s.getWorldPath(LevelResource.ROOT));
-			Duels.vider(); Boss.vider(); Cryptes.vider(); Lieux.vider(); Zone.vider(); Machines.vider(); Metiers.vider(); Pouvoirs.vider(); Fermes.vider(); poses.clear();
+			Duels.vider(); Boss.vider(); Cryptes.vider(); Lieux.vider(); Zone.vider(); Machines.vider(); Metiers.vider(); Pouvoirs.vider(); Fermes.vider(); Xray.vider(); poses.clear();
 		});
 		// Certains mods livrent des bâtiments dans un ancien format : convertis pendant la création du terrain, ils la bloquent environ une fois sur deux.
 		ServerLifecycleEvents.SERVER_STARTING.register(Cabane::chargerBatiments);
@@ -183,6 +183,7 @@ public final class Cabane implements ModInitializer {
 		Zone.seconde();
 		Metiers.seconde();
 		Fermes.seconde();
+		Xray.seconde();
 		if (++secondes % 60 == 0) Donnees.sauver();
 		List<ServerPlayer> joueurs = Outils.serveur.getPlayerList().getPlayers();
 		JsonArray liste = new JsonArray();
@@ -283,6 +284,7 @@ public final class Cabane implements ModInitializer {
 			}))));
 		d.register(Commands.literal("ff").requires(si(c -> joueur(c) != null && Moderation.modere(joueur(c))))
 			.then(mot("pseudo", c -> Donnees.tout.joueurs.values().stream().map(j -> j.nom).toList(), Moderation::ouvrir)));
+		d.register(seule("xray", (p, m) -> Moderation.agir(p, new String[] {"moderer", "xray"})).requires(si(c -> joueur(c) != null && Moderation.modere(joueur(c)))));
 		d.register(Commands.literal("setwarp").requires(si(c -> joueur(c) != null && Moderation.administre(joueur(c)))).then(mot("nom", Cabane::lieux, Lieux::poserLieu)));
 		d.register(Commands.literal("delwarp").requires(si(c -> joueur(c) != null && Moderation.administre(joueur(c)))).then(mot("nom", Cabane::lieux, (p, m) -> { Donnees.tout.lieux.remove(m); Outils.dire(p, "Lieu " + m + " supprimé."); })));
 		Predicate<CommandSourceStack> admin = si(c -> joueur(c) != null && Moderation.administre(joueur(c)));

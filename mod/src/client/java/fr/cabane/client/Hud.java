@@ -34,7 +34,7 @@ final class Hud {
 			g.pose().popMatrix();
 		}));
 		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, v -> ici(v, Hud::liste));
-		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath("cabane", "panneau"), g -> { if (CabaneClient.hud != null) haut(g); });
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD, Identifier.fromNamespaceAndPath("cabane", "panneau"), g -> { if (CabaneClient.hud != null) { haut(g); VueXray.legende(g); } });
 	}
 
 	private static HudElement ici(HudElement jeu, HudElement nous) {
@@ -44,7 +44,7 @@ final class Hud {
 	/** Texte lisible sur n'importe quel décor. */
 	private static void ombre(GuiGraphicsExtractor g, String s, int x, int y, int c) { texte(g, s, x + 1, y + 1, 0xC0000000); texte(g, s, x, y, c); }
 
-	private static void ombreDroite(GuiGraphicsExtractor g, String s, int x, int y, int c) { ombre(g, s, x - largeur(s), y, c); }
+	static void ombreDroite(GuiGraphicsExtractor g, String s, int x, int y, int c) { ombre(g, s, x - largeur(s), y, c); }
 
 	/** Deux ailes de part et d'autre du niveau, puis les neuf cases. */
 	private static void bas(GuiGraphicsExtractor g) {

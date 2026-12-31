@@ -51,19 +51,19 @@ final class EcranModeration extends Ecran {
 		grand(g, "Agir", 212, 52, 1.4f, OR);
 		String[][] a = {{"minecraft:ender_pearl", "Aller le voir", "voir"}, {"minecraft:lead", "Ramener ici", "ramener"}, {"minecraft:packed_ice", gele ? "Dégeler" : "Geler", "geler"}, {"minecraft:golden_apple", "Soigner", "soigner"}, {"minecraft:bundle", "Inventaire", "inventaire"}, {"minecraft:ender_chest", "Coffre Ender", "coffre"}};
 		for (int n = 0; n < 6; n++) {
-			int px = 212 + n % 2 * 92, py = 72 + n / 2 * 58;
+			int px = 212 + n % 2 * 92, py = 72 + n / 2 * 54;
 			boolean ferme = n < 2 || n > 3;
-			carte(g, px, py, 88, 54, !la ? 0xFF181D2B : n == 2 && gele ? 0xFF2F7F95 : BOIS, n == 2 && gele ? GIVRE : CLAIR, la ? agir(a[n][2], ferme) : null);
-			objet(g, a[n][0], px + 31, py + 7, 1.6f);
-			milieu(g, a[n][1], px, py + 37, 88, 12, la ? CREME : 0xFF7C89AD);
+			carte(g, px, py, 88, 50, !la ? 0xFF181D2B : n == 2 && gele ? 0xFF2F7F95 : BOIS, n == 2 && gele ? GIVRE : CLAIR, la ? agir(a[n][2], ferme) : null);
+			objet(g, a[n][0], px + 31, py + 5, 1.6f);
+			milieu(g, a[n][1], px, py + 34, 88, 12, la ? CREME : 0xFF7C89AD);
 		}
-		grand(g, "Sur moi", 212, 252, 1.4f, OR);
-		String[][] m = {{"minecraft:glass", "Invisible", "invisible"}, {"minecraft:spyglass", o.get("spectateur").getAsBoolean() ? "Revenir en survie" : "Mode spectateur", "spectateur"}};
-		for (int n = 0; n < 2; n++) {
-			int py = 272 + n * 33;
-			carte(g, 212, py, 180, 29, BOIS, CLAIR, agir(m[n][2], true));
-			objet(g, m[n][0], 220, py + 6, 1);
-			texte(g, m[n][1], 244, py + 11, CREME);
+		grand(g, "Sur moi", 212, 239, 1.4f, OR);
+		String[][] m = {{"minecraft:glass", "Invisible", "invisible"}, {"minecraft:spyglass", o.get("spectateur").getAsBoolean() ? "Revenir en survie" : "Mode spectateur", "spectateur"}, {"minecraft:diamond_ore", o.get("xray").getAsBoolean() ? "Couper le xray" : "Xray", "xray"}};
+		for (int n = 0; n < 3; n++) {
+			int py = 256 + n * 28;
+			carte(g, 212, py, 180, 26, BOIS, CLAIR, agir(m[n][2], true));
+			objet(g, m[n][0], 220, py + 5, 1);
+			texte(g, m[n][1], 244, py + 9, CREME);
 		}
 
 		// À droite, les sanctions, en trois temps.

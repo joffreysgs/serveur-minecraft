@@ -30,6 +30,7 @@ final class Moderation {
 		o.addProperty("enLigne", c != null);
 		o.addProperty("gele", j.gele);
 		o.addProperty("spectateur", p.isSpectator());
+		o.addProperty("xray", Xray.actif(p));
 		if (c != null) {
 			o.addProperty("vie", Math.round(c.getHealth()));
 			o.addProperty("faim", c.getFoodData().getFoodLevel());
@@ -58,8 +59,8 @@ final class Moderation {
 		if (!modere(p) || m.length < 2) return;
 		String quoi = m[1];
 		if (quoi.equals("invisible")) { commander(p, "vanish"); return; }
-		if (quoi.equals("spectateur")) {
-			if (Lieux.libre(p, true)) Outils.run("gamemode " + (p.isSpectator() ? "survival" : "spectator") + " " + Outils.nom(p));
+		if (quoi.equals("spectateur") || quoi.equals("xray")) {
+			if (Lieux.libre(p, true)) { if (quoi.equals("xray")) Xray.basculer(p); else spectateur(p); }
 			return;
 		}
 		if (m.length < 3) return;
@@ -100,6 +101,16 @@ final class Moderation {
 			case "coffre" -> commander(p, "view echest " + j.nom);
 			default -> { }
 		}
+	}
+
+	/** Entre en spectateur, ou revient en survie là où on était : sinon on se servirait directement dans ce qu'on a vu. */
+	static void spectateur(ServerPlayer p) {
+		Donnees.Joueur j = Donnees.de(p);
+		boolean sort = p.isSpectator();
+		if (sort && j.avantSpectateur != null) Outils.aller(p, j.avantSpectateur);
+		j.avantSpectateur = sort ? null : Outils.ici(p);
+		Donnees.sauver();
+		Outils.run("gamemode " + (sort ? "survival" : "spectator") + " " + Outils.nom(p));
 	}
 
 	static void preparerEquipes() {

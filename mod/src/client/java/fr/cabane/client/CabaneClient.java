@@ -28,11 +28,13 @@ public final class CabaneClient implements ClientModInitializer {
 			KeyMapping.Category.register(Identifier.fromNamespaceAndPath("cabane", "cabane"))));
 		ClientTickEvents.END_CLIENT_TICK.register(c -> { while (menu.consumeClick()) if (c.player != null) envoyer("ouvrir menu"); });
 		ClientTickEvents.END_CLIENT_TICK.register(CabaneClient::sauter);
-		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> hud = null);
+		ClientTickEvents.END_CLIENT_TICK.register(VueXray::instant);
+		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> { hud = null; VueXray.recevoir(new JsonObject()); });
 		ClientPlayNetworking.registerGlobalReceiver(Reseau.Etat.TYPE, (e, ctx) -> {
 			JsonObject o = JsonParser.parseString(e.json()).getAsJsonObject();
 			switch (o.get("genre").getAsString()) {
 				case "hud" -> hud = o;
+				case "xray" -> VueXray.recevoir(o);
 				case "ecran" -> {
 					if (ctx.client().gui.screen() instanceof EcranMenu m) m.recevoir(o);
 					else ctx.client().gui.setScreen(new EcranMenu(o));

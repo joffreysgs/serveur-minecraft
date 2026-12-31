@@ -43,6 +43,8 @@ public final class Donnees {
 		JsonArray sac;
 		Lieu avantArene;
 		String modeAvant;
+		/** Où revenir en quittant le mode spectateur. */
+		Lieu avantSpectateur;
 	}
 
 	/** Un bloc qui travaille pour un joueur : spawner, foreuse, attrape-étoiles ou pousse ancienne. */
