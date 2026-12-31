@@ -12,7 +12,7 @@ jobs:
           for i in $(seq 40); do curl -sfLo /dev/null $U/v5/Serveur.exe && break; sleep 15; done
           curl -sfLO $U/v1/Serveur.exe
           attendre() { for i in $(seq 150); do sleep 2; grep -aq 'Serveur pr' $1 && break; done; sleep 20; }
-          { printf 'La Cabane\nTesteur\noui\n'; attendre a.txt; echo 'setblock 5 200 5 minecraft:gold_block'; echo 'time query gametime'; sleep 15; echo stop; sleep 20; echo; } | SURVIE_MAJ=1 timeout 400 ./Serveur.exe > a.txt 2>&1; echo "code $?" >> a.txt
+          { printf 'La Cabane\nTesteur\noui\n'; attendre a.txt; echo 'forceload add 5 5'; sleep 5; echo 'setblock 5 200 5 minecraft:gold_block'; echo 'time query gametime'; sleep 15; echo stop; sleep 20; echo; } | SURVIE_MAJ=1 timeout 400 ./Serveur.exe > a.txt 2>&1; echo "code $?" >> a.txt
           { attendre b.txt; echo 'forceload add 5 5'; sleep 5; echo 'execute if block 5 200 5 minecraft:gold_block'; echo 'time query gametime'; sleep 3; echo stop; sleep 20; echo; } | timeout 400 ./Serveur.exe > b.txt 2>&1; echo "code $?" >> b.txt; ls mods sauvegardes >> b.txt; cat world/cabane.json >> b.txt
       - if: always()
         env: { T: "${{ github.token }}" }
