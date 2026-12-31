@@ -480,7 +480,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		c.takeScreenshot("cryptes-1-hall");
 		// Le joueur entre dans la salle, on la photographie, on la vide, la grille doit s'ouvrir.
 		tuer(c, srv); c.waitTicks(100); tuer(c, srv); c.waitTicks(60);
-		srv.runOnServer(m -> verifier(m.getLevel(m.getPlayerList().getPlayers().get(0).level().dimension()).getBlockState(new net.minecraft.core.BlockPos(0, 64, 3984)).isAir(), "grille du hall fermée"));
+		srv.runOnServer(m -> verifier(m.getLevel(m.getPlayerList().getPlayers().get(0).level().dimension()).getBlockState(new net.minecraft.core.BlockPos(0, 64, 4984)).isAir(), "grille du hall fermée"));
 		// Aucun couloir ne donne sur le vide : depuis chaque case où l'on marche, un sol, et un bloc avant de sortir.
 		srv.runOnServer(m -> {
 			var l = m.getPlayerList().getPlayers().get(0).level();
@@ -490,7 +490,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			while (!file.isEmpty()) {
 				var q = file.poll();
 				if (!vus.add(q) || !l.getBlockState(q).isAir()) continue;
-				verifier(q.getX() > -21 && q.getX() < 58 && q.getZ() > 3908 && q.getZ() < 4017 && q.getY() > 41 && q.getY() < 77, "les Cryptes ont un trou près de " + q);
+				verifier(q.getX() > -21 && q.getX() < 58 && q.getZ() > 4908 && q.getZ() < 5017 && q.getY() > 41 && q.getY() < 77, "les Cryptes ont un trou près de " + q);
 				for (var f : net.minecraft.core.Direction.values()) file.add(q.relative(f));
 			}
 		});
