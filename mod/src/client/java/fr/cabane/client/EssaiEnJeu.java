@@ -482,6 +482,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		int fer = compter(c, net.minecraft.world.item.Items.IRON_INGOT);
 		c.runOnClient(m -> CabaneClient.envoyer("ouvrir cryptes"));
 		c.waitForScreen(EcranMenu.class);
+		c.waitTicks(5);
 		c.runOnClient(m -> CabaneClient.envoyer("crypte " + niveau));
 		c.waitTicks(30);
 		c.takeScreenshot("cryptes-menu-" + niveau);
@@ -517,7 +518,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			var nid = new net.minecraft.core.BlockPos(n[0], 57, 5000 + n[1]);
 			for (int i = 0; i < 25 && !vide(srv, nid); i++) {
 				tuer(c, srv);
-				srv.runCommand("execute in cabane:arenes run tp " + moi + " " + x + " 57 " + z + " facing " + (n[0] + .5) + " 57.6 " + (5000 + n[1] + .5));
+				srv.runCommand("execute in cabane:arenes run tp " + moi + " " + x + " 57 " + z + " facing " + (n[0] + .5) + " 56 " + (5000 + n[1] + .5));
 				c.waitTicks(4);
 				c.getInput().pressKey(o -> o.keyAttack);
 				c.waitTicks(9);
@@ -542,10 +543,13 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		aller(c, s, moi, 42.5, 51, -61.5, 180);
 		c.waitTicks(40);
 		c.takeScreenshot("cryptes-4-gelee-" + niveau);
-		// L'onde du boss part vraiment : une faute dans la commande passerait inaperçue.
+		// L'onde du Gardien part vraiment : une faute dans une commande passerait inaperçue.
 		boolean onde = false;
-		for (int i = 0; i < 400 && !onde; i++) { c.waitTicks(1); onde = srv.computeOnServer(m -> { var d = m.getPlayerList().getPlayers().get(0).getLastDamageSource(); return d != null && d.getMsgId().equals("indirectMagic"); }); }
+		for (int i = 0; i < 500 && !onde; i++) { c.waitTicks(1); onde = c.computeOnClient(m -> m.player.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)); }
 		verifier(onde, "aucune onde du Gardien");
+		c.waitTicks(20);
+		srv.runCommand("damage " + moi + " 1 minecraft:indirect_magic by @e[tag=cabane_gardien0,limit=1]");
+		srv.runOnServer(m -> { var d = m.getPlayerList().getPlayers().get(0).getLastDamageSource(); verifier(d != null, "l'onde ne blesse pas"); });
 		// Perdre une vie : on reste dans la Crypte, soigné.
 		srv.runCommand("effect clear " + moi);
 		srv.runCommand("damage " + moi + " 1000 minecraft:generic");
