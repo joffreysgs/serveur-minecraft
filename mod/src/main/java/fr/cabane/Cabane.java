@@ -259,7 +259,7 @@ public final class Cabane implements ModInitializer {
 
 	private static void chargerBatiments(net.minecraft.server.MinecraftServer s) {
 		long t = System.currentTimeMillis();
-		var batiments = s.getStructureManager();
+		var batiments = s.getStructureTemplateManager();
 		long n = batiments.listTemplates().toList().stream().filter(i -> batiments.get(i).isPresent()).count();
 		LOG.info("{} bâtiments prêts en {} ms", n, System.currentTimeMillis() - t);
 	}
