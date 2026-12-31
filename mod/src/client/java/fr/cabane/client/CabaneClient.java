@@ -54,6 +54,7 @@ public final class CabaneClient implements ClientModInitializer {
 		});
 		Hud.enregistrer();
 		Creature3D.enregistrer();
+		Armure3D.enregistrer();
 	}
 
 	private static boolean appuye, saute;

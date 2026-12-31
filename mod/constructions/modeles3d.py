@@ -134,6 +134,32 @@ def creature(nom, fn):
     # deux groupes d'un même membre (cape, cornes...) gardent chacun leur attache
     ecrire(f'assets/cabane/creatures/{nom}.json', {'l': W, 'h': H, 'lueur': bool(lu.any()), 'groupes': list(G.values())}); return len(B), [(g['nom'], len(g['b'])) for g in G.values()]
 
+PIVOTS = {'tete': (0, 24, 0), 'corps': (0, 24, 0), 'bras_d': (-5, 22, 0), 'bras_g': (5, 22, 0), 'jambe_d': (-1.9, 12, 0), 'jambe_g': (1.9, 12, 0)}
+def armure(metal, fn, tissu):
+    """Une armure portée : chaque boîte va à une pièce et suit un membre du joueur. Le mannequin du croquis est retiré."""
+    base = len(armes.porteur().boites); P = {q: [] for q in ('casque', 'plastron', 'jambieres', 'bottes')}; M = np.diag((1., -1, -1)); I = np.eye(3)
+    for c, s, R, m, g in fn().boites[base:]:
+        x, y, z = c; cote = 'd' if x < 0 else 'g'
+        if g and abs(g[1][0]) < .1 and g[1][1] == 24: piece, membre = 'casque', 'tete'
+        elif g and abs(g[1][0]) == 6:   # le bras du croquis est tourné : on le remet droit
+            q = np.sign(g[1][0]); piece, membre = 'plastron', 'bras_d' if q < 0 else 'bras_g'; c = g[0].T @ (c - g[1]) + (q * 6, 22, 0); R = g[0].T @ R
+            if min(s) >= 3.8 and max(s) > 11: s = s + 1.05   # la manche couvre celle de la tenue du joueur
+        elif z < -3.2 or g: piece, membre = 'plastron', 'corps'
+        elif y < 6.6: piece, membre = 'bottes', 'jambe_' + cote
+        elif y < 12.6: piece, membre = 'jambieres', 'corps' if abs(x) < .9 else 'jambe_' + cote
+        elif abs(x) > 5.3 and y > 18: piece, membre = 'plastron', 'bras_' + cote
+        else: piece, membre = 'plastron', 'corps'
+        P[piece].append((c, s, R, m, None, membre))
+    for q in (-1, 1): P['jambieres'].append((np.array((q * 2, 8.4, 0)), np.array((5., 7.4, 5.)), I, tissu, None, 'jambe_d' if q < 0 else 'jambe_g'))
+    P['jambieres'].append((np.array((0, 13., 0)), np.array((9., 3.2, 5.)), I, tissu, None, 'corps'))
+    toutes = [b_ for l in P.values() for b_ in l]; coins, im, lu, W, H = deplie(toutes); image(im, 'entity/armure_' + metal); i = 0
+    if lu.any(): image(lu, f'entity/armure_{metal}_lueur')
+    J = {'l': W, 'h': H, 'lueur': bool(lu.any())}
+    for piece, l in P.items():
+        J[piece] = {}
+        for c, s, R, m, _, membre in l: J[piece].setdefault(membre, []).append(r3((*(M @ (c - PIVOTS[membre])), *s, *(math.radians(q) for q in euler(M @ R @ M)), *coins[i]))); i += 1
+    ecrire(f'assets/cabane/armures/{metal}.json', J); return {k: sum(map(len, v.values())) for k, v in J.items() if isinstance(v, dict)}
+
 if __name__ == '__main__':
     os.makedirs('icones', exist_ok=True)
     if '--icones' in sys.argv:   # à refaire seulement quand un dessin change
@@ -151,3 +177,4 @@ if __name__ == '__main__':
         print(i_, tenu(i_, n, fn, p, t, *d), 'boîtes')
     bloc3d('spawner', cage(BARR, AMB), 1); bloc3d('attrape_etoiles', attrape, .45, 'attrape'); bloc3d('foreuse', lambda m: scale(m, 1, (0, 6, 0), foreuse), .42, 'foreuse'); bloc3d('souche', lambda m: scale(m, 1, (0, 2, 0), souche), .62); bloc3d('pousse_ancienne', lambda m: scale(m, 1, (0, 3, 0), pousse), .6, 'pousse')
     for n in ('seigneur', 'gardien', 'reine', 'bete', 'garde', 'araignee', 'spectre', 'marchande', 'forgeron', 'capitaine', 'mage', 'roi_os'): print(n, *creature(n, getattr(persos, n)))
+    for n, fn, t in (('ambrine', armes.ar_ambre, armes.BOI), ('givrine', armes.ar_givre, armes.AZ), ('braisite', armes.ar_braise, armes.BR), ('astrium', armes.ar_astre, armes.AS)): print(n, armure(n, fn, t))

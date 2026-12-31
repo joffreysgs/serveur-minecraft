@@ -106,6 +106,13 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		srv.runCommand("tp " + moi + " 1 -60 -1 facing 1 -58.5 5");
 		c.waitTicks(40);
 		c.takeScreenshot("minerais-monde");
+		for (String m : new String[] {"givrine", "astrium"}) {
+			for (String[] q : new String[][] {{"head", "casque"}, {"chest", "plastron"}, {"legs", "jambieres"}, {"feet", "bottes"}}) srv.runCommand("item replace entity " + moi + " armor." + q[0] + " with cabane:" + q[1] + "_" + m);
+			c.runOnClient(k -> k.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+			c.waitTicks(10);
+			c.takeScreenshot("armure-" + m);
+			c.runOnClient(k -> k.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		}
 		srv.runCommand("clear " + moi);
 
 		// Broyeur : 10 bruts et 2 charbons donnent 20 lingots.

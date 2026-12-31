@@ -41,11 +41,11 @@ final class Creature3D extends MobRenderer<Mob, Creature3D.Etat, Creature3D.Mode
 	private static <T extends Mob> void dessinateur(String nom, EntityType<T> type) {
 		@SuppressWarnings("unchecked") // un seul dessinateur pour tous les genres de Mob
 		EntityType<Mob> t = (EntityType<Mob>) type;
-		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, t, c -> new Creature3D(c, nom, lire(nom)));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, t, c -> new Creature3D(c, nom, lire("creatures/" + nom)));
 	}
 
-	private static JsonObject lire(String nom) {
-		try (Reader r = new InputStreamReader(Creature3D.class.getResourceAsStream("/assets/cabane/creatures/" + nom + ".json"), StandardCharsets.UTF_8)) {
+	static JsonObject lire(String nom) {
+		try (Reader r = new InputStreamReader(Creature3D.class.getResourceAsStream("/assets/cabane/" + nom + ".json"), StandardCharsets.UTF_8)) {
 			return JsonParser.parseReader(r).getAsJsonObject();
 		} catch (IOException e) { throw new IllegalStateException("Le modèle " + nom + " est illisible", e); }
 	}
