@@ -1,0 +1,5 @@
+Compiled from "FontDescription.java"
+public interface net.minecraft.network.chat.FontDescription {
+  public static final com.mojang.serialization.Codec<net.minecraft.network.chat.FontDescription> CODEC;
+  public static final net.minecraft.network.chat.FontDescription$Resource DEFAULT;
+}
