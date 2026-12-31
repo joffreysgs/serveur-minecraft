@@ -71,5 +71,5 @@ final class Dessin {
 		g.blit(GuiPipeline.TEXTURED, peau, x, y, 40, 8, t, t, 8, 8, 64, 64);
 	}
 
-	static ItemStack objet(String id) { return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id))); }
+	static ItemStack objet(String id) { return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id))); }
 }

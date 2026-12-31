@@ -61,10 +61,11 @@ public final class Cabane implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Reseau.enregistrer();
+		Materiaux.enregistrer();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			Outils.serveur = s;
 			Donnees.charger(s.getWorldPath(LevelResource.ROOT));
-			Duels.vider(); Boss.vider(); Lieux.vider(); Zone.vider(); poses.clear();
+			Duels.vider(); Boss.vider(); Lieux.vider(); Zone.vider(); Machines.vider(); poses.clear();
 		});
 		// Certains mods livrent des bâtiments dans un ancien format : convertis pendant la création du terrain, ils la bloquent environ une fois sur deux.
 		ServerLifecycleEvents.SERVER_STARTING.register(Cabane::chargerBatiments);
@@ -75,9 +76,9 @@ public final class Cabane implements ModInitializer {
 			for (ServerPlayer p : List.copyOf(s.getPlayerList().getPlayers())) { Duels.depart(p); Boss.depart(p); }
 			Donnees.sauver();
 		});
-		ServerTickEvents.END_SERVER_TICK.register(s -> { if (s.getTickCount() % 20 == 0) seconde(); });
+		ServerTickEvents.END_SERVER_TICK.register(s -> { for (ServerPlayer p : s.getPlayerList().getPlayers()) Materiaux.instant(p); if (s.getTickCount() % 20 == 0) seconde(); });
 		ServerPlayerEvents.JOIN.register(Cabane::arrivee);
-		ServerPlayerEvents.LEAVE.register(p -> { Duels.depart(p); Boss.depart(p); Zone.depart(p); Donnees.sauver(); });
+		ServerPlayerEvents.LEAVE.register(p -> { Duels.depart(p); Boss.depart(p); Zone.depart(p); Machines.depart(p); Donnees.sauver(); });
 		ServerPlayerEvents.AFTER_RESPAWN.register((vieux, neuf, vivant) -> { if (Donnees.de(neuf).gele) Outils.immobiliser(Outils.nom(neuf), true); });
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, source, degats) -> {
 			if (!(e instanceof ServerPlayer p) || !(Duels.occupe(p) || Boss.occupe(p))) return true;
@@ -86,7 +87,7 @@ public final class Cabane implements ModInitializer {
 			return false;
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, degats) -> !(e instanceof ServerPlayer p && Donnees.de(p).gele) && Zone.degatsPermis(e, source));
-		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, recus, pare) -> Zone.blesse(e, source));
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, recus, pare) -> { Zone.blesse(e, source); Materiaux.frappe(e, source); });
 		PlayerBlockBreakEvents.BEFORE.register((level, joueur, pos, etat, be) -> !(joueur instanceof ServerPlayer p && Zone.interdit(p, pos)));
 		// Les seaux ne passent pas par le bloc visé.
 		UseItemCallback.EVENT.register((joueur, level, main) -> joueur instanceof ServerPlayer p && p.getItemInHand(main).getItem() instanceof BucketItem && (Zone.interdit(p, p.blockPosition())) ? InteractionResult.FAIL : InteractionResult.PASS);
@@ -100,7 +101,9 @@ public final class Cabane implements ModInitializer {
 			if (e instanceof Enemy && source.getEntity() instanceof ServerPlayer p && !Arene.dedans(p)) chasse(p, e);
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, joueur, pos, etat, be) -> {
-			if (joueur instanceof ServerPlayer p && !p.isCreative()) casse(p, level, pos, etat);
+			if (!(joueur instanceof ServerPlayer p)) return;
+			if (!p.isCreative()) casse(p, level, pos, etat);
+			Materiaux.marteler(p, pos, etat);
 		});
 		CommandRegistrationCallback.EVENT.register((d, acces, env) -> commandes(d));
 	}
@@ -137,8 +140,8 @@ public final class Cabane implements ModInitializer {
 			return;
 		}
 		if (pose) return;
-		if (nom.endsWith("_ore") || nom.equals("ancient_debris")) {
-			int xp = nom.contains("diamond") || nom.contains("emerald") || nom.equals("ancient_debris") ? 12 : nom.contains("coal") || nom.contains("copper") ? 2 : 4;
+		if (nom.endsWith("_ore") || nom.startsWith("minerai_") || nom.equals("ancient_debris")) {
+			int xp = nom.contains("braisite") || nom.contains("astrium") ? 20 : nom.contains("givrine") || nom.contains("diamond") || nom.contains("emerald") || nom.equals("ancient_debris") ? 12 : nom.contains("coal") || nom.contains("copper") ? 2 : 4;
 			Economie.travailler(p, 0, xp);
 			Economie.fait(p, "minerai");
 			if (nom.contains("iron")) Economie.fait(p, "fer");
@@ -174,6 +177,7 @@ public final class Cabane implements ModInitializer {
 		for (ServerPlayer p : List.copyOf(joueurs)) {
 			Donnees.Joueur j = Donnees.de(p);
 			j.secondes++;
+			Materiaux.seconde(p);
 			if (j.secondes >= 36_000 && j.grade == Grade.JOUEUR) {
 				Moderation.grader(j.nom, Grade.HABITUE);
 				Outils.annoncer(Outils.texte(j.nom + " passe Habitué après 10 heures de jeu.", "#8fc255"));

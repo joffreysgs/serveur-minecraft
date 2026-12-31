@@ -3,6 +3,7 @@ package fr.cabane.client;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
+import fr.cabane.Materiaux;
 import fr.cabane.Reseau;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -22,6 +23,7 @@ public final class CabaneClient implements ClientModInitializer {
 		KeyMapping menu = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.cabane.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_H,
 			KeyMapping.Category.register(Identifier.fromNamespaceAndPath("cabane", "cabane"))));
 		ClientTickEvents.END_CLIENT_TICK.register(c -> { while (menu.consumeClick()) if (c.player != null) envoyer("ouvrir menu"); });
+		ClientTickEvents.END_CLIENT_TICK.register(CabaneClient::sauter);
 		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> hud = null);
 		ClientPlayNetworking.registerGlobalReceiver(Reseau.Etat.TYPE, (e, ctx) -> {
 			JsonObject o = JsonParser.parseString(e.json()).getAsJsonObject();
@@ -39,6 +41,22 @@ public final class CabaneClient implements ClientModInitializer {
 			}
 		});
 		Hud.enregistrer();
+	}
+
+	private static boolean appuye, saute;
+
+	/** Bottes en astrium : un seul saut de plus, jusqu'à toucher le sol. */
+	private static void sauter(Minecraft c) {
+		var p = c.player;
+		if (p == null) return;
+		boolean touche = c.options.keyJump.isDown(), neuf = touche && !appuye;
+		appuye = touche;
+		if (p.onGround() || p.isInWater() || p.onClimbable()) { saute = false; return; }
+		if (!neuf || saute || hud == null || p.getAbilities().flying || p.isSpectator() || p.isPassenger() || !Materiaux.saute(p)) return;
+		saute = true;
+		var v = p.getDeltaMovement();
+		p.setDeltaMovement(v.x, .5, v.z);
+		envoyer("saut");
 	}
 
 	static void envoyer(String action) { if (ClientPlayNetworking.canSend(Reseau.Action.TYPE)) ClientPlayNetworking.send(new Reseau.Action(action)); }

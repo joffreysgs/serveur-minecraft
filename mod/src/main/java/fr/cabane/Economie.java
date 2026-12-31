@@ -24,6 +24,7 @@ final class Economie {
 		new Article("torch", "Torche", 2, 0), new Article("oak_log", "Bûche de chêne", 10, 2), new Article("arrow", "Flèche", 4, 0),
 		new Article("coal", "Charbon", 14, 3), new Article("iron_ingot", "Lingot de fer", 40, 8), new Article("gold_ingot", "Lingot d'or", 50, 10),
 		new Article("redstone", "Redstone", 10, 2), new Article("lapis_lazuli", "Lapis-lazuli", 14, 3), new Article("diamond", "Diamant", 400, 60),
+		new Article("cabane:lingot_ambrine", "Ambrine", 0, 15), new Article("cabane:lingot_givrine", "Givrine", 0, 45), new Article("cabane:lingot_braisite", "Braisite", 0, 70), new Article("cabane:lingot_astrium", "Astrium", 0, 120),
 		new Article("wheat", "Blé", 0, 2), new Article("carrot", "Carotte", 0, 1), new Article("potato", "Patate", 0, 1),
 		new Article("leather", "Cuir", 0, 4), new Article("string", "Ficelle", 0, 2), new Article("bone", "Os", 0, 2),
 		new Article("gunpowder", "Poudre à canon", 25, 4), new Article("ender_pearl", "Perle de l'Ender", 70, 10), new Article("experience_bottle", "Fiole d'expérience", 30, 0),
@@ -123,7 +124,7 @@ final class Economie {
 		Outils.son(Outils.nom(p), "entity.player.levelup");
 	}
 
-	private static Item item(String id) { return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id)); }
+	private static Item item(String id) { return BuiltInRegistries.ITEM.getValue(Identifier.parse(id)); }
 
 	private static Article article(String id) {
 		for (Article a : BOUTIQUE) if (a.objet.equals(id)) return a;

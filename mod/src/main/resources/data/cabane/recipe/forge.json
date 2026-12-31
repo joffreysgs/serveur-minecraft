@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","key":{"I":"minecraft:iron_ingot","E":"minecraft:anvil","F":"minecraft:blast_furnace","A":"cabane:lingot_ambrine"},"pattern":["AEA","IFI","III"],"result":{"id":"cabane:forge"}}

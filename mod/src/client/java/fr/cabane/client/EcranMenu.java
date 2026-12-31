@@ -58,6 +58,8 @@ final class EcranMenu extends Ecran {
 			case "duels" -> duels(g);
 			case "boss" -> boss(g);
 			case "parcelles" -> parcelles(g);
+			case "broyeur" -> broyeur(g);
+			case "forge" -> forge(g);
 			case "grades" -> grades(g);
 			case "regles" -> regles(g);
 			default -> { }
@@ -231,7 +233,7 @@ final class EcranMenu extends Ecran {
 		boolean peut = !ins && (ph.equals("APPEL") || ph.equals("LIBRE") && t <= 0);
 		petit(g, ins ? "Tu es inscrit" : ph.equals("APPEL") ? "Rejoindre l'équipe" : "Réveiller le boss", X + 12, 92, 130, AMBRE, ENCRE, peut ? dire("boss") : null);
 		String[] l = {"Trois boss : le Roi des Os, la Bête des Bois, la Reine du Givre.", "Tu y vas avec tes armes, ta nourriture et ton armure.", "Si tu tombes, tu ressors avec toutes tes affaires.", "Plus vous êtes nombreux, plus il a de vie.",
-			"Victoire : 400 pièces, des diamants, des pommes dorées,", "de l'expérience, et parfois un fragment de netherite."};
+			"Victoire : 400 pièces, de l'astrium, des diamants,", "des pommes dorées, de l'expérience et parfois un fragment de netherite."};
 		for (int i = 0; i < l.length; i++) texte(g, l[i], X, 130 + i * 15, i < 4 ? CREME : AMBRE);
 		texte(g, "Boss vaincus : " + n("vaincus"), X, 230, SABLE);
 	}
@@ -248,6 +250,62 @@ final class EcranMenu extends Ecran {
 		String[] l = {"Un carré fait 16 blocs sur 16, du sol au ciel.", "Chez toi, les autres ne peuvent ni casser ni ouvrir tes coffres.", "Sur la carte (touche M), clic droit pour en protéger plusieurs.",
 			"Pour laisser entrer un ami, crée un groupe :", "/openpac-parties create, puis /openpac-parties member invite Pseudo"};
 		for (int i = 0; i < l.length; i++) texte(g, l[i], X, 140 + i * 16, i == 4 ? AMBRE : CREME);
+	}
+
+	private void broyeur(GuiGraphicsExtractor g) {
+		titre(g, "Broyeur");
+		droite(g, n("charbon") + " charbon sur toi", X + W, 18, n("charbon") > 0 ? SABLE : 0xFFFFB59E);
+		texte(g, "Deux lingots par minerai brut. Un charbon en broie huit.", X, 36, SABLE);
+		JsonArray l = o.getAsJsonArray("bruts");
+		if (l.isEmpty()) texte(g, "Tu n'as pas de minerai brut sur toi.", X, 58, CREME);
+		boolean feu = n("charbon") > 0;
+		for (int i = 0; i < l.size(); i++) {
+			JsonObject x = l.get(i).getAsJsonObject();
+			String id = x.get("objet").getAsString();
+			int y = 54 + i * 32, ai = x.get("ai").getAsInt();
+			bloc(g, X, y, W, 28, BOIS);
+			g.item(objet(id), X + 8, y + 6);
+			texte(g, ai + "", X + 28, y + 10, CREME);
+			icone(g, "ramener", X + 54, y + 7, 14);
+			g.item(objet(x.get("sortie").getAsString()), X + 78, y + 6);
+			texte(g, ai * 2 + "", X + 98, y + 10, VERT);
+			petit(g, "Broyer 1", X + W - 158, y + 6, 72, CLAIR, CREME, feu ? dire("broyer " + id + " 1") : null);
+			petit(g, "Tout broyer", X + W - 80, y + 6, 72, AMBRE, ENCRE, feu ? dire("broyer " + id + " 2304") : null);
+		}
+	}
+
+	private void forge(GuiGraphicsExtractor g) {
+		titre(g, "Forge");
+		String tenu = s("tenu");
+		bloc(g, X, 38, W, 58, BOIS);
+		bloc(g, X, 38, W, 3, VIF);
+		bloc(g, X + 10, 49, 38, 38, NUIT);
+		if (!tenu.isEmpty()) {
+			g.pose().pushMatrix();
+			g.pose().translate(X + 13, 52);
+			g.pose().scale(2);
+			g.item(objet(tenu), 0, 0);
+			g.pose().popMatrix();
+		}
+		grand(g, couper(tenu.isEmpty() ? "Prends un objet en main" : s("titre"), 200), X + 58, 52, 1.4f, CREME);
+		if (tenu.isEmpty()) texte(g, "La forge travaille sur ce que tu tiens.", X + 58, 74, SABLE);
+		else { barre(g, X + 58, 78, 180, 6, n("usure") / 100f, 0xFF26361A, VERT, 0xFFC0E68A); texte(g, "État : " + n("usure") + " %", X + 246, 76, SABLE); }
+		JsonArray l = o.getAsJsonArray("options");
+		if (l.isEmpty()) texte(g, tenu.isEmpty() ? "" : "Rien à faire sur cet objet. Elle ne travaille que nos quatre métaux.", X, 110, CREME);
+		for (int i = 0; i < l.size(); i++) {
+			JsonObject x = l.get(i).getAsJsonObject();
+			int y = 106 + i * 40, cout = x.get("cout").getAsInt();
+			boolean ok = x.get("possible").getAsBoolean();
+			String d = x.get("donne").getAsString();
+			bloc(g, X, y, W, 36, BOIS);
+			g.item(objet(d.isEmpty() ? tenu : d), X + 8, y + 10);
+			texte(g, x.get("texte").getAsString(), X + 32, y + 7, CREME);
+			if (cout > 0) { g.item(objet(x.get("lingot").getAsString()), X + 30, y + 17); texte(g, cout + (cout > 1 ? " lingots, tu en as " : " lingot, tu en as ") + x.get("ai").getAsInt(), X + 50, y + 21, ok ? SABLE : 0xFFFFB59E); }
+			else texte(g, "Gratuit", X + 32, y + 21, SABLE);
+			petit(g, "Forger", X + W - 70, y + 10, 62, AMBRE, ENCRE, ok ? dire("forger " + x.get("action").getAsString()) : null);
+		}
+		String[] p = {"Bottes en givrine : l'eau gèle sous tes pas.", "Plastron en braisite : ni feu ni lave.", "Casque en astrium : vision nocturne, minage normal sous l'eau.", "Bottes en astrium : un saut de plus dans les airs."};
+		if (l.size() < 3) for (int i = 0; i < p.length; i++) texte(g, p[i], X, H - 72 + i * 15, SABLE);
 	}
 
 	private void grades(GuiGraphicsExtractor g) {

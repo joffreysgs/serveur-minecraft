@@ -93,7 +93,7 @@ final class Arene {
 		}
 	}
 
-	private static RegistryOps<JsonElement> ops() { return Outils.serveur.registryAccess().createSerializationContext(JsonOps.INSTANCE); }
+	static RegistryOps<JsonElement> ops() { return Outils.serveur.registryAccess().createSerializationContext(JsonOps.INSTANCE); }
 
 	private static JsonArray lireSac(ServerPlayer p) {
 		JsonArray sac = new JsonArray();

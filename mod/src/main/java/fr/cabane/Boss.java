@@ -171,6 +171,7 @@ final class Boss {
 			Outils.run("give " + n + " minecraft:diamond " + (3 + hasard.nextInt(4)));
 			Outils.run("give " + n + " minecraft:golden_apple 2");
 			Outils.run("give " + n + " minecraft:experience_bottle 16");
+			Machines.donner(p, new net.minecraft.world.item.ItemStack(Materiaux.objet("brut_astrium"), 1 + hasard.nextInt(2)));
 			if (hasard.nextInt(4) == 0) Outils.run("give " + n + " minecraft:netherite_scrap 1");
 			Outils.titre(n, "Victoire", "400 pièces et du butin", "#8fc255");
 		}

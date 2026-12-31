@@ -32,6 +32,8 @@ public final class Donnees {
 		int serie, victoires, defaites, boss;
 		long ventes;
 		boolean gele;
+		/** Vrai quand le bonus du casque en astrium est posé sur le joueur. */
+		transient boolean souffle;
 		/** Inventaire mis de côté pendant un duel, et endroit où revenir : gardés tant qu'ils n'ont pas été rendus. */
 		JsonArray sac;
 		Lieu avantArene;
