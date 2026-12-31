@@ -37,5 +37,6 @@ def ajouter(ecrire, fr, tags):
     for id in BLOCS:
         ecrire(f'data/cabane/loot_table/blocks/{id}.json', {'type': 'minecraft:block', 'pools': [{'condition': {'type': 'minecraft:survives_explosion'}, 'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'cabane:' + id}]}]})
         tags.setdefault('minecraft/tags/block/mineable/' + ('axe' if id == 'pousse_ancienne' else 'pickaxe'), []).append('cabane:' + id)
-    ecrire('data/cabane/worldgen/feature/souche.json', {'type': 'minecraft:simple_block', 'to_place': {'type': 'minecraft:simple_state_provider', 'state': 'cabane:souche'}})
-    ecrire('data/cabane/worldgen/placed_feature/souche.json', {'feature': 'cabane:souche', 'placement': [{'type': 'minecraft:rarity_filter', 'chance': 9}, {'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'}, {'type': 'minecraft:biome'}]})
+    ecrire('data/cabane/worldgen/feature/souche.json', {'type': 'minecraft:simple_block', 'to_place': {'id': 'cabane:souche'}})
+    ecrire('data/cabane/worldgen/placed_feature/souche.json', {'feature': 'cabane:souche', 'placement': [{'type': 'minecraft:rarity_filter', 'chance': 5}, {'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': 'MOTION_BLOCKING_NO_LEAVES'}, {'type': 'minecraft:biome'},
+        {'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:all_of', 'predicates': [{'type': 'minecraft:replaceable'}, {'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:grass_block', 'offset': [0, -1, 0]}]}}]})

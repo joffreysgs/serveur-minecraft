@@ -38,7 +38,7 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntityTypeIds;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -150,7 +150,7 @@ public final class Materiaux {
 		ajouter("lanterne", new Item.Properties().stacksTo(1));
 		BlockBehaviour.Properties cage = BlockBehaviour.Properties.ofFullCopy(Blocks.SPAWNER).strength(3, 12);
 		Block spawner = bloc("spawner", Fermes.Cage::new, cage);
-		BlockEntityTypeIds.MOB_SPAWNER.addValidBlock(spawner);
+		BlockEntityTypes.MOB_SPAWNER.addValidBlock(spawner);
 		bloc("foreuse", p -> new Fermes.Machine(p, "foreuse"), BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3, 12).noOcclusion());
 		bloc("attrape_etoiles", p -> new Fermes.Machine(p, "attrape_etoiles"), BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(2, 6).noOcclusion().lightLevel(e -> 8));
 		bloc("pousse_ancienne", p -> new Fermes.Machine(p, "pousse_ancienne"), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD).strength(1, 3).noOcclusion());

@@ -62,8 +62,9 @@ def marche(depart):
         x, y, z = q = file.pop()
         if q in vus: continue
         vus.add(q)
-        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            for h in (1, 0, -1, -2, -3):
+        # d'un pas, ou d'un saut par-dessus les trous du pont
+        for a, b in [(a, b) for a in range(-3, 4) for b in range(-3, 4) if 0 < abs(a) + abs(b) < 4]:
+            for h in (1, 0, -1, -2, -3) if abs(a) + abs(b) == 1 else (0,):
                 n = (x + a, y + h, z + b)
                 if c.get((n[0], n[1] - 1, n[2]), 'air') not in MOU | {'lava', 'water'} and all(c.get((n[0], n[1] + k, n[2]), 'air') in MOU for k in range(2)): file.append(n); break
     return vus
