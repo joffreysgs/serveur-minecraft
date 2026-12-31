@@ -26,6 +26,7 @@ final class Lieux {
 
 	static void partir(ServerPlayer p, Donnees.Lieu l, String ou) {
 		if (!libre(p, true)) return;
+		if (Zone.enCombat(p)) { Outils.refuser(p, "Tu es en plein combat. Attends 15 secondes sans te battre."); return; }
 		Donnees.de(p).retour = Outils.ici(p);
 		Outils.aller(p, l);
 		Outils.son(Outils.nom(p), "entity.enderman.teleport");

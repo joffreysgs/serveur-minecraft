@@ -24,6 +24,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.permission.v1.PermissionContext;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
@@ -36,8 +37,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,12 +64,12 @@ public final class Cabane implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			Outils.serveur = s;
 			Donnees.charger(s.getWorldPath(LevelResource.ROOT));
-			Duels.vider(); Boss.vider(); Lieux.vider(); poses.clear();
+			Duels.vider(); Boss.vider(); Lieux.vider(); Zone.vider(); poses.clear();
 		});
 		// Certains mods livrent des bâtiments dans un ancien format : convertis pendant la création du terrain, ils la bloquent environ une fois sur deux.
 		ServerLifecycleEvents.SERVER_STARTING.register(Cabane::chargerBatiments);
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((s, r, ok) -> chargerBatiments(s));
-		ServerLifecycleEvents.SERVER_STARTED.register(s -> Moderation.preparerEquipes());
+		ServerLifecycleEvents.SERVER_STARTED.register(s -> { Moderation.preparerEquipes(); Zone.premierDemarrage(); });
 		// Avant l'arrêt, on rend leurs affaires à ceux qui combattent encore.
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
 			for (ServerPlayer p : List.copyOf(s.getPlayerList().getPlayers())) { Duels.depart(p); Boss.depart(p); }
@@ -74,7 +77,7 @@ public final class Cabane implements ModInitializer {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> { if (s.getTickCount() % 20 == 0) seconde(); });
 		ServerPlayerEvents.JOIN.register(Cabane::arrivee);
-		ServerPlayerEvents.LEAVE.register(p -> { Duels.depart(p); Boss.depart(p); Donnees.sauver(); });
+		ServerPlayerEvents.LEAVE.register(p -> { Duels.depart(p); Boss.depart(p); Zone.depart(p); Donnees.sauver(); });
 		ServerPlayerEvents.AFTER_RESPAWN.register((vieux, neuf, vivant) -> { if (Donnees.de(neuf).gele) Outils.immobiliser(Outils.nom(neuf), true); });
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, source, degats) -> {
 			if (!(e instanceof ServerPlayer p) || !(Duels.occupe(p) || Boss.occupe(p))) return true;
@@ -82,7 +85,11 @@ public final class Cabane implements ModInitializer {
 			if (Duels.occupe(p)) Duels.perdre(p); else Boss.tomber(p);
 			return false;
 		});
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, degats) -> !(e instanceof ServerPlayer p && Donnees.de(p).gele));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, degats) -> !(e instanceof ServerPlayer p && Donnees.de(p).gele) && Zone.degatsPermis(e, source));
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, recus, pare) -> Zone.blesse(e, source));
+		PlayerBlockBreakEvents.BEFORE.register((level, joueur, pos, etat, be) -> !(joueur instanceof ServerPlayer p && Zone.interdit(p, pos)));
+		// Les seaux ne passent pas par le bloc visé.
+		UseItemCallback.EVENT.register((joueur, level, main) -> joueur instanceof ServerPlayer p && p.getItemInHand(main).getItem() instanceof BucketItem && (Zone.interdit(p, p.blockPosition())) ? InteractionResult.FAIL : InteractionResult.PASS);
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, source) -> {
 			if (e instanceof ServerPlayer p) {
 				Donnees.de(p).retour = Outils.ici(p);
@@ -109,6 +116,7 @@ public final class Cabane implements ModInitializer {
 		} else Outils.immobiliser(Outils.nom(p), j.gele);
 		Outils.run("tag " + Outils.nom(p) + " remove cabane_combat");
 		Moderation.afficherGrade(p);
+		if (nouveau && Donnees.tout.ile != null) Outils.aller(p, Donnees.tout.lieux.get("spawn"));
 		p.sendSystemMessage(Outils.texte((nouveau ? "Bienvenue " : "Content de te revoir ") + Outils.nom(p) + ".", "#f2b84b").append(Outils.bouton("Ouvrir le menu", "/menu")));
 		Donnees.sauver();
 	}
@@ -148,6 +156,7 @@ public final class Cabane implements ModInitializer {
 		Actions.seconde();
 		Duels.seconde();
 		Boss.seconde();
+		Zone.seconde();
 		if (++secondes % 60 == 0) Donnees.sauver();
 		List<ServerPlayer> joueurs = Outils.serveur.getPlayerList().getPlayers();
 		JsonArray liste = new JsonArray();
@@ -244,6 +253,9 @@ public final class Cabane implements ModInitializer {
 			.then(mot("pseudo", c -> Donnees.tout.joueurs.values().stream().map(j -> j.nom).toList(), Moderation::ouvrir)));
 		d.register(Commands.literal("setwarp").requires(si(c -> joueur(c) != null && Moderation.administre(joueur(c)))).then(mot("nom", Cabane::lieux, Lieux::poserLieu)));
 		d.register(Commands.literal("delwarp").requires(si(c -> joueur(c) != null && Moderation.administre(joueur(c)))).then(mot("nom", Cabane::lieux, (p, m) -> { Donnees.tout.lieux.remove(m); Outils.dire(p, "Lieu " + m + " supprimé."); })));
+		Predicate<CommandSourceStack> admin = si(c -> joueur(c) != null && Moderation.administre(joueur(c)));
+		d.register(seule("batir", (p, m) -> Zone.batir(p)).requires(admin));
+		d.register(seule("creerspawn", (p, m) -> Zone.creer(p, false)).requires(admin).then(seule("oui", (p, m) -> Zone.creer(p, true))));
 		// Utilisable depuis la fenêtre du serveur ; seul un opérateur ou un fondateur change les grades.
 		d.register(Commands.literal("grade").requires(si(c -> c.permissionLevel().isEqualOrHigherThan(PermissionLevel.byId(3)) || joueur(c) != null && Donnees.de(joueur(c)).grade == Grade.FONDATEUR))
 			.then(Commands.argument("pseudo", StringArgument.word()).suggests(idees(Cabane::joueurs))

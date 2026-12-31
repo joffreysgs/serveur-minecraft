@@ -24,7 +24,7 @@ C="$PWD/mod/commandes.txt"; D="$PWD/rapport"; cd /tmp/srv; : > sortie.txt
 { printf 'La Cabane\nTesteur\noui\n'; for i in $(seq 150); do sleep 2; grep -q 'Serveur pr' sortie.txt && break; grep -q 'proceed with server load\|crash report' sortie.txt && pkill java; pgrep java > /dev/null || [ $i -lt 40 ] || break; done
   sleep 5; grep -q 'Serveur pr' sortie.txt && while IFS= read -r l; do printf '%s\n' "$l"; sleep 1.5; done < "$C"; sleep 5; echo stop; sleep 20; echo; } | timeout 480 ./Serveur > sortie.txt 2>&1
 R=$?; printf '\ncode %s\n' $R >> sortie.txt; tail -c 90000 sortie.txt > "$D/serveur.txt"; cp world/cabane.json "$D/" 2>/dev/null; cp -r crash-reports "$D/" 2>/dev/null
-grep -q 'Serveur pr' sortie.txt && ! grep -v ClassNotFound sortie.txt | grep -qE 'Exception|Encountered an unexpected|Unknown or incomplete' && [ $R = 0 ];;
+grep -q 'Serveur pr' sortie.txt && grep -q 'le du spawn construite' sortie.txt && ! grep -v ClassNotFound sortie.txt | grep -qE 'Exception|Encountered an unexpected|Unknown or incomplete' && [ $R = 0 ];;
 joueur)
 sudo apt-get update -qq; sudo apt-get install -y -qq mesa-vulkan-drivers xvfb > /dev/null
 # Les mêmes mods que les joueurs, pris dans pack.json (Fabric API vient déjà de Gradle).

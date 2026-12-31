@@ -40,7 +40,8 @@ final class Actions {
 			case "file" -> { Duels.file(p, m[1]); if (!Duels.occupe(p)) ouvrir(p, "duels"); }
 			case "boss" -> { Boss.rejoindre(p); ouvrir(p, "boss"); }
 			case "parcelle" -> {
-				if (m[1].equals("proteger") || m[1].equals("liberer"))
+				if (m[1].equals("proteger") && Zone.dedans(p)) Outils.refuser(p, "Le spawn est déjà protégé pour tout le monde.");
+				else if (m[1].equals("proteger") || m[1].equals("liberer"))
 					Outils.serveur.getCommands().performPrefixedCommand(p.createCommandSourceStack(), "openpac-claims " + (m[1].equals("proteger") ? "claim" : "unclaim"));
 			}
 			case "moderer" -> Moderation.agir(p, m);

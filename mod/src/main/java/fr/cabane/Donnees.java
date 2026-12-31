@@ -41,6 +41,8 @@ public final class Donnees {
 	static final class Tout {
 		Map<UUID, Joueur> joueurs = new LinkedHashMap<>();
 		Map<String, Lieu> lieux = new TreeMap<>();
+		/** Centre de l'île du spawn, nul tant qu'elle n'est pas construite. */
+		Lieu ile;
 	}
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
