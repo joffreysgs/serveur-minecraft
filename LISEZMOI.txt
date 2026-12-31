@@ -49,6 +49,10 @@ COMMANDES ADMIN
                                 dans la fenêtre du serveur, sans la barre /
    /setwarp nom  /delwarp nom   créer ou supprimer un lieu public.
                                 « spawn » est celui de la commande /spawn
+   /creerspawn                  construit l'île du spawn au-dessus de toi, avec
+                                une zone protégée de 64 blocs autour. Sur un
+                                monde neuf, elle est déjà là
+   /batir                       autorise ou non tes modifications au spawn
    /unban Pseudo  /unmute Pseudo  annuler une sanction
    /vanish                      invisible
    /ledger inspect              clique un bloc pour savoir qui l'a touché
