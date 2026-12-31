@@ -265,7 +265,7 @@ final class EcranMenu extends Ecran {
 			petit(g, "Abandonner", X + 12, 70, 120, ROUGE, 0xFFFFFFFF, partir("crypte quitter"));
 			return;
 		}
-		String[][] l = {{"facile", "Facile", "Équipement en fer", "300 pièces", "Ambrine", "cabane:brut_ambrine"}, {"normal", "Normal", "Équipement en diamant", "700 pièces", "Givrine, livre enchanté", "cabane:brut_givrine"}, {"cauchemar", "Cauchemar", "Netherite et bonne équipe", "1 500 pièces", "Astrium, livre, trophée", "cabane:brut_astrium"}};
+		String[][] l = {{"facile", "Facile", "Équipement en fer", "300 pièces", "Ambrine", "cabane:brut_ambrine"}, {"normal", "Normal", "Équipement en diamant", "700 pièces", "Givrine, un livre", "cabane:brut_givrine"}, {"cauchemar", "Cauchemar", "Netherite, en équipe", "1 500 pièces", "Astrium, trophée", "cabane:brut_astrium"}};
 		int[] c = {MOUSSE, OCRE, VIF};
 		int w = (W - 10) / 3;
 		for (int i = 0; i < 3; i++) {
