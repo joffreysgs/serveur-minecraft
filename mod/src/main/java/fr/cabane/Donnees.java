@@ -37,13 +37,27 @@ public final class Donnees {
 		boolean gele;
 		/** Vrai quand le bonus du casque en astrium est posé sur le joueur. */
 		transient boolean souffle;
+		/** Boss déjà vaincus, et dernier jour où chacun a donné son matériau à coup sûr. */
+		Map<String, String> bossJour = new TreeMap<>();
 		/** Inventaire mis de côté pendant un duel, et endroit où revenir : gardés tant qu'ils n'ont pas été rendus. */
 		JsonArray sac;
 		Lieu avantArene;
 		String modeAvant;
 	}
 
+	/** Un bloc qui travaille pour un joueur : spawner, foreuse, attrape-étoiles ou pousse ancienne. */
+	static final class Ferme {
+		String type, ame, minerai;
+		UUID a;
+		int niveau = 1, stock, charbon;
+		long debut, avance, nuit;
+	}
+
 	static final class Tout {
+		/** Par « dimension x y z ». */
+		Map<String, Ferme> fermes = new LinkedHashMap<>();
+		/** Souches récoltées, et quand elles suinteront de nouveau. */
+		Map<String, Long> souches = new LinkedHashMap<>();
 		Map<UUID, Joueur> joueurs = new LinkedHashMap<>();
 		Map<String, Lieu> lieux = new TreeMap<>();
 		/** Centre de l'île du spawn, nul tant qu'elle n'est pas construite. */

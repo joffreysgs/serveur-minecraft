@@ -13,6 +13,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -43,8 +45,15 @@ public final class CabaneClient implements ClientModInitializer {
 			}
 		});
 		// Sans recharge, la vitesse d'attaque n'a plus de sens.
-		ItemTooltipCallback.EVENT.register((objet, ctx, drapeau, lignes) -> lignes.removeIf(l -> l.getString().contains(Component.translatable("attribute.name.attack_speed").getString())));
+		ItemTooltipCallback.EVENT.register((objet, ctx, drapeau, lignes) -> {
+			lignes.removeIf(l -> l.getString().contains(Component.translatable("attribute.name.attack_speed").getString()));
+			// Où trouver ce matériau, ce que fait cette arme.
+			Identifier id = BuiltInRegistries.ITEM.getKey(objet.getItem());
+			String aide = "aide.cabane." + id.getPath();
+			if (id.getNamespace().equals("cabane") && I18n.exists(aide)) lignes.add(Math.min(1, lignes.size()), Component.translatable(aide).withStyle(st -> st.withColor(0xB9C3DC)));
+		});
 		Hud.enregistrer();
+		Creature3D.enregistrer();
 	}
 
 	private static boolean appuye, saute;

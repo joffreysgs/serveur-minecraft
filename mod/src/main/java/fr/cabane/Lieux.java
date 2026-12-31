@@ -84,7 +84,7 @@ final class Lieux {
 		if (!libre(p, true)) return;
 		demandes.put(c.getUUID(), new Demande(p.getUUID(), System.currentTimeMillis() + 60_000));
 		Outils.dire(p, "Demande envoyée à " + Outils.nom(c) + ".");
-		c.sendSystemMessage(Outils.texte(Outils.nom(p) + " veut te rejoindre.", "#f2b84b").append(Outils.bouton("Accepter", "/tpaccept")).append(Outils.bouton("Refuser", "/tpdeny")));
+		c.sendSystemMessage(Outils.texte(Outils.nom(p) + " veut te rejoindre.", "#ffb84a").append(Outils.bouton("Accepter", "/tpaccept")).append(Outils.bouton("Refuser", "/tpdeny")));
 		Outils.son(Outils.nom(c), "block.note_block.bell");
 	}
 

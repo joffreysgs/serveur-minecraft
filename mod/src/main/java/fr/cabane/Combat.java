@@ -64,6 +64,8 @@ public final class Combat {
 
 	/** Dégâts reçus : l'épée levée en retire la moitié, de tous les côtés. */
 	public static float recus(LivingEntity e, DamageSource s, float degats) {
+		// Le bouclier d'un garde arrête l'essentiel de ce qui vient de face.
+		if (e.getType() == Creatures.TYPES.get("garde") && s.getEntity() != null && !Cryptes.dansLeDos(e, s.getEntity())) degats *= .4f;
 		return degats > 0 && !s.is(DamageTypeTags.BYPASSES_ARMOR) && pare(e) ? (degats + 1) / 2 : degats;
 	}
 

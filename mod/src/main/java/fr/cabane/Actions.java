@@ -38,7 +38,8 @@ final class Actions {
 			case "defier" -> Duels.defier(p, m[1], m[2], Integer.parseInt(m[3]));
 			case "repondre" -> Duels.repondre(p, m[1].equals("oui"));
 			case "file" -> { Duels.file(p, m[1]); if (!Duels.occupe(p)) ouvrir(p, "duels"); }
-			case "boss" -> { Boss.rejoindre(p); ouvrir(p, "boss"); }
+			case "boss" -> { Boss.rejoindre(p, m.length > 1 ? m[1] : null); ouvrir(p, "boss"); }
+			case "troquer" -> { Economie.troquer(p, m[1], m[2]); ouvrir(p, "troc"); }
 			case "parcelle" -> {
 				if (m[1].equals("proteger") && Zone.dedans(p)) Outils.refuser(p, "Le spawn est déjà protégé pour tout le monde.");
 				else if (m[1].equals("proteger") || m[1].equals("liberer"))
@@ -78,10 +79,12 @@ final class Actions {
 				o.add("amis", a);
 			}
 			case "boutique" -> o.add("articles", Economie.boutique(p));
+			case "troc" -> o.add("troc", Economie.troc(p));
+			case "aventure" -> { Zone.aventure(p); return; }
 			case "quetes" -> Economie.remplirProgres(p, o);
 			case "duels" -> Duels.remplir(p, o);
 			case "boss" -> Boss.remplir(p, o);
-			case "metier0", "metier1", "metier2", "metier3", "metier4" -> { Metiers.remplir(p, page.charAt(6) - '0', o); o.addProperty("page", "metier"); }
+			case "metier0", "metier1", "metier2", "metier3", "metier4", "metier5" -> { Metiers.remplir(p, page.charAt(6) - '0', o); o.addProperty("page", "metier"); }
 			case "cryptes" -> Cryptes.remplir(p, o);
 			case "broyeur" -> Machines.remplirBroyeur(p, o);
 			case "forge" -> Machines.remplirForge(p, o);

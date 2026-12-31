@@ -30,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -37,6 +38,7 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityTypeIds;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -82,10 +84,22 @@ public final class Materiaux {
 
 	private static Item ajouter(String id, Item.Properties p) {
 		ResourceKey<Item> cle = ResourceKey.create(Registries.ITEM, Reseau.id(id));
-		Item it = Registry.register(BuiltInRegistries.ITEM, cle, new Item(p.setId(cle)));
+		Item it = Registry.register(BuiltInRegistries.ITEM, cle, id.startsWith("arc_") ? new net.minecraft.world.item.BowItem(p.setId(cle)) : new Objet(p.setId(cle)));
 		OBJETS.put(id, it);
 		return it;
 	}
+
+	/** Un objet à nous : le fabriquer fait monter un métier. */
+	private static final class Objet extends Item {
+		Objet(Item.Properties p) { super(p); }
+
+		@Override public void onCraftedBy(ItemStack s, net.minecraft.world.entity.player.Player j) { super.onCraftedBy(s, j); if (j instanceof ServerPlayer p) Metiers.fabrique(p, s); }
+	}
+
+	/** Le métal des huit armes : il sert à les réparer. */
+	static final Map<String, Metal> ARMES = new LinkedHashMap<>();
+
+	private static void arme(String id, Metal m, Item.Properties p) { ARMES.put(id, m); ajouter(id, p); }
 
 	private static Block bloc(String id, Function<BlockBehaviour.Properties, Block> f, BlockBehaviour.Properties p) {
 		ResourceKey<Block> cle = ResourceKey.create(Registries.BLOCK, Reseau.id(id));
@@ -122,9 +136,30 @@ public final class Materiaux {
 		ajouter("plastron_aile", new Item.Properties().humanoidArmor(aile, ArmorType.CHESTPLATE).durability(ArmorType.CHESTPLATE.getDurability(a.solidite)).component(DataComponents.GLIDER, Unit.INSTANCE));
 		for (String s : new String[] {"iron", "gold", "copper"}) FONDU.put(vanille("raw_" + s), vanille(s + "_ingot"));
 
+		for (String s : new String[] {"seve", "os_calcine", "poussiere_etoile", "cristal_araignee", "flamme_spectre", "plaque_garde", "manche_runique", "coeur_magma"}) ajouter(s, new Item.Properties());
+		for (String s : new String[] {"eclat_gele", "coeur_bete", "plume_reine", "ame_seigneur"}) ajouter(s, new Item.Properties().rarity(Rarity.EPIC).fireResistant());
+		arme("epee_seve", Metal.AMBRINE, new Item.Properties().sword(Metal.AMBRINE.outil, 5, -2.4f));
+		arme("marteau_racines", Metal.AMBRINE, new Item.Properties().pickaxe(Metal.AMBRINE.marteau, 5, -3.2f));
+		arme("epee_hiver", Metal.GIVRINE, new Item.Properties().sword(Metal.GIVRINE.outil, 5, -2.4f));
+		arme("arc_blizzard", Metal.GIVRINE, new Item.Properties().durability(900).enchantable(14));
+		arme("hache_magma", Metal.BRAISITE, new Item.Properties().fireResistant().axe(Metal.BRAISITE.outil, 4, -3));
+		arme("epee_volcan", Metal.BRAISITE, new Item.Properties().fireResistant().sword(Metal.BRAISITE.outil, 5, -2.4f));
+		arme("baton_celeste", Metal.ASTRIUM, new Item.Properties().fireResistant().durability(1200).enchantable(18));
+		arme("epee_etoile", Metal.ASTRIUM, new Item.Properties().fireResistant().sword(Metal.ASTRIUM.outil, 5, -2.4f));
+		for (String s : Pouvoirs.sticks()) ajouter("stick_" + s, s.equals("god") ? new Item.Properties().durability(Pouvoirs.USAGES_GOD).rarity(Rarity.EPIC).fireResistant() : new Item.Properties().stacksTo(1));
+		ajouter("lanterne", new Item.Properties().stacksTo(1));
+		BlockBehaviour.Properties cage = BlockBehaviour.Properties.ofFullCopy(Blocks.SPAWNER).strength(3, 12);
+		Block spawner = bloc("spawner", Fermes.Cage::new, cage);
+		BlockEntityTypeIds.MOB_SPAWNER.addValidBlock(spawner);
+		bloc("foreuse", p -> new Fermes.Machine(p, "foreuse"), BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3, 12).noOcclusion());
+		bloc("attrape_etoiles", p -> new Fermes.Machine(p, "attrape_etoiles"), BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(2, 6).noOcclusion().lightLevel(e -> 8));
+		bloc("pousse_ancienne", p -> new Fermes.Machine(p, "pousse_ancienne"), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD).strength(1, 3).noOcclusion());
+		bloc("souche", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD).strength(-1, 3_600_000).noLootTable().noOcclusion());
+
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceKey.create(Registries.CREATIVE_MODE_TAB, Reseau.id("cabane")), FabricCreativeModeTab.builder()
 			.icon(() -> new ItemStack(objet("epee_astrium"))).title(Component.translatable("creativeTab.cabane")).displayItems((p, sortie) -> OBJETS.values().forEach(sortie::accept)).build());
 
+		BiomeModifications.addFeature(BiomeSelectors.tag(net.minecraft.tags.BiomeTags.IS_FOREST), GenerationStep.Decoration.VEGETAL_DECORATION, ResourceKey.create(Registries.PLACED_FEATURE, Reseau.id("souche")));
 		filon("ambrine", BiomeSelectors.foundInOverworld());
 		filon("givrine", BiomeSelectors.foundInOverworld());
 		java.util.Set<String> gel = java.util.Set.of("frozen_peaks", "jagged_peaks", "snowy_slopes", "grove", "ice_spikes", "snowy_plains", "snowy_taiga", "frozen_river", "ice_caves");
@@ -210,7 +245,7 @@ public final class Materiaux {
 
 	/** Le marteau casse aussi les huit blocs autour, dans le plan de la face visée. Accroupi, il n'en casse qu'un. */
 	static void marteler(ServerPlayer p, BlockPos pos, BlockState etat) {
-		if (enCours || p.isShiftKeyDown() || !nom(p.getMainHandItem()).startsWith("marteau_") || !Metiers.marteau(p) || !etat.is(BlockTags.MINEABLE_WITH_PICKAXE)) return;
+		if (enCours || p.isShiftKeyDown() || !nom(p.getMainHandItem()).startsWith("marteau_") || !Metiers.marteau(p) && !nom(p.getMainHandItem()).equals("marteau_racines") || !etat.is(BlockTags.MINEABLE_WITH_PICKAXE)) return;
 		HitResult vise = p.pick(6, 0, false);
 		// Le bloc vient de disparaître : le regard tombe souvent derrière lui, mais la direction reste la bonne.
 		Direction.Axis axe = vise instanceof BlockHitResult v && vise.getType() == HitResult.Type.BLOCK ? v.getDirection().getAxis() : Math.abs(p.getXRot()) > 50 ? Direction.Axis.Y : p.getDirection().getAxis();

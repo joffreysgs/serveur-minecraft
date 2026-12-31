@@ -65,11 +65,14 @@ public final class Cabane implements ModInitializer {
 	public void onInitialize() {
 		Reseau.enregistrer();
 		Materiaux.enregistrer();
+		Creatures.enregistrer();
+		Pouvoirs.enregistrer();
+		Fermes.enregistrer();
 		Combat.enregistrer();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			Outils.serveur = s;
 			Donnees.charger(s.getWorldPath(LevelResource.ROOT));
-			Duels.vider(); Boss.vider(); Cryptes.vider(); Lieux.vider(); Zone.vider(); Machines.vider(); Metiers.vider(); poses.clear();
+			Duels.vider(); Boss.vider(); Cryptes.vider(); Lieux.vider(); Zone.vider(); Machines.vider(); Metiers.vider(); Pouvoirs.vider(); Fermes.vider(); poses.clear();
 		});
 		// Certains mods livrent des bâtiments dans un ancien format : convertis pendant la création du terrain, ils la bloquent environ une fois sur deux.
 		ServerLifecycleEvents.SERVER_STARTING.register(Cabane::chargerBatiments);
@@ -91,7 +94,7 @@ public final class Cabane implements ModInitializer {
 			return false;
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, degats) -> !(e instanceof ServerPlayer p && Donnees.de(p).gele) && Zone.degatsPermis(e, source));
-		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, recus, pare) -> { Zone.blesse(e, source); Materiaux.frappe(e, source); if (e instanceof Enemy && source.getEntity() instanceof ServerPlayer p) Metiers.touche(p, e); });
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, recus, pare) -> { Zone.blesse(e, source); Materiaux.frappe(e, source); Pouvoirs.frappe(e, source); if (e instanceof Enemy && source.getEntity() instanceof ServerPlayer p) Metiers.touche(p, e); });
 		PlayerBlockBreakEvents.BEFORE.register((level, joueur, pos, etat, be) -> !(joueur instanceof ServerPlayer p && Zone.interdit(p, pos)));
 		AttackBlockCallback.EVENT.register((joueur, level, main, pos, face) -> joueur instanceof ServerPlayer p && Cryptes.frapper(p, pos.immutable()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
 		UseBlockCallback.EVENT.register((joueur, level, main, vise) -> joueur instanceof ServerPlayer p && main == InteractionHand.MAIN_HAND && Metiers.recolter(p, vise.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
@@ -104,7 +107,12 @@ public final class Cabane implements ModInitializer {
 				return;
 			}
 			Boss.mort(e);
-			if (e instanceof Enemy && source.getEntity() instanceof ServerPlayer p && !Arene.dedans(p)) chasse(p, e);
+			if (!(e instanceof Enemy) || !(source.getEntity() instanceof ServerPlayer p)) return;
+			Pouvoirs.tue(p);
+			Fermes.tue(p, e);
+			Cryptes.tue(p, e);
+			// Les monstres d'une ferme ne donnent que leur butin.
+			if (!Arene.dedans(p) && !e.entityTags().contains("cabane_ferme")) chasse(p, e);
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, joueur, pos, etat, be) -> {
 			if (!(joueur instanceof ServerPlayer p)) return;
@@ -130,7 +138,8 @@ public final class Cabane implements ModInitializer {
 		for (int i = 0; i < 4; i++) Outils.run("tag " + Outils.nom(p) + " remove cabane_crypte" + i);
 		Moderation.afficherGrade(p);
 		if (nouveau && Donnees.tout.ile != null) Outils.aller(p, Donnees.tout.lieux.get("spawn"));
-		p.sendSystemMessage(Outils.texte((nouveau ? "Bienvenue " : "Content de te revoir ") + Outils.nom(p) + ".", "#f2b84b").append(Outils.bouton("Ouvrir le menu", "/menu")));
+		p.sendSystemMessage(Outils.texte((nouveau ? "Bienvenue " : "Content de te revoir ") + Outils.nom(p) + ".", "#ffb84a").append(Outils.bouton("Ouvrir le menu", "/menu")));
+		if (nouveau && Donnees.tout.ile != null) p.sendSystemMessage(Outils.texte("Promène-toi sur l'archipel, puis pars te faire une base.", "#dfe6f5").append(Outils.bouton("Partir en survie", "/survie")));
 		Donnees.sauver();
 	}
 
@@ -138,7 +147,7 @@ public final class Cabane implements ModInitializer {
 		String nom = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
 		Economie.travailler(p, 3, 3);
 		Economie.gagner(p, 1);
-		Metiers.tue(p, e, nom);
+		if (nom.equals("wither_skeleton") && p.getRandom().nextInt(3) == 0) e.spawnAtLocation(p.level(), new net.minecraft.world.item.ItemStack(Materiaux.objet("os_calcine")));
 		Economie.fait(p, "monstre");
 		if (nom.equals("creeper") || nom.equals("skeleton")) Economie.fait(p, nom.equals("creeper") ? "creeper" : "squelette");
 	}
@@ -173,6 +182,7 @@ public final class Cabane implements ModInitializer {
 		Cryptes.seconde();
 		Zone.seconde();
 		Metiers.seconde();
+		Fermes.seconde();
 		if (++secondes % 60 == 0) Donnees.sauver();
 		List<ServerPlayer> joueurs = Outils.serveur.getPlayerList().getPlayers();
 		JsonArray liste = new JsonArray();
@@ -204,6 +214,8 @@ public final class Cabane implements ModInitializer {
 			o.addProperty("parcelle", Parcelles.nom(p));
 			o.addProperty("cadeau", Economie.cadeauPret(j));
 			o.add("joueurs", liste);
+			JsonObject quete = Economie.queteEnCours(p);
+			if (quete != null) o.add("quete", quete);
 			Reseau.envoyer(p, "hud", o);
 		}
 	}
@@ -243,11 +255,12 @@ public final class Cabane implements ModInitializer {
 		d.register(seule("warps", (p, m) -> Actions.ouvrir(p, "lieux")));
 		d.register(Commands.literal("warp").then(mot("nom", Cabane::lieux, Lieux::lieu)));
 		d.register(seule("spawn", (p, m) -> Lieux.lieu(p, "spawn")));
+		d.register(seule("survie", (p, m) -> Zone.aventure(p)));
 		d.register(seule("back", (p, m) -> Lieux.retour(p)));
 		d.register(Commands.literal("tpa").then(mot("pseudo", Cabane::joueurs, Lieux::demander)));
 		d.register(seule("tpaccept", (p, m) -> Lieux.repondre(p, true)));
 		d.register(seule("tpdeny", (p, m) -> Lieux.repondre(p, false)));
-		d.register(seule("boss", (p, m) -> { Boss.rejoindre(p); }));
+		d.register(seule("boss", (p, m) -> Boss.rejoindre(p, null)));
 		d.register(seule("cryptes", (p, m) -> Actions.ouvrir(p, "cryptes"))
 			.then(seule("rejoindre", (p, m) -> Cryptes.demander(p, "rejoindre"))).then(seule("quitter", (p, m) -> Cryptes.demander(p, "quitter"))));
 		d.register(seule("duel", (p, m) -> Actions.ouvrir(p, "duels"))
@@ -283,7 +296,7 @@ public final class Cabane implements ModInitializer {
 					String nom = StringArgument.getString(c, "pseudo");
 					boolean ok = g != null && Moderation.grader(nom, g);
 					String r = g == null ? "Ce grade n'existe pas." : ok ? nom + " est maintenant " + g.nom + "." : nom + " n'est encore jamais venu.";
-					c.getSource().sendSystemMessage(Outils.texte(r, "#f6ead2"));
+					c.getSource().sendSystemMessage(Outils.texte(r, "#f2f5fc"));
 					return ok ? 1 : 0;
 				}))));
 	}

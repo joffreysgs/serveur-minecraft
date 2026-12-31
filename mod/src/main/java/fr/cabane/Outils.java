@@ -31,19 +31,19 @@ final class Outils {
 
 	static MutableComponent texte(String s, String couleur) { return Component.literal(s).withStyle(st -> st.withColor(couleur(couleur))); }
 
-	static void dire(ServerPlayer p, String s) { p.sendSystemMessage(texte(s, "#f6ead2")); }
+	static void dire(ServerPlayer p, String s) { p.sendSystemMessage(texte(s, "#f2f5fc")); }
 
 	static void refuser(ServerPlayer p, String s) { p.sendSystemMessage(texte(s, "#ffb59e")); }
 
 	static void annoncer(Component c) { serveur.getPlayerList().broadcastSystemMessage(c, false); }
 
 	static MutableComponent bouton(String s, String commande) {
-		return Component.literal(" [" + s + "]").withStyle(st -> st.withColor(couleur("#f2b84b")).withClickEvent(new ClickEvent.RunCommand(commande)));
+		return Component.literal(" [" + s + "]").withStyle(st -> st.withColor(couleur("#ffb84a")).withClickEvent(new ClickEvent.RunCommand(commande)));
 	}
 
 	static void titre(String cible, String titre, String sous, String couleur) {
 		run("title " + cible + " times 5 40 10");
-		run("title " + cible + " subtitle " + json(sous, "#f6ead2"));
+		run("title " + cible + " subtitle " + json(sous, "#f2f5fc"));
 		run("title " + cible + " title " + json(titre, couleur));
 	}
 

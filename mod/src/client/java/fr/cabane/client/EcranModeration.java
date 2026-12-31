@@ -46,7 +46,7 @@ final class EcranModeration extends Ecran {
 			int px = 12 + k % 3 * 86, py = 86 + k / 3 * 52;
 			bouton(g, px, py, 82, 48, k == 2 && gele ? 0xFF2F7F95 : BOIS, 0, la ? agir(a[k][2], k < 2 || k == 3 || k == 4) : null);
 			icone(g, a[k][0], px + 7, py + 7, 18);
-			texte(g, a[k][1], px + 7, py + 33, la ? CREME : 0xFF9A8468);
+			texte(g, a[k][1], px + 7, py + 33, la ? CREME : 0xFF7C89AD);
 		}
 		grand(g, "Sur moi", 12, 200, 1.3f, CREME);
 		String[][] m = {{"invisible", "Invisible", "invisible"}, {"spectateur", o.get("spectateur").getAsBoolean() ? "Revenir en survie" : "Mode spectateur", "spectateur"}};

@@ -13,13 +13,15 @@ import net.minecraft.world.entity.LivingEntity;
 
 /** Boss à plusieurs, dans sa propre arène. On y va avec ses armes, on y perd le combat mais jamais ses objets. */
 final class Boss {
-	record Modele(String nom, String entite, double taille, int vie, double degats, double vitesse, String equipement, String sbire, String couleurBarre, String couleur) {}
+	/** entite : son modèle ; arene : la construction du même nom ; butin : le matériau qu'il est seul à donner. */
+	record Modele(String id, String nom, double taille, int vie, double degats, double vitesse, String sbire, String butin, String couleur) {}
 
-	private static final List<Modele> MODELES = List.of(
-		new Modele("Le Roi des Os", "wither_skeleton", 2.4, 290, 9, 0.28, "equipment:{mainhand:{id:\"minecraft:golden_axe\",count:1},head:{id:\"minecraft:golden_helmet\",count:1}},", "skeleton", "yellow", "#f2b84b"),
-		new Modele("La Bête des Bois", "ravager", 1.5, 390, 12, 0.33, "", "wolf", "green", "#8fc255"),
-		new Modele("La Reine du Givre", "stray", 2.4, 260, 6, 0.27, "equipment:{mainhand:{id:\"minecraft:bow\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:power\":2}}},head:{id:\"minecraft:diamond_helmet\",count:1}},", "stray", "blue", "#6fc3d8"));
-	private static final int R = 28, CZ = 2000, REPOS = 45 * 60;
+	static final List<Modele> MODELES = List.of(
+		new Modele("bete", "La Bête des Bois", 1, 500, 12, .33, "spider", "coeur_bete", "#8fc255"),
+		new Modele("reine", "La Reine du Givre", 1, 340, 7, .28, "stray", "plume_reine", "#8fe8ff"),
+		new Modele("roi_os", "Le Roi des Os", 2.2, 380, 10, .29, "skeleton", "os_calcine", "#ff8a3a"));
+	private static final int CRISTAUX = 8;
+	private static final int CZ = 2000, REPOS = 45 * 60;
 	private static final UUID ID = new UUID(0x0ca0ba00L << 32, 0x0b055L);
 	private static final String MOI = "@e[tag=cabane_boss,limit=1]", TOUS = "@a[tag=cabane_combat]";
 
@@ -28,20 +30,31 @@ final class Boss {
 	private static Phase phase = Phase.LIBRE;
 	private static Modele modele;
 	private static int temps, repos;
-	private static boolean bati, rage;
+	private static boolean rage;
+	private static final Set<String> batis = new HashSet<>();
 	private static final Set<ServerPlayer> equipe = new LinkedHashSet<>();
 	private static final Random hasard = new Random();
 
-	static void vider() { phase = Phase.LIBRE; equipe.clear(); repos = 0; bati = false; }
+	static void vider() { phase = Phase.LIBRE; equipe.clear(); repos = 0; batis.clear(); }
+
+	/** Chaque boss a son arène, à part des autres. */
+	private static int cx() { return MODELES.indexOf(modele) * 300; }
 
 	static boolean occupe(ServerPlayer p) { return phase == Phase.COMBAT && equipe.contains(p); }
 
-	static void rejoindre(ServerPlayer p) {
+	/** voulu : le boss choisi, ou null pour rejoindre le combat qui se prépare ou réveiller le prochain. */
+	static void rejoindre(ServerPlayer p, String voulu) {
 		if (!Lieux.libre(p, true)) return;
 		if (phase == Phase.COMBAT) { Outils.refuser(p, "Le combat a déjà commencé."); return; }
 		if (phase == Phase.LIBRE) {
-			if (repos > 0) { Outils.refuser(p, "Le prochain boss se réveille dans " + (repos / 60 + 1) + " min."); return; }
-			modele = MODELES.get(hasard.nextInt(MODELES.size()));
+			Modele m = MODELES.get(hasard.nextInt(MODELES.size()));
+			for (Modele x : MODELES) if (x.id.equals(voulu)) m = x;
+			if (repos > 0) {
+				// L'autel : refaire tout de suite un boss déjà vaincu, contre des cristaux.
+				if (voulu == null || !Donnees.de(p).bossJour.containsKey(m.id)) { Outils.refuser(p, "Le prochain boss se réveille dans " + (repos / 60 + 1) + " min."); return; }
+				if (!Machines.retirer(p, Materiaux.objet("cristal_araignee"), CRISTAUX)) { Outils.refuser(p, "L'autel demande " + CRISTAUX + " cristaux d'araignée."); return; }
+			}
+			modele = m;
 			phase = Phase.APPEL;
 			temps = 45;
 			Outils.annoncer(Outils.texte(modele.nom + " se réveille. Départ dans 45 secondes.", modele.couleur).append(Outils.bouton("Y aller", "/boss")));
@@ -58,10 +71,10 @@ final class Boss {
 			if (temps <= 0) commencer();
 			return;
 		}
-		Outils.run("execute store result bossbar cabane:boss value run data get entity " + MOI + " Health");
 		if (equipe.isEmpty()) { terminer(false); return; }
 		if (temps <= 0) { terminer(false); return; }
-		if (temps % 7 == 0) attaquer();
+		if (quand > 0 && --quand == 0) frapper();
+		if (temps % 6 == 0) attaquer();
 		LivingEntity b = entite();
 		if (b != null && !rage && b.getHealth() < b.getMaxHealth() / 2) {
 			rage = true;
@@ -79,7 +92,11 @@ final class Boss {
 	private static void commencer() {
 		equipe.removeIf(p -> p.hasDisconnected() || !Lieux.libre(p, false));
 		if (equipe.isEmpty()) { phase = Phase.LIBRE; return; }
-		if (!bati) { Arene.batir(0, CZ, R, "mossy_cobblestone", "chiseled_stone_bricks", "deepslate_bricks", "shroomlight"); bati = true; }
+		if (batis.add(modele.id)) {
+			net.minecraft.server.level.ServerLevel l = Arene.monde();
+			for (int x = (cx() - 32) >> 4; x <= (cx() + 32) >> 4; x++) for (int z = (CZ - 32) >> 4; z <= (CZ + 32) >> 4; z++) l.getChunk(x, z);
+			Construction.poser(l, "arene_" + modele.id.replace("roi_", ""), cx(), Arene.SOL - 1, CZ);
+		}
 		phase = Phase.COMBAT;
 		temps = 600;
 		rage = false;
@@ -87,23 +104,15 @@ final class Boss {
 		for (ServerPlayer p : equipe) {
 			Arene.entrer(p, false);
 			double a = Math.PI * 2 * i++ / equipe.size();
-			Outils.run(String.format(java.util.Locale.ROOT, "execute in %s run tp %s %.1f %d %.1f", Arene.DIM, Outils.nom(p), Math.cos(a) * 16, Arene.SOL, CZ + Math.sin(a) * 16));
+			Outils.run(String.format(java.util.Locale.ROOT, "execute in %s run tp %s %.1f %d %.1f", Arene.DIM, Outils.nom(p), cx() + .5 + Math.cos(a) * 15, Arene.SOL, CZ + .5 + Math.sin(a) * 15));
 			Outils.run("tag " + Outils.nom(p) + " add cabane_combat");
 		}
 		int vie = Math.min(1000, modele.vie + 130 * (equipe.size() - 1));
 		int[] u = {(int) (ID.getMostSignificantBits() >> 32), (int) ID.getMostSignificantBits(), (int) (ID.getLeastSignificantBits() >> 32), (int) ID.getLeastSignificantBits()};
-		Outils.run("execute in " + Arene.DIM + " run summon minecraft:" + modele.entite + " 0.5 " + Arene.SOL + " " + CZ + ".5 {UUID:[I;" + u[0] + "," + u[1] + "," + u[2] + "," + u[3] + "],Tags:[\"cabane_boss\"],"
-			+ "PersistenceRequired:1b,CustomName:" + Outils.json(modele.nom, modele.couleur) + "," + modele.equipement
-			+ "drop_chances:{mainhand:0f,head:0f},active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,show_particles:0b}],"
+		Outils.run("execute in " + Arene.DIM + " run summon cabane:" + modele.id + " " + cx() + ".5 " + Arene.SOL + " " + CZ + ".5 {UUID:[I;" + u[0] + "," + u[1] + "," + u[2] + "," + u[3] + "],Tags:[\"cabane_boss\"],"
+			+ "PersistenceRequired:1b,CustomName:" + Outils.json(modele.nom, modele.couleur) + ",active_effects:[{id:\"minecraft:fire_resistance\",duration:-1,show_particles:0b}],"
 			+ "attributes:[" + attribut("max_health", vie) + "," + attribut("scale", modele.taille) + "," + attribut("attack_damage", modele.degats) + "," + attribut("movement_speed", modele.vitesse)
 			+ "," + attribut("follow_range", 60) + "," + attribut("knockback_resistance", 0.8) + "," + attribut("step_height", 1.5) + "],Health:" + vie + "f}");
-		Outils.run("bossbar remove cabane:boss");
-		Outils.run("bossbar add cabane:boss " + Outils.json(modele.nom, modele.couleur));
-		Outils.run("bossbar set cabane:boss max " + vie);
-		Outils.run("bossbar set cabane:boss value " + vie);
-		Outils.run("bossbar set cabane:boss color " + modele.couleurBarre);
-		Outils.run("bossbar set cabane:boss style notched_10");
-		Outils.run("bossbar set cabane:boss players " + TOUS);
 		Outils.titre(TOUS, modele.nom, "Battez-le en moins de 10 minutes", modele.couleur);
 		Outils.son(TOUS, "entity.ender_dragon.growl");
 	}
@@ -112,16 +121,38 @@ final class Boss {
 
 	private static void sbires(int n) {
 		for (int i = 0; i < n; i++) {
-			int x = hasard.nextInt(30) - 15, z = CZ + hasard.nextInt(30) - 15;
-			// Le loup n'attaque que s'il est en colère : on prend alors une araignée à la place.
-			String e = modele.sbire.equals("wolf") ? "spider" : modele.sbire;
+			int x = cx() + hasard.nextInt(30) - 15, z = CZ + hasard.nextInt(30) - 15;
+			String e = modele.sbire;
 			Outils.run("execute in " + Arene.DIM + " run summon minecraft:" + e + " " + x + " " + Arene.SOL + " " + z + " {Tags:[\"cabane_sbire\"],DeathLootTable:\"minecraft:empty\",equipment:{mainhand:{id:\"minecraft:bow\",count:1},head:{id:\"minecraft:leather_helmet\",count:1}},drop_chances:{mainhand:0f,head:0f},attributes:[" + attribut("follow_range", 60) + "]}");
 		}
 	}
 
+	/** Endroits visés par le coup annoncé, et secondes avant qu'il tombe. */
+	private static final List<net.minecraft.world.phys.Vec3> coups = new ArrayList<>();
+	private static int quand;
+
+	private static void frapper() {
+		String effet = switch (modele.id) { case "bete" -> "slowness 3 3"; case "reine" -> "slowness 2 6"; default -> "wither 3 0"; }, grain = switch (modele.id) { case "bete" -> "crimson_spore"; case "reine" -> "item_snowball"; default -> "flame"; };
+		for (net.minecraft.world.phys.Vec3 c : coups) {
+			String ou = String.format(java.util.Locale.ROOT, "execute in %s positioned %.1f %.1f %.1f run ", Arene.DIM, c.x, c.y, c.z);
+			Outils.run(ou + "particle minecraft:" + grain + " ~ ~0.6 ~ 1.2 0.6 1.2 0.05 90 force");
+			Outils.run(ou + "execute as @a[tag=cabane_combat,distance=..2.6] run damage @s 8 minecraft:mob_attack by " + MOI);
+			Outils.run(ou + "effect give @a[tag=cabane_combat,distance=..2.6] minecraft:" + effet);
+			Outils.run(ou + "playsound minecraft:" + (modele.id.equals("reine") ? "block.glass.break" : "entity.generic.explode") + " hostile @a ~ ~ ~ 0.8 0.8");
+		}
+		coups.clear();
+	}
+
 	private static void attaquer() {
 		String ou = "execute as " + MOI + " at @s run ";
-		switch (hasard.nextInt(3)) {
+		switch (hasard.nextInt(4)) {
+			// Le coup propre à chacun, annoncé une seconde avant.
+			case 2 -> {
+				Outils.run("title " + TOUS + " actionbar " + Outils.json(switch (modele.id) { case "bete" -> "Des racines sortent du sol, bouge !"; case "reine" -> "Pluie d'éclats, bouge !"; default -> "Le sol brûle, bouge !"; }, "#ffb09a"));
+				coups.clear();
+				for (ServerPlayer p : equipe) { coups.add(p.position()); String g = switch (modele.id) { case "bete" -> "composter"; case "reine" -> "snowflake"; default -> "lava"; }; Outils.run("execute at " + Outils.nom(p) + " run particle minecraft:" + g + " ~ ~0.2 ~ 1.3 0.1 1.3 0.02 60 force"); }
+				quand = 2;
+			}
 			case 0 -> {
 				Outils.run(ou + "particle minecraft:explosion ~ ~1 ~ 3 0.3 3 0 25 force");
 				Outils.run(ou + "playsound minecraft:entity.generic.explode hostile @a ~ ~ ~ 1.5 0.7");
@@ -140,7 +171,7 @@ final class Boss {
 	static void tomber(ServerPlayer p) {
 		equipe.remove(p);
 		quitter(p);
-		Outils.titre(Outils.nom(p), "Tu es tombé", "Les autres continuent", "#d9c6a3");
+		Outils.titre(Outils.nom(p), "Tu es tombé", "Les autres continuent", "#b9c3dc");
 		if (equipe.isEmpty()) terminer(false);
 	}
 
@@ -160,11 +191,17 @@ final class Boss {
 			StringBuilder noms = new StringBuilder();
 			for (ServerPlayer p : reste) noms.append(noms.isEmpty() ? "" : ", ").append(Outils.nom(p));
 			Outils.annoncer(Outils.texte("Victoire contre " + modele.nom + " : " + noms + ".", modele.couleur));
-		} else Outils.annoncer(Outils.texte(modele.nom + " a gagné. De retour dans 10 minutes.", "#d9c6a3"));
+		} else Outils.annoncer(Outils.texte(modele.nom + " a gagné. De retour dans 10 minutes.", "#b9c3dc"));
 		for (ServerPlayer p : reste) {
 			quitter(p);
 			if (!gagne) continue;
-			Donnees.de(p).boss++;
+			Donnees.Joueur j = Donnees.de(p);
+			j.boss++;
+			// Le matériau du boss : sûr une fois par jour, une chance sur quatre ensuite. Le Roi des Os en donne quatre, plus communs.
+			boolean premiere = !Outils.jour().equals(j.bossJour.put(modele.id, Outils.jour()));
+			int k = premiere || hasard.nextInt(4) == 0 ? modele.id.equals("roi_os") ? 4 : 1 : 0;
+			if (k > 0) Machines.donner(p, new net.minecraft.world.item.ItemStack(Materiaux.objet(modele.butin), Metiers.pilleur(p) ? k * 2 : k));
+			Economie.travailler(p, Metiers.CHASSEUR, 100);
 			Economie.gagner(p, 400);
 			Economie.fait(p, "boss");
 			String n = Outils.nom(p);
@@ -175,10 +212,9 @@ final class Boss {
 			if (hasard.nextInt(4) == 0) Outils.run("give " + n + " minecraft:netherite_scrap 1");
 			Outils.titre(n, "Victoire", "400 pièces et du butin", "#8fc255");
 		}
-		Outils.run("bossbar remove cabane:boss");
 		Outils.run("execute in " + Arene.DIM + " run kill @e[tag=cabane_sbire]");
 		if (!gagne) Outils.run("execute in " + Arene.DIM + " run kill " + MOI);
-		Outils.run("execute in " + Arene.DIM + " positioned 0 " + Arene.SOL + " " + CZ + " run kill @e[type=item,distance=..60]");
+		Outils.run("execute in " + Arene.DIM + " positioned " + cx() + " " + Arene.SOL + " " + CZ + " run kill @e[type=item,distance=..60]");
 		Donnees.sauver();
 	}
 
@@ -194,5 +230,19 @@ final class Boss {
 		o.addProperty("inscrit", equipe.contains(p));
 		o.addProperty("equipe", equipe.size());
 		o.addProperty("vaincus", Donnees.de(p).boss);
+		com.google.gson.JsonArray l = new com.google.gson.JsonArray();
+		for (Modele m : MODELES) {
+			JsonObject x = new JsonObject();
+			String jour = Donnees.de(p).bossJour.get(m.id);
+			x.addProperty("id", m.id);
+			x.addProperty("nom", m.nom);
+			x.addProperty("butin", m.butin);
+			x.addProperty("couleur", m.couleur);
+			x.addProperty("vaincu", jour != null);
+			x.addProperty("jour", Outils.jour().equals(jour));
+			l.add(x);
+		}
+		o.add("liste", l);
+		o.addProperty("cristaux", Machines.compter(p, Materiaux.objet("cristal_araignee")));
 	}
 }

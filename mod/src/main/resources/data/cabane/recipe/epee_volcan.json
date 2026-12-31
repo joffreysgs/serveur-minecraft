@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"equipment","key":{"A":"cabane:lingot_braisite","B":"cabane:coeur_magma","C":"minecraft:obsidian","D":"cabane:os_calcine"},"pattern":[" A ","ABA","CDC"],"result":{"id":"cabane:epee_volcan","count":1}}

@@ -23,28 +23,27 @@ import net.minecraft.world.phys.AABB;
 final class Cryptes {
 	record Niveau(String id, String nom, double vie, double degats, int pieces, String metal, int bruts, String couleur) {}
 
-	static final List<Niveau> NIVEAUX = List.of(new Niveau("facile", "Facile", 1, 1, 300, "ambrine", 8, "#8fc255"), new Niveau("normal", "Normal", 1.8, 1.6, 700, "givrine", 5, "#f2b84b"), new Niveau("cauchemar", "Cauchemar", 3, 2.4, 1500, "astrium", 3, "#d5573f"));
+	static final List<Niveau> NIVEAUX = List.of(new Niveau("facile", "Facile", 1, 1, 300, "ambrine", 8, "#8fc255"), new Niveau("normal", "Normal", 1.8, 1.6, 700, "givrine", 5, "#ffb84a"), new Niveau("cauchemar", "Cauchemar", 3, 2.4, 1500, "astrium", 3, "#d5573f"));
 
-	/** Coins de chaque salle, point de retour quand on y tombe, et grille qui ferme la suivante, comptés depuis le centre du hall. */
-	private record Salle(String nom, int x, int z, int r, double rx, double rz, int yaw, int[] grille) {}
+	/** Regard au retour dans la salle, et boîte où se ferme la grille vers la suivante. Les autres repères sont dans Places. */
+	private record Salle(String nom, int yaw, int[] grille) {}
 	private static final Salle[] SALLES = {
-		new Salle("Le hall", 0, 0, 8, 0.5, 5.5, 180, new int[] {8, -1, 8, 1}), new Salle("Le nid", 21, 0, 8, 11.5, 0.5, -90, new int[] {20, -8, 22, -8}), new Salle("Le pont de lave", 21, -21, 8, 21.5, -9.5, 180, new int[] {29, -22, 29, -20}),
-		new Salle("La crypte gelée", 42, -21, 8, 31.5, -20.5, -90, new int[] {41, -29, 43, -29}), new Salle("Le trône", 45, -48, 13, 42.5, -31.5, 180, null)};
-	private static final int[][] NIDS = {{17, -4}, {25, -3}, {20, 4}};
-	private static final int PLACES = 4, MAX = 4, VIES = 3, DUREE = 30 * 60, Z = 4000, Y = Arene.SOL;
+		new Salle("Le hall des gardes", 180, new int[] {-2, -2, -16, 2, 6, -16}), new Salle("Le nid de cristal", 180, new int[] {14, -7, -38, 14, 0, -34}), new Salle("Le pont de lave", -90, new int[] {40, -8, -47, 44, 0, -47}),
+		new Salle("La crypte gelée", 180, new int[] {28, -14, -76, 28, -6, -72}), new Salle("La salle du trône", 90, null)};
+	private static final int PLACES = 4, MAX = 4, VIES = 3, DUREE = 30 * 60, Z = 4000, Y = Arene.SOL - 1;
 	private static final Random hasard = new Random();
 
 	private static final class Equipe {
 		int place, salle = -1, temps = 30, depuis, vague;
 		Niveau niveau;
-		boolean partie, finie;
+		boolean partie, releve;
 		String chef, boss;
 		final Map<ServerPlayer, Integer> vies = new LinkedHashMap<>();
 		final Map<BlockPos, Integer> nids = new HashMap<>();
 
 		int cx() { return place * 300; }
 
-		AABB zone() { return new AABB(cx() - 10, Y - 4, Z - 64, cx() + 62, Y + 16, Z + 10); }
+		AABB zone() { return new AABB(cx() - 22, Y - 24, Z - 94, cx() + 59, Y + 16, Z + 18); }
 
 		String tous() { return "@a[tag=cabane_crypte" + place + "]"; }
 	}
@@ -108,21 +107,21 @@ final class Cryptes {
 
 	private static void run(String s) { Outils.run("execute in " + Arene.DIM + " run " + s); }
 
-	private static void grille(Equipe e, int salle, String bloc) {
+	private static void grille(Equipe e, int salle, boolean ferme) {
 		int[] g = SALLES[salle].grille;
-		if (g != null) run("fill " + (e.cx() + g[0]) + " " + (Y + 1) + " " + (Z + g[1]) + " " + (e.cx() + g[2]) + " " + (Y + 4) + " " + (Z + g[3]) + " minecraft:" + bloc);
+		if (g != null) run("fill " + (e.cx() + g[0]) + " " + (Y + g[1]) + " " + (Z + g[2]) + " " + (e.cx() + g[3]) + " " + (Y + g[4]) + " " + (Z + g[5]) + (ferme ? " minecraft:iron_bars replace minecraft:air" : " minecraft:air replace minecraft:iron_bars"));
 	}
 
 	private static void commencer(Equipe e) {
 		e.vies.keySet().removeIf(p -> p.hasDisconnected() || !Lieux.libre(p, false));
 		if (e.vies.isEmpty()) { equipes.remove(e); return; }
 		ServerLevel l = Arene.monde();
-		for (int x = (e.cx() - 12) >> 4; x <= (e.cx() + 64) >> 4; x++) for (int z = (Z - 66) >> 4; z <= (Z + 12) >> 4; z++) l.getChunk(x, z);
+		for (int x = (e.cx() - 24) >> 4; x <= (e.cx() + 60) >> 4; x++) for (int z = (Z - 96) >> 4; z <= (Z + 20) >> 4; z++) l.getChunk(x, z);
 		if (baties.add(e.place)) Construction.poser(l, "crypte", e.cx(), Y, Z);
 		nettoyer(e);
-		for (int i = 0; i < 4; i++) grille(e, i, "iron_bars");
-		for (int[] n : NIDS) {
-			BlockPos b = new BlockPos(e.cx() + n[0], Y + 1, Z + n[1]);
+		for (int i = 0; i < 4; i++) grille(e, i, true);
+		for (int[] n : Places.NIDS) {
+			BlockPos b = new BlockPos(e.cx() + n[0], Y + n[1], Z + n[2]);
 			run("setblock " + b.getX() + " " + b.getY() + " " + b.getZ() + " minecraft:spawner");
 			e.nids.put(b, 4);
 		}
@@ -141,13 +140,12 @@ final class Cryptes {
 
 	private static void nettoyer(Equipe e) {
 		for (Mob m : Arene.monde().getEntitiesOfClass(Mob.class, e.zone(), m -> true)) m.discard();
-		run("bossbar remove cabane:crypte" + e.place);
 		e.boss = null;
 	}
 
 	private static void revenir(Equipe e, ServerPlayer p) {
-		Salle s = SALLES[Math.max(0, e.salle)];
-		run(String.format(Locale.ROOT, "tp %s %.1f %d %.1f %d 0", Outils.nom(p), e.cx() + s.rx, Y + 1, Z + s.rz, s.yaw));
+		int n = Math.max(0, e.salle), t[] = Places.RETOURS[n];
+		run("tp " + Outils.nom(p) + " " + (e.cx() + t[0]) + ".5 " + (Y + t[1]) + " " + (Z + t[2]) + ".5 " + SALLES[n].yaw + " 0");
 	}
 
 	private static List<Mob> monstres(Equipe e) { return Arene.monde().getEntitiesOfClass(Mob.class, e.zone(), LivingEntity::isAlive); }
@@ -161,12 +159,11 @@ final class Cryptes {
 			e.depuis++;
 			for (Map.Entry<ServerPlayer, Integer> x : new ArrayList<>(e.vies.entrySet())) {
 				ServerPlayer p = x.getKey();
-				Outils.run("title " + Outils.nom(p) + " actionbar " + Outils.json(SALLES[e.salle].nom + ", salle " + (e.salle + 1) + " sur 5. Vies : " + x.getValue() + ". Encore " + (e.temps / 60 + 1) + " min", "#d9c6a3"));
+				Outils.run("title " + Outils.nom(p) + " actionbar " + Outils.json(SALLES[e.salle].nom + ", salle " + (e.salle + 1) + " sur 5. Vies : " + x.getValue() + ". Encore " + (e.temps / 60 + 1) + " min", "#b9c3dc"));
 				// Hors de la Crypte ou dans la lave du pont : retour au début de la salle.
 				if (!e.zone().contains(p.position())) revenir(e, p);
-				else if (e.salle == 2 && p.getY() < Y + 0.95 && p.getZ() < Z - 13 && p.getX() < e.cx() + 29) { p.clearFire(); revenir(e, p); Outils.run("damage " + Outils.nom(p) + " 6 minecraft:generic"); }
+				else if (e.salle == 2 && p.getY() < Y - 7.3 && p.getZ() > Z - 46 && p.getX() > e.cx() + 19) { p.clearFire(); revenir(e, p); Outils.run("damage " + Outils.nom(p) + " 6 minecraft:generic"); }
 			}
-			if (e.boss != null) run("execute store result bossbar cabane:crypte" + e.place + " value run data get entity @e[tag=cabane_gardien" + e.place + ",limit=1] Health");
 			salle(e);
 		}
 	}
@@ -178,34 +175,36 @@ final class Cryptes {
 		switch (e.salle) {
 			case 0 -> {
 				if (e.depuis == 0 || e.vague == 1 && m.isEmpty() && e.depuis > 3) {
-					for (int i = 0; i < 3 + 2 * n; i++) monstre(e, i % 2 == 0 ? "zombie" : "skeleton", hasard.nextInt(11) - 5, hasard.nextInt(6) - 6);
+					for (int i = 0; i < 2 + n; i++) monstre(e, "garde", 0, i);
+					if (e.vague == 0) for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Leur bouclier pare devant : frappe les gardes dans le dos.");
 					e.vague++;
 					e.depuis = 1;
 				} else fini = e.vague == 2 && m.isEmpty() && e.depuis > 3;
 			}
 			case 1 -> {
-				if (e.depuis % 5 == 1 && m.size() < 4 + 3 * n) for (BlockPos b : e.nids.keySet()) {
-					run("particle minecraft:flame " + b.getX() + ".5 " + (b.getY() + 1) + " " + b.getZ() + ".5 0.4 0.4 0.4 0.02 20");
-					monstre(e, hasard.nextInt(3) == 0 ? "cave_spider" : "spider", b.getX() - e.cx() + 1, b.getZ() - Z + 1);
+				if (e.depuis % 5 == 1 && m.size() < 3 + 2 * n) {
+					int i = 0;
+					for (BlockPos b : e.nids.keySet()) { run("particle minecraft:witch " + b.getX() + ".5 " + (b.getY() + 1) + " " + b.getZ() + ".5 0.4 0.4 0.4 0.02 20"); monstre(e, "araignee", 1, i++); }
 				}
-				if (e.depuis == 1) for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Frappe quatre fois chaque générateur pour le casser.");
+				if (e.depuis == 1) for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Frappe quatre fois chaque nid pour le casser.");
 				fini = e.nids.isEmpty() && m.isEmpty();
 			}
 			case 2 -> {
-				for (ServerPlayer p : e.vies.keySet()) if (p.getX() > e.cx() + 26 && p.getZ() < Z - 19 && p.getZ() > Z - 23 && p.onGround()) fini = true;
+				if (e.depuis == 1) for (int i = 0; i < 2 + n; i++) monstre(e, "spectre", 2, i);
+				for (ServerPlayer p : e.vies.keySet()) if (p.getX() > e.cx() + 38 && p.getZ() < Z - 40 && p.onGround()) fini = true;
 			}
 			case 3 -> {
 				if (e.depuis == 1) {
-					gardien(e, "Le Gardien gelé", "husk", 1.8, 145, 7, 0.27, 42, -24, "mainhand:{id:\"minecraft:diamond_sword\",count:1},head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1}", "blue", "#6fc3d8");
-					for (int i = 0; i < 1 + n; i++) monstre(e, "stray", 38 + i * 2, -26);
+					gardien(e, "Le Gardien gelé", "gardien", 190, 7, 3, "#8fe8ff");
+					for (int i = 0; i < n; i++) monstre(e, "garde", 3, 1 + i);
 				}
 				fini = e.depuis > 4 && m.isEmpty();
 			}
 			default -> trone(e, m, n);
 		}
 		if (!fini) return;
-		if (e.boss != null) { run("bossbar remove cabane:crypte" + e.place); e.boss = null; }
-		grille(e, e.salle, "air");
+		e.boss = null;
+		grille(e, e.salle, false);
 		e.salle++;
 		e.vague = 0;
 		e.depuis = 0;
@@ -218,22 +217,32 @@ final class Cryptes {
 	private static void trone(Equipe e, List<Mob> m, int n) {
 		// Le boss attend que quelqu'un entre.
 		if (e.vague == 0) {
-			for (ServerPlayer p : e.vies.keySet()) if (p.getZ() < Z - 38) e.vague = 1;
+			for (ServerPlayer p : e.vies.keySet()) if (p.getX() < e.cx() + 11 && p.getY() < Y - 14) e.vague = 1;
 			if (e.vague == 1) {
 				e.depuis = 1;
-				gardien(e, "Le Seigneur des Cryptes", "piglin_brute", 2, 310, 9, 0.31, 45, -54, "mainhand:{id:\"minecraft:golden_axe\",count:1},head:{id:\"minecraft:golden_helmet\",count:1}", "red", "#d5573f");
+				gardien(e, "Le Seigneur des Cryptes", "seigneur", 400, 9, 4, "#b26bff");
 				Outils.son(e.tous(), "entity.wither.spawn");
 			}
 			return;
 		}
 		LivingEntity b = null;
-		for (Mob x : m) if (x.getMaxHealth() > 200) b = x;
-		if (b == null) { if (e.depuis > 3) finir(e, true); return; }
+		for (Mob x : m) if (x.entityTags().contains("cabane_gardien" + e.place)) b = x;
+		if (b == null) {
+			if (e.depuis <= 3) return;
+			// Il se relève une fois, avec un tiers de sa vie.
+			if (e.releve) { finir(e, true); return; }
+			e.releve = true;
+			e.depuis = 1;
+			gardien(e, "Le Seigneur des Cryptes", "seigneur", 135, 11, 4, "#b26bff");
+			Outils.titre(e.tous(), "", "Il se relève", "#b26bff");
+			Outils.son(e.tous(), "entity.wither.spawn");
+			return;
+		}
 		int palier = b.getHealth() < b.getMaxHealth() / 3 ? 3 : b.getHealth() < b.getMaxHealth() * 2 / 3 ? 2 : 1;
 		if (palier > e.vague) {
 			e.vague = palier;
 			Outils.titre(e.tous(), "", palier == 3 ? "Il enrage" : "Il appelle ses gardes", "#d5573f");
-			for (int i = 0; i < 1 + n; i++) monstre(e, "wither_skeleton", 40 + i * 2, -44);
+			for (int i = 0; i < 1 + n; i++) monstre(e, "garde", 4, 1 + i);
 			if (palier == 3) run("effect give @e[tag=cabane_gardien" + e.place + "] minecraft:speed infinite 0 true");
 		}
 		if (e.depuis % 8 == 0) {
@@ -247,29 +256,57 @@ final class Cryptes {
 
 	private static String attribut(String nom, double v) { return String.format(Locale.ROOT, "{id:\"minecraft:%s\",base:%.2fd}", nom, v); }
 
-	private static final Map<String, double[]> MONSTRES = Map.of("zombie", new double[] {20, 3, 0.24}, "skeleton", new double[] {18, 2, 0.25}, "spider", new double[] {14, 2, 0.3}, "cave_spider", new double[] {10, 2, 0.3}, "stray", new double[] {20, 2, 0.25}, "wither_skeleton", new double[] {22, 4, 0.26});
+	private static final Map<String, double[]> MONSTRES = Map.of("garde", new double[] {24, 4, 0.25}, "araignee", new double[] {16, 3, 0.3}, "spectre", new double[] {18, 4, 0.27});
 
-	private static void monstre(Equipe e, String type, int x, int z) {
+	/** Le n-ième point d'apparition d'une salle, dans le repère du monde. */
+	private static String place(Equipe e, int salle, int n) {
+		int[] a = Places.APPARITIONS[salle][n % Places.APPARITIONS[salle].length];
+		return (e.cx() + a[0]) + ".5 " + (Y + a[1]) + " " + (Z + a[2]) + ".5";
+	}
+
+	private static void monstre(Equipe e, String type, int salle, int n) {
 		double[] v = MONSTRES.get(type);
-		String arme = type.equals("skeleton") || type.equals("stray") ? "mainhand:{id:\"minecraft:bow\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:power\":" + (1 + NIVEAUX.indexOf(e.niveau)) + "}}}," : type.equals("wither_skeleton") ? "mainhand:{id:\"minecraft:stone_sword\",count:1}," : "";
-		run("summon minecraft:" + type + " " + (e.cx() + x) + ".5 " + (Y + 1) + " " + (Z + z) + ".5 {PersistenceRequired:1b,DeathLootTable:\"minecraft:empty\",equipment:{" + arme + "head:{id:\"minecraft:iron_helmet\",count:1}},drop_chances:{mainhand:0f,head:0f},Health:" + (int) (v[0] * e.niveau.vie) + "f,attributes:["
+		run("summon cabane:" + type + " " + place(e, salle, n) + " {PersistenceRequired:1b,Tags:[\"cabane_monstre\"],Health:" + (int) (v[0] * e.niveau.vie) + "f,attributes:["
 			+ attribut("max_health", v[0] * e.niveau.vie) + "," + attribut("attack_damage", v[1] * e.niveau.degats) + "," + attribut("movement_speed", v[2]) + "," + attribut("follow_range", 40) + "]}");
 	}
 
-	private static void gardien(Equipe e, String nom, String type, double taille, int vie, double degats, double vitesse, int x, int z, String equipement, String barre, String couleur) {
+	private static void gardien(Equipe e, String nom, String type, int vie, double degats, int salle, String couleur) {
 		int pv = (int) Math.min(1000, vie * e.niveau.vie * (1 + 0.45 * (e.vies.size() - 1)));
 		e.boss = nom;
-		run("summon minecraft:" + type + " " + (e.cx() + x) + ".5 " + (Y + 1) + " " + (Z + z) + ".5 {Tags:[\"cabane_gardien" + e.place + "\"],PersistenceRequired:1b,IsImmuneToZombification:1b,DeathLootTable:\"minecraft:empty\",CustomName:" + Outils.json(nom, couleur) + ",equipment:{" + equipement
-			+ "},drop_chances:{mainhand:0f,head:0f,chest:0f},Health:" + pv + "f,attributes:[" + attribut("max_health", pv) + "," + attribut("scale", taille) + "," + attribut("attack_damage", degats * e.niveau.degats) + "," + attribut("movement_speed", vitesse) + "," + attribut("follow_range", 50) + "," + attribut("knockback_resistance", 0.8) + "," + attribut("step_height", 1.5) + "]}");
-		String id = "cabane:crypte" + e.place;
-		run("bossbar add " + id + " " + Outils.json(nom, couleur));
-		run("bossbar set " + id + " max " + pv);
-		run("bossbar set " + id + " color " + barre);
-		run("bossbar set " + id + " players " + e.tous());
+		run("summon cabane:" + type + " " + place(e, salle, 0) + " {Tags:[\"cabane_gardien" + e.place + "\"],PersistenceRequired:1b,CustomName:" + Outils.json(nom, couleur) + ",Health:" + pv + "f,attributes:[" + attribut("max_health", pv) + "," + attribut("attack_damage", degats * e.niveau.degats) + "," + attribut("follow_range", 50) + "," + attribut("knockback_resistance", 0.8) + "]}");
 		Outils.titre(e.tous(), nom, "", couleur);
 	}
 
-	/** Coup porté à un bloc : rend vrai si c'était un générateur des Cryptes. */
+	private static final Map<String, String> BUTIN = Map.of("garde", "plaque_garde", "araignee", "cristal_araignee", "spectre", "flamme_spectre");
+
+	/** Vrai si le coup vient de derrière. */
+	static boolean dansLeDos(LivingEntity e, net.minecraft.world.entity.Entity qui) {
+		net.minecraft.world.phys.Vec3 v = qui.position().subtract(e.position());
+		double a = Math.toRadians(e.yBodyRot);
+		return v.x * -Math.sin(a) + v.z * Math.cos(a) < 0;
+	}
+
+	/** Un monstre ou un boss des Cryptes tombe : son matériau va droit dans le sac. */
+	static void tue(ServerPlayer p, LivingEntity m) {
+		Equipe e = de(p);
+		if (e == null || !e.partie) return;
+		String n = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath();
+		if (n.equals("gardien") || n.equals("seigneur") && e.releve) {
+			for (ServerPlayer x : e.vies.keySet()) {
+				Donnees.Joueur j = Donnees.de(x);
+				boolean premiere = !Outils.jour().equals(j.bossJour.put(n, Outils.jour()));
+				if (premiere || hasard.nextInt(4) == 0) Machines.donner(x, new ItemStack(Materiaux.objet(n.equals("gardien") ? "eclat_gele" : "ame_seigneur"), Metiers.pilleur(x) ? 2 : 1));
+				Economie.travailler(x, Metiers.CHASSEUR, 100);
+			}
+			return;
+		}
+		if (!BUTIN.containsKey(n)) return;
+		Economie.travailler(p, Metiers.CHASSEUR, 6);
+		double chance = n.equals("araignee") ? .5 : n.equals("garde") && !dansLeDos(m, p) ? .12 : .34;
+		if (hasard.nextDouble() < chance * (Metiers.depeceur(p) ? 1.5 : 1)) Machines.donner(p, new ItemStack(Materiaux.objet(BUTIN.get(n))));
+	}
+
+	/** Coup porté à un bloc : rend vrai si c'était un nid des Cryptes. */
 	static boolean frapper(ServerPlayer p, BlockPos pos) {
 		Equipe e = de(p);
 		if (e == null || !e.partie || !e.nids.containsKey(pos)) return false;
@@ -280,7 +317,7 @@ final class Cryptes {
 		if (reste <= 0) {
 			e.nids.remove(pos);
 			Arene.monde().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-			for (ServerPlayer x : e.vies.keySet()) Outils.dire(x, e.nids.isEmpty() ? "Plus de générateur. Finis les araignées." : "Générateur cassé. Encore " + e.nids.size() + ".");
+			for (ServerPlayer x : e.vies.keySet()) Outils.dire(x, e.nids.isEmpty() ? "Plus de nid. Finis les araignées." : "Nid cassé. Encore " + e.nids.size() + ".");
 		}
 		return true;
 	}
@@ -302,7 +339,7 @@ final class Cryptes {
 		e.vies.remove(p);
 		Outils.run("tag " + Outils.nom(p) + " remove cabane_crypte" + e.place);
 		Arene.sortir(p);
-		Outils.titre(Outils.nom(p), titre, sous, "#d9c6a3");
+		Outils.titre(Outils.nom(p), titre, sous, "#b9c3dc");
 		if (e.vies.isEmpty()) finir(e, false);
 	}
 
@@ -318,14 +355,14 @@ final class Cryptes {
 		for (ServerPlayer p : reste) {
 			Outils.run("tag " + Outils.nom(p) + " remove cabane_crypte" + e.place);
 			Arene.sortir(p);
-			if (!gagne) { Outils.titre(Outils.nom(p), "Temps écoulé", "", "#d9c6a3"); continue; }
+			if (!gagne) { Outils.titre(Outils.nom(p), "Temps écoulé", "", "#b9c3dc"); continue; }
 			Donnees.Joueur j = Donnees.de(p);
 			boolean premiere = !Outils.jour().equals(j.cryptes.put(e.niveau.id, Outils.jour()));
 			j.cryptesFinies++;
 			Economie.fait(p, "crypte");
 			int pieces = premiere ? e.niveau.pieces : e.niveau.pieces / 3;
 			Economie.gagner(p, pieces);
-			Machines.donner(p, new ItemStack(Materiaux.objet("brut_" + e.niveau.metal), (premiere ? e.niveau.bruts + hasard.nextInt(3) : 1) * (Metiers.pilleur(p) ? 2 : 1)));
+			Machines.donner(p, new ItemStack(Materiaux.objet("brut_" + e.niveau.metal), premiere ? e.niveau.bruts + hasard.nextInt(3) : 1));
 			String n = Outils.nom(p);
 			if (premiere && !e.niveau.id.equals("facile")) {
 				String[] livres = {"protection:4", "sharpness:4", "efficiency:4", "unbreaking:3", "fortune:3", "mending:1", "feather_falling:4", "looting:3"};

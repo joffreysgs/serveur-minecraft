@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","key":{"A":"minecraft:redstone","B":"minecraft:piston","C":"cabane:lingot_ambrine"},"pattern":["ABA","CBC","A A"],"result":{"id":"cabane:foreuse","count":1}}

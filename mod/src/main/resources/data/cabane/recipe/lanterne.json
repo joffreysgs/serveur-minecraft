@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","key":{"A":"minecraft:gold_ingot","B":"minecraft:iron_bars","C":"cabane:cristal_araignee","D":"minecraft:iron_ingot"},"pattern":[" A ","BCB"," D "],"result":{"id":"cabane:lanterne","count":1}}

@@ -1,0 +1,1 @@
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","fallback":{"type":"minecraft:model","model":"cabane:item/epee_etoile"},"cases":[{"when":["firstperson_righthand","firstperson_lefthand","thirdperson_righthand","thirdperson_lefthand"],"model":{"type":"minecraft:model","model":"cabane:item/epee_etoile_3d"}}]}}

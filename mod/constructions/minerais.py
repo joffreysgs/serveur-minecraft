@@ -129,6 +129,7 @@ for id, cle, m in (('broyeur', {'I': 'minecraft:iron_ingot', 'P': 'minecraft:pis
     ecrire(f'data/cabane/recipe/{id}.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'key': cle, 'pattern': m, 'result': {'id': 'cabane:' + id}})
     ecrire(f'data/cabane/loot_table/blocks/{id}.json', {'type': 'minecraft:block', 'pools': [{'condition': {'type': 'minecraft:survives_explosion'}, 'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'cabane:' + id}]}]})
     tags['minecraft/tags/block/mineable/pickaxe'].append('cabane:' + id)
+import objets; objets.ajouter(ecrire, fr, tags)
 for k, v in tags.items(): ecrire(f'data/{k}.json', {'values': v})
 for l in ('fr_fr', 'en_us'): ecrire(f'assets/cabane/lang/{l}.json', fr)
 # Placement dans le monde

@@ -52,7 +52,7 @@ final class Duels {
 		if (Donnees.de(p).pieces < mise) { Outils.refuser(p, "Tu n'as pas assez de pièces pour cette mise."); return; }
 		demandes.put(c.getUUID(), new Demande(p.getUUID(), kit, mise, System.currentTimeMillis() + 60_000));
 		Outils.dire(p, "Défi envoyé à " + Outils.nom(c) + ". Il a une minute pour répondre.");
-		c.sendSystemMessage(Outils.texte(Outils.nom(p) + " te défie en duel. Équipement : " + KITS.get(kit) + (mise > 0 ? ". Mise : " + mise + " pièces." : "."), "#f2b84b")
+		c.sendSystemMessage(Outils.texte(Outils.nom(p) + " te défie en duel. Équipement : " + KITS.get(kit) + (mise > 0 ? ". Mise : " + mise + " pièces." : "."), "#ffb84a")
 			.append(Outils.bouton("Accepter", "/duel accepter")).append(Outils.bouton("Refuser", "/duel refuser")));
 		Outils.son(Outils.nom(c), "block.note_block.bell");
 	}
@@ -72,7 +72,7 @@ final class Duels {
 		if (enFile == null) {
 			enFile = p;
 			kitFile = kit;
-			Outils.annoncer(Outils.texte(Outils.nom(p) + " cherche un adversaire en duel.", "#f2b84b").append(Outils.bouton("Relever", "/duel file")));
+			Outils.annoncer(Outils.texte(Outils.nom(p) + " cherche un adversaire en duel.", "#ffb84a").append(Outils.bouton("Relever", "/duel file")));
 			return;
 		}
 		ServerPlayer c = enFile;
@@ -104,7 +104,7 @@ final class Duels {
 			Outils.immobiliser(Outils.nom(p), true);
 			i++;
 		}
-		Outils.annoncer(Outils.texte("Duel : " + Outils.nom(a) + " contre " + Outils.nom(b) + ".", "#d9c6a3"));
+		Outils.annoncer(Outils.texte("Duel : " + Outils.nom(a) + " contre " + Outils.nom(b) + ".", "#b9c3dc"));
 	}
 
 	private static boolean prise(int n) {
@@ -146,7 +146,7 @@ final class Duels {
 			if (d.attente > 0) {
 				d.attente--;
 				for (String c : List.of(deux, autre)) {
-					if (d.attente > 0) { Outils.titre(c, "" + d.attente, "Prépare-toi", "#f2b84b"); Outils.son(c, "block.note_block.hat"); }
+					if (d.attente > 0) { Outils.titre(c, "" + d.attente, "Prépare-toi", "#ffb84a"); Outils.son(c, "block.note_block.hat"); }
 					else { Outils.titre(c, "Combat !", "", "#d5573f"); Outils.son(c, "event.raid.horn"); }
 				}
 				if (d.attente == 0) { Outils.immobiliser(Outils.nom(d.a), false); Outils.immobiliser(Outils.nom(d.b), false); }
@@ -166,18 +166,18 @@ final class Duels {
 		if (gagnant == null) {
 			Economie.gagner(d.a, d.mise);
 			Economie.gagner(d.b, d.mise);
-			Outils.annoncer(Outils.texte("Match nul entre " + Outils.nom(d.a) + " et " + Outils.nom(d.b) + ".", "#d9c6a3"));
+			Outils.annoncer(Outils.texte("Match nul entre " + Outils.nom(d.a) + " et " + Outils.nom(d.b) + ".", "#b9c3dc"));
 		} else {
 			ServerPlayer perdant = gagnant == d.a ? d.b : d.a;
 			Economie.gagner(gagnant, 2L * d.mise);
 			Donnees.de(gagnant).victoires++;
 			Donnees.de(perdant).defaites++;
-			Outils.annoncer(Outils.texte(Outils.nom(gagnant) + " bat " + Outils.nom(perdant) + " en duel" + (d.mise > 0 ? " et gagne " + 2 * d.mise + " pièces." : "."), "#f2b84b"));
+			Outils.annoncer(Outils.texte(Outils.nom(gagnant) + " bat " + Outils.nom(perdant) + " en duel" + (d.mise > 0 ? " et gagne " + 2 * d.mise + " pièces." : "."), "#ffb84a"));
 		}
 		for (ServerPlayer p : List.of(d.a, d.b)) {
 			Economie.fait(p, "duel");
 			Arene.sortir(p);
-			Outils.titre(Outils.nom(p), gagnant == null ? "Match nul" : p == gagnant ? "Victoire" : "Défaite", "", p == gagnant ? "#8fc255" : "#d9c6a3");
+			Outils.titre(Outils.nom(p), gagnant == null ? "Match nul" : p == gagnant ? "Victoire" : "Défaite", "", p == gagnant ? "#8fc255" : "#b9c3dc");
 		}
 	}
 

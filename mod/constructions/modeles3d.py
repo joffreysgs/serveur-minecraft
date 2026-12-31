@@ -1,0 +1,153 @@
+"""Exporte les modèles des croquis vers le jeu : objets tenus en 3D, icônes, blocs, créatures et armures."""
+import json, math, os, sys
+sys.dont_write_bytecode = True
+ICI = os.path.dirname(os.path.abspath(__file__)); DEST = os.path.join(ICI, '../src/main/resources')
+os.chdir(os.path.join(ICI, 'croquis')); sys.path.insert(0, '.'); os.makedirs('out', exist_ok=True)
+import numpy as np
+from PIL import Image
+import modeles
+from modeles import Modele, rot, rendre
+
+# --- on note chaque boîte telle qu'elle est posée, en plus du dessin
+_b = Modele.b
+def b(s, x, y, z, w, h, d, m, r=(0, 0, 0), px=1.0, pivot=None, face=None):
+    R, T = s.pile[-1]; piv = np.array(pivot if pivot is not None else (x + w / 2, y + h / 2, z + d / 2), float); Q = rot(*r); c = np.array((x + w / 2, y + h / 2, z + d / 2), float)
+    k = np.linalg.norm(R[:, 0])
+    if min(w, h, d) > 0: s.__dict__.setdefault('boites', []).append((R @ (Q @ (c - piv) + piv) + T, np.array((w, h, d), float) * k, R @ Q / k, m, s.pile[1] if len(s.pile) > 1 else None))
+    _b(s, x, y, z, w, h, d, m, r, px, pivot, face)
+Modele.b = b
+import materiaux
+from materiaux import *
+import persos, armes
+
+def euler(R):
+    """R = Rz Ry Rx, comme le jeu."""
+    y = -math.asin(max(-1, min(1, R[2, 0])))
+    if abs(R[2, 0]) > .99999: return math.degrees(math.atan2(-R[1, 2] * (1 if R[2, 0] < 0 else 1), R[1, 1])), math.degrees(y), 0.
+    return math.degrees(math.atan2(R[2, 1], R[2, 2])), math.degrees(y), math.degrees(math.atan2(R[1, 0], R[0, 0]))
+for a in ((10, 20, 30), (-70, 40, 120), (0, 90, 0), (30, -90, 0), (180, 0, 45)): assert np.allclose(rot(*euler(rot(*a))), rot(*a), atol=1e-4), a
+
+def deplie(boites, densite=1.):
+    """Range le dépliage de chaque boîte dans une texture et la peint. Rend les coins, la texture et sa partie lumineuse."""
+    T = [(max(1, math.ceil(2 * (s[0] + s[2]) * densite)) + 1, max(1, math.ceil((s[1] + s[2]) * densite)) + 1) for _, s, *_ in boites]
+    for W, H in ((64, 64), (128, 64), (128, 128), (256, 128), (256, 256), (512, 256), (512, 512), (1024, 512), (1024, 1024)):
+        x = y = h = 0; P = {}
+        for i in sorted(range(len(T)), key=lambda i: -T[i][1]):
+            w_, h_ = T[i]
+            if x + w_ > W: x, y, h = 0, y + h, 0
+            if y + h_ > H or w_ > W: break
+            P[i] = (x, y); x += w_; h = max(h, h_)
+        if len(P) == len(T): break
+    else: raise SystemExit('texture trop petite')
+    im = np.zeros((H, W, 4), np.uint8); lu = np.zeros((H, W, 4), np.uint8); al = np.random.RandomState(4)
+    for i, (c, (w, h, d), R, m, *_) in enumerate(boites):
+        u, v = P[i]; w_, h_ = T[i]; q = al.randint(0, len(m.c), (h_, w_))
+        # des taches de deux pixels, comme dans le jeu, plutôt qu'un bruit fin
+        q = np.where(al.rand(h_, w_) < .5, np.repeat(np.repeat(q[::2, ::2], 2, 0), 2, 1)[:h_, :w_], q)
+        f = 1 + (al.rand(h_, w_) - .5) * 2 * m.n * .8
+        W_, H_, D_ = (v_ * densite for v_ in (w, h, d)); X, Y = np.meshgrid(np.arange(w_), np.arange(h_))
+        for x0, y0, fw, fh in ((D_, 0, W_, D_), (D_ + W_, 0, W_, D_), (0, D_, D_, H_), (D_, D_, W_, H_), (D_ + W_, D_, D_, H_), (2 * D_ + W_, D_, W_, H_)):
+            if fw < 2.5 or fh < 2.5: continue
+            x0, y0, x1, y1 = round(x0), round(y0), round(x0 + fw), round(y0 + fh); k = (X >= x0) & (X < x1) & (Y >= y0) & (Y < y1)
+            f = np.where(k & ((Y == y0) | (X == x1 - 1)), f * (1 + m.b * .8), f); f = np.where(k & ((Y == y1 - 1) | (X == x0)), f * (1 - m.b * 1.2), f)
+        p = np.clip(np.array(m.c)[q] * f[..., None], 0, 255); im[v:v + h_, u:u + w_] = np.dstack([p, np.full((h_, w_), 255)]).astype(np.uint8)
+        if m.l: lu[v:v + h_, u:u + w_] = im[v:v + h_, u:u + w_]
+    return P, im, lu, W, H
+
+def ecrire(chemin, o):
+    p = os.path.join(DEST, chemin); os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w') as f: json.dump(o, f, ensure_ascii=False, separators=(',', ':'))
+def image(a, chemin):
+    p = os.path.join(DEST, 'assets/cabane/textures', chemin + '.png'); os.makedirs(os.path.dirname(p), exist_ok=True); (a if isinstance(a, Image.Image) else Image.fromarray(a, 'RGBA')).save(p, optimize=True)
+def faire(*fns):
+    m = Modele()
+    for f in fns: f(m)
+    return m
+r3 = lambda v: [round(float(q), 3) + 0. for q in v]
+
+def cuboides(boites, k, o, tex, chemin, **reste):
+    """Écrit un modèle de bloc ou d'objet : k unités de jeu par unité de croquis, o l'endroit du modèle où tombe l'origine du croquis."""
+    P, im, lu, W, H = deplie(boites); image(im, tex); E = []
+    for i, (c, s, R, m, _) in enumerate(boites):
+        u, v = P[i]; w, h, d = s; c = np.array(o) + c * k; a, z = c - s * k / 2, c + s * k / 2
+        assert a.min() >= -16 and z.max() <= 32, (chemin, a, z)
+        uv = lambda x, y, l, t: {'uv': r3(((u + x) * 16 / W, (v + y) * 16 / H, (u + x + l) * 16 / W, (v + y + t) * 16 / H)), 'texture': '#0'}
+        e = {'from': r3(a), 'to': r3(z), 'faces': {'up': uv(d, 0, w, d), 'down': uv(d + w, 0, w, d), 'west': uv(0, d, d, h), 'south': uv(d, d, w, h), 'east': uv(d + w, d, d, h), 'north': uv(2 * d + w, d, w, h)}}
+        x, y, q = euler(R)
+        if max(abs(x), abs(y), abs(q)) > .05: e['rotation'] = {'origin': r3(c), 'x': round(x, 3), 'y': round(y, 3), 'z': round(q, 3)}
+        if m.l: e['light_emission'] = 13; e['shade'] = False
+        E.append(e)
+    ecrire(f'assets/cabane/models/{chemin}.json', {'textures': {'0': 'cabane:' + tex, 'particle': 'cabane:' + tex}, 'elements': E, **reste})
+
+def icone32(id, nom):
+    im = Image.open(f'../croquis/icones/{nom}.png').convert('RGBA'); image(im, 'item/' + id)
+    ecrire(f'assets/cabane/models/item/{id}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'cabane:item/' + id}})
+
+def objet(id, nom):
+    icone32(id, nom); ecrire(f'assets/cabane/items/{id}.json', {'model': {'type': 'minecraft:model', 'model': 'cabane:item/' + id}})
+
+def tenu(id, nom, fn, prise, taille, devant=False):
+    """Un objet long : plat dans l'inventaire, en volume dans la main. prise : hauteur de la main ; taille : échelle à la première personne ; devant : le tranchant regarde vers l'avant."""
+    icone32(id, nom); B = faire(fn).boites
+    coins = np.array([c + e * (R @ (s / 2)) for c, s, R, *_ in B for e in (-1, 1)]); y0, y1 = coins[:, 1].min(), coins[:, 1].max(); k = min(1, 40 / (y1 - y0)); o = np.array((8, 8 - k * (y0 + y1) / 2, 8))
+    main = o + np.array((0, prise * k, 0)) - 8; D = {}
+    for vue, t, angle, but in (('firstperson', taille, 70, (1.13, -1.8, -.67)), ('thirdperson', taille * 1.25, 100, (0, -2.5, 1.65))):
+        z = angle - 90; r = (0, 90, -z) if devant else (0, -90, z); e = t / k; M = rot(0, r[1], 0) @ rot(0, 0, r[2]); p = np.array(but) - M @ (main * e)
+        for cote in ('righthand', 'lefthand'): D[f'{vue}_{cote}'] = {'rotation': list(r), 'translation': r3(p), 'scale': r3((e, e, e))}
+    cuboides(B, k, o, f'item/{id}_3d', f'item/{id}_3d', display=D)
+    ecrire(f'assets/cabane/items/{id}.json', {'model': {'type': 'minecraft:select', 'property': 'minecraft:display_context', 'fallback': {'type': 'minecraft:model', 'model': 'cabane:item/' + id},
+        'cases': [{'when': ['firstperson_righthand', 'firstperson_lefthand', 'thirdperson_righthand', 'thirdperson_lefthand'], 'model': {'type': 'minecraft:model', 'model': f'cabane:item/{id}_3d'}}]}})
+    return len(B)
+
+def bloc3d(id, fn, k, icone=None):
+    cuboides(faire(fn).boites, k, (8, 0, 8), 'block/' + id, 'block/' + id, ambientocclusion=False)
+    ecrire(f'assets/cabane/blockstates/{id}.json', {'variants': {'': {'model': 'cabane:block/' + id}}}); objet(id, icone or id)
+
+JD, JG, BD, BG, T_E, CO = 'jambe_d', 'jambe_g', 'bras_d', 'bras_g', 'tete', 'corps'
+# Le membre de chaque groupe d'os du croquis, dans l'ordre où il est dessiné ; ce qui manque ne bouge pas.
+MEMBRES = {'seigneur': (JD, JG, CO, CO, BD, BG, T_E), 'gardien': (JD, JG, CO, BD, BG), 'reine': (CO,) * 16 + (BD, BG, T_E), 'bete': (JD, 'patte_d', JG, 'patte_g') + (CO,) * 8 + (T_E,), 'garde': (JD, JG, T_E, BG, BD),
+    'araignee': (CO,) * 6 + (JD, JG) * 4, 'spectre': (T_E, BD, BG), 'marchande': (JD, JG, T_E, T_E), 'forgeron': (JD, JG, T_E, T_E), 'mage': (JD, JG, T_E, T_E), 'capitaine': (JD, JG, T_E, T_E), 'roi_os': (JD, JG, T_E, BG, BD)}
+
+def roi_os():
+    """Le garde des Cryptes en plus grand : basalte et lave, couronne d'os, hache de magma."""
+    m = persos.garde(); change = {persos.id_(persos.FER): BR, persos.id_(persos.FERC): BRC, persos.id_(persos.CAPE): LAV}
+    G = [];  [G.append(x[4]) for x in m.boites if x[4] and not any(x[4] is g for g in G)]
+    bras_ = [x for x in m.boites if x[4] is G[3]]; jete = {persos.id_(x) for x in bras_[2:]}
+    m.boites = [(c, s_, R, change.get(persos.id_(t), t), g) for x in m.boites if persos.id_(x) not in jete for c, s_, R, t, g in [x]]
+    base = m.pile[0]
+    m.pile = [base, G[2]]; [pic(m, 4.4 * math.sin(a * math.tau / 7), 8, 4.4 * math.cos(a * math.tau / 7), 2, 6 + a % 2 * 3, persos.OSF, n=3) for a in range(7)]; m.b(-4.9, 7, -4.9, 9.8, 1.8, 9.8, LAV)
+    m.pile = [base, G[3]]
+    with m.os((0, -9.5, 0), (112, 0, 0)): scale(m, .8, (0, 6, 0), armes.hache_braise)
+    m.pile = [base]
+    for s_ in (-1, 1): m.b(s_ * 6 - 3, 20.5, -3.2, 6, 4.4, 6.4, BR); [pic(m, s_ * 6.5, 24.5, z, 2, 5, LAV, (z * 5, 0, -s_ * 24), 3) for z in (-2, 2)]
+    return m
+persos.id_ = id; persos.roi_os = roi_os
+
+def creature(nom, fn):
+    B = fn().boites; P, im, lu, W, H = deplie(B); image(im, 'entity/' + nom)
+    if lu.any(): image(lu, f'entity/{nom}_lueur')
+    G = {0: {'nom': CO, 'p': [0, 24, 0], 'b': []}}; N = iter(MEMBRES[nom]); M = np.diag((1., -1, -1))
+    for i, (c, s, R, m, g) in enumerate(B):
+        cle = id(g[1]) if g else 0
+        if cle not in G: G[cle] = {'nom': next(N, CO), 'p': r3(M @ g[1] + (0, 24, 0)), 'b': []}
+        p = np.array(G[cle]['p']); G[cle]['b'].append(r3((*(M @ c + (0, 24, 0) - p), *s, *(math.radians(q) for q in euler(M @ R @ M)), *P[i])))
+    # deux groupes d'un même membre (cape, cornes...) gardent chacun leur attache
+    ecrire(f'assets/cabane/creatures/{nom}.json', {'l': W, 'h': H, 'lueur': bool(lu.any()), 'groupes': list(G.values())}); return len(B), [(g['nom'], len(g['b'])) for g in G.values()]
+
+if __name__ == '__main__':
+    os.makedirs('icones', exist_ok=True)
+    if '--icones' in sys.argv:   # à refaire seulement quand un dessin change
+        for n, fn in OBJETS.items(): icone(n, fn)
+        for n, fn in LONGS.items(): icone(n, fn, tourne=-38, ay=-20, ax=8)
+        for n, fn in (('souche', souche), ('pousse', pousse), ('attrape', attrape), ('foreuse', foreuse)): icone(n, fn)
+        for n in (*OBJETS, *LONGS, 'souche', 'pousse', 'attrape', 'foreuse'):
+            q = Image.open(f'out/i-{n}.webp').convert('RGBA').resize((32, 32), Image.LANCZOS); q.putalpha(q.split()[3].point(lambda v: 255 if v > 110 else 0)); q.save(f'icones/{n}.png')
+    for i_, n in (('seve', 'seve'), ('os_calcine', 'os'), ('poussiere_etoile', 'poussiere'), ('cristal_araignee', 'cristal'), ('flamme_spectre', 'flamme'), ('plaque_garde', 'plaque'), ('eclat_gele', 'eclat'), ('coeur_bete', 'coeurbete'),
+                  ('plume_reine', 'plume'), ('ame_seigneur', 'ame'), ('manche_runique', 'manche'), ('coeur_magma', 'magma'), ('lanterne', 'lanterne')): objet(i_, n)
+    icone32('lanterne_pleine', 'a-spectre'); ecrire('assets/cabane/items/lanterne.json', {'model': {'type': 'minecraft:condition', 'property': 'minecraft:has_component', 'component': 'minecraft:custom_data', 'on_true': {'type': 'minecraft:model', 'model': 'cabane:item/lanterne_pleine'}, 'on_false': {'type': 'minecraft:model', 'model': 'cabane:item/lanterne'}}})
+    for i_, n, fn, p, t, *d in (('epee_seve', 'ep-ambre', armes.ep_ambre, -4, .33), ('epee_hiver', 'ep-givre', armes.ep_givre, -4, .31), ('epee_volcan', 'ep-braise', armes.ep_braise, -5, .3), ('epee_etoile', 'ep-astre', armes.ep_astre, -4, .29),
+        ('hache_magma', 'hache', armes.hache_braise, -12, .32, True), ('marteau_racines', 'marteau', armes.marteau_ambre, -12, .32), ('arc_blizzard', 'arc', armes.arc_givre, 0, .3, True), ('baton_celeste', 'baton', armes.baton_astre, -8, .3),
+        *((f'stick_{a}', f'st-{b_}', f, -10, .3) for a, b_, f in (('vitesse', 'vitesse', vitesse), ('force', 'force', force), ('saut', 'saut', saut), ('soin', 'soin', soin), ('resistance', 'resistance', resistance), ('ombre', 'invisible', invisible), ('gel', 'gel', gel), ('elan', 'elan', elan))), ('stick_god', 'st-god', god, -12, .27)):
+        print(i_, tenu(i_, n, fn, p, t, *d), 'boîtes')
+    bloc3d('spawner', cage(BARR, AMB), 1); bloc3d('attrape_etoiles', attrape, .45, 'attrape'); bloc3d('foreuse', lambda m: scale(m, 1, (0, 6, 0), foreuse), .42, 'foreuse'); bloc3d('souche', lambda m: scale(m, 1, (0, 2, 0), souche), .62); bloc3d('pousse_ancienne', lambda m: scale(m, 1, (0, 3, 0), pousse), .6, 'pousse')
+    for n in ('seigneur', 'gardien', 'reine', 'bete', 'garde', 'araignee', 'spectre', 'marchande', 'forgeron', 'capitaine', 'mage', 'roi_os'): print(n, *creature(n, getattr(persos, n)))

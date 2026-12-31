@@ -60,9 +60,9 @@ abstract class Ecran extends Screen {
 	}
 
 	void petit(GuiGraphicsExtractor g, String s, int x, int y, int w, int fond, int encre, Runnable clic) {
-		bouton(g, x, y, w, 16, clic == null ? 0xFF33271D : fond, 0, clic);
+		bouton(g, x, y, w, 16, clic == null ? ETEINT : fond, 0, clic);
 		String t = couper(s, w - 4);
-		texte(g, t, x + (w - largeur(t)) / 2, y + 3, clic == null ? 0xFF9A8468 : encre);
+		texte(g, t, x + (w - largeur(t)) / 2, y + 3, clic == null ? 0xFF7C89AD : encre);
 	}
 
 	@Override

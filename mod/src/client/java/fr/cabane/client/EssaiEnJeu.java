@@ -25,7 +25,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.waitTicks(5);
 			c.takeScreenshot("joueurs");
 			c.getInput().releaseKey(InputConstants.KEY_TAB);
-			for (String page : new String[] {"menu", "boutique", "quetes", "duels", "boss", "parcelles", "metier0", "metier4", "grades", "regles", "lieux", "amis"}) {
+			for (String page : new String[] {"menu", "boutique", "quetes", "duels", "boss", "parcelles", "metier0", "metier5", "troc", "grades", "regles", "lieux", "amis"}) {
 				c.runOnClient(m -> CabaneClient.envoyer("ouvrir " + page));
 				c.waitForScreen(EcranMenu.class);
 				c.waitTicks(15);
@@ -37,6 +37,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.waitTicks(5);
 			c.takeScreenshot("moderation");
 			c.setScreen(() -> null);
+			essaiNouveau(c, s, moi);
 			essaiMinerais(c, s, moi);
 			essaiSpawn(c, s, moi);
 			essaiCombat(c, s, moi);
@@ -204,6 +205,84 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		c.waitTicks(20);
 	}
 
+	/** Créatures, armes en main, sticks, crafts et spawner à âme. */
+	private static void essaiNouveau(ClientGameTestContext c, TestSingleplayerContext s, String moi) {
+		var srv = s.getServer();
+		srv.runCommand("time set noon");
+		srv.runCommand("difficulty normal");
+		srv.runCommand("gamerule minecraft:spawn_mobs false");
+		String[][] rangs = {{"garde", "araignee", "spectre", "marchande", "forgeron", "capitaine", "mage"}, {"seigneur", "gardien", "reine", "bete", "roi_os"}};
+		for (int k = 0; k < 2; k++) {
+			int z = 400 + 60 * k, pas = k == 0 ? 3 : 6;
+			for (int i = 0; i < rangs[k].length; i++) srv.runCommand("summon cabane:" + rangs[k][i] + " " + (400 + i * pas) + " -60 " + z + " {NoAI:1b,Silent:1b,Rotation:[180f,0f]}");
+			srv.runCommand("tp " + moi + " " + (400 + (rangs[k].length - 1) * pas / 2) + " -59 " + (z - (k == 0 ? 9 : 14)) + " 0 " + (k == 0 ? 6 : -4));
+			srv.runCommand("clear " + moi);
+			c.waitTicks(40);
+			c.takeScreenshot(k == 0 ? "nouveau-habitants" : "nouveau-boss");
+		}
+		srv.runCommand("kill @e[type=!player]");
+		srv.runCommand("tp " + moi + " 500 -60 500 0 -5");
+		for (String a : new String[] {"epee_seve", "epee_hiver", "epee_volcan", "epee_etoile", "hache_magma", "marteau_racines", "arc_blizzard", "baton_celeste", "stick_vitesse", "stick_soin", "stick_god"}) {
+			srv.runCommand("item replace entity " + moi + " weapon.mainhand with cabane:" + a);
+			c.waitTicks(12);
+			c.takeScreenshot("main-" + a);
+			if (!a.equals("epee_hiver") && !a.equals("arc_blizzard") && !a.equals("stick_god")) continue;
+			c.runOnClient(m -> m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+			c.waitTicks(5);
+			c.takeScreenshot("dehors-" + a);
+			c.runOnClient(m -> m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		}
+		srv.runCommand("clear " + moi);
+		for (String a : new String[] {"seve", "os_calcine", "poussiere_etoile", "cristal_araignee", "flamme_spectre", "plaque_garde", "eclat_gele", "coeur_bete", "plume_reine", "ame_seigneur", "manche_runique", "coeur_magma", "lanterne", "spawner", "foreuse", "attrape_etoiles", "pousse_ancienne", "epee_seve", "epee_volcan", "stick_force", "stick_gel", "stick_god"}) srv.runCommand("give " + moi + " cabane:" + a);
+		c.waitTicks(5);
+		c.getInput().pressKey(o -> o.keyInventory);
+		c.waitTicks(10);
+		c.takeScreenshot("nouveau-sac");
+		c.setScreen(() -> null);
+		int z = 503;
+		for (String b : new String[] {"spawner", "foreuse", "attrape_etoiles", "pousse_ancienne", "souche"}) srv.runCommand("setblock " + (494 + 2 * (z++ - 503)) + " -60 505 cabane:" + b);
+		c.waitTicks(15);
+		c.takeScreenshot("nouveau-machines");
+		// Un stick donne son effet et se recharge.
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with cabane:stick_vitesse");
+		c.waitTicks(5);
+		c.getInput().pressKey(o -> o.keyUse);
+		c.waitTicks(10);
+		srv.runOnServer(m -> {
+			var p = m.getPlayerList().getPlayers().get(0);
+			verifier(p.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "le stick de vitesse ne donne rien");
+			verifier(p.getCooldowns().isOnCooldown(p.getMainHandItem()), "le stick ne se recharge pas");
+		});
+		// Le bâton céleste touche de loin.
+		srv.runCommand("summon pig 500 -60 512 {NoAI:1b,Tags:['cible']}");
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with cabane:baton_celeste");
+		srv.runCommand("tp " + moi + " 500 -60 500 0 4");
+		c.waitTicks(70);
+		c.getInput().pressKey(o -> o.keyUse);
+		c.waitTicks(3);
+		c.takeScreenshot("nouveau-trait");
+		srv.runOnServer(m -> verifier(m.overworld().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, m.getPlayerList().getPlayers().get(0).getBoundingBox().inflate(20), e -> e.entityTags().contains("cible") && e.getHealth() < 10).size() == 1, "le trait ne touche pas"));
+		srv.runCommand("kill @e[type=pig]");
+		// Une âme dans un spawner : les monstres arrivent.
+		srv.runCommand("item replace entity " + moi + " weapon.mainhand with cabane:lanterne[minecraft:custom_data={ame:'minecraft:zombie'}]");
+		c.waitTicks(5);
+		srv.runOnServer(m -> {
+			var p = m.getPlayerList().getPlayers().get(0);
+			var pos = new net.minecraft.core.BlockPos(494, -60, 505);
+			net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+		});
+		c.waitTicks(20 * 8);
+		c.takeScreenshot("nouveau-ferme");
+		srv.runOnServer(m -> verifier(!m.overworld().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, m.getPlayerList().getPlayers().get(0).getBoundingBox().inflate(20), e -> e.entityTags().contains("cabane_ferme")).isEmpty(), "le spawner à âme ne donne rien"));
+		srv.runCommand("setblock 494 -60 505 minecraft:air");
+		srv.runCommand("kill @e[type=zombie]");
+		srv.runCommand("clear " + moi);
+		srv.runCommand("effect clear " + moi);
+		srv.runCommand("effect give " + moi + " instant_health 1 4");
+		srv.runCommand("tp " + moi + " 0.5 -60 0.5");
+		c.waitTicks(20);
+	}
+
 	private static void cliquer(net.minecraft.server.MinecraftServer m, int x) {
 		var p = m.getPlayerList().getPlayers().get(0);
 		var pos = new net.minecraft.core.BlockPos(x, -59, 5);
@@ -221,7 +300,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 				var champ = j.getClass().getDeclaredField("metiers");
 				champ.setAccessible(true);
 				@SuppressWarnings("unchecked") var carte = (java.util.Map<String, Integer>) champ.get(j);
-				for (String n : new String[] {"Mineur", "Bûcheron", "Fermier", "Chasseur", "Forgeron"}) carte.put(n, xp);
+				for (String n : new String[] {"Mineur", "Bûcheron", "Fermier", "Chasseur", "Forgeron", "Runiste"}) carte.put(n, xp);
 			} catch (ReflectiveOperationException e) { throw new AssertionError(e); }
 		});
 	}
@@ -368,39 +447,39 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		c.takeScreenshot("cryptes-1-hall");
 		// Le joueur entre dans la salle, on la photographie, on la vide, la grille doit s'ouvrir.
 		tuer(c, srv); c.waitTicks(100); tuer(c, srv); c.waitTicks(60);
-		srv.runOnServer(m -> verifier(m.getLevel(m.getPlayerList().getPlayers().get(0).level().dimension()).getBlockState(new net.minecraft.core.BlockPos(8, 66, 4000)).isAir(), "grille du hall fermée"));
+		srv.runOnServer(m -> verifier(m.getLevel(m.getPlayerList().getPlayers().get(0).level().dimension()).getBlockState(new net.minecraft.core.BlockPos(0, 64, 3984)).isAir(), "grille du hall fermée"));
 		// Aucun couloir ne donne sur le vide : depuis chaque case où l'on marche, un sol, et un bloc avant de sortir.
 		srv.runOnServer(m -> {
 			var l = m.getPlayerList().getPlayers().get(0).level();
 			var file = new java.util.ArrayDeque<net.minecraft.core.BlockPos>();
 			var vus = new java.util.HashSet<net.minecraft.core.BlockPos>();
-			for (int[] d : new int[][] {{0, 5}, {11, 0}, {21, -10}, {32, -21}, {42, -32}}) file.add(new net.minecraft.core.BlockPos(d[0], 65, 4000 + d[1]));
+			for (int[] d : new int[][] {{0, 1, 12}, {0, -6, -26}, {22, -6, -36}, {42, -12, -62}, {14, -18, -74}}) file.add(new net.minecraft.core.BlockPos(d[0], 63 + d[1], 4000 + d[2]));
 			while (!file.isEmpty()) {
 				var q = file.poll();
 				if (!vus.add(q) || !l.getBlockState(q).isAir()) continue;
-				verifier(q.getX() > -9 && q.getX() < 59 && q.getZ() > 3938 && q.getZ() < 4009 && q.getY() > 61 && q.getY() < 77, "les Cryptes ont un trou près de " + q);
+				verifier(q.getX() > -21 && q.getX() < 58 && q.getZ() > 3908 && q.getZ() < 4017 && q.getY() > 41 && q.getY() < 77, "les Cryptes ont un trou près de " + q);
 				for (var f : net.minecraft.core.Direction.values()) file.add(q.relative(f));
 			}
 		});
-		aller(c, s, moi, 14.5, 0.5, -90);
+		aller(c, s, moi, .5, 57, -27.5, 180);
 		c.waitTicks(130);
 		c.takeScreenshot("cryptes-2-nid");
 		srv.runOnServer(m -> {
 			var p = m.getPlayerList().getPlayers().get(0);
-			for (int[] n : new int[][] {{17, -4}, {25, -3}, {20, 4}}) for (int i = 0; i < 4; i++)
-				net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.core.BlockPos(n[0], 65, 4000 + n[1]), net.minecraft.core.Direction.UP);
+			for (int[] n : new int[][] {{-6, -40}, {6, -42}, {7, -32}}) for (int i = 0; i < 4; i++)
+				net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker().interact(p, p.level(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.core.BlockPos(n[0], 57, 4000 + n[1]), net.minecraft.core.Direction.UP);
 		});
 		tuer(c, srv); c.waitTicks(60);
-		aller(c, s, moi, 21.5, -11.5, 180);
-		c.waitTicks(20);
+		aller(c, s, moi, 21.5, 57, -35.5, -90);
+		c.waitTicks(40);
 		c.takeScreenshot("cryptes-3-pont");
 		// Tomber dans la lave ramène au début de la salle.
-		aller(c, s, moi, 25.5, -25.5, 180);
+		aller(c, s, moi, 34.5, 54.5, -28.5, 180);
 		c.waitTicks(60);
-		verifier(c.computeOnClient(m -> m.player.getZ()) > 4000 - 14, "la lave du pont ne ramène pas");
-		aller(c, s, moi, 27.5, -20.5, -90);
+		verifier(c.computeOnClient(m -> m.player.getX()) < 26, "la lave du pont ne ramène pas");
+		aller(c, s, moi, 42.5, 57, -41.5, 180);
 		c.waitTicks(60);
-		aller(c, s, moi, 35.5, -20.5, -90);
+		aller(c, s, moi, 42.5, 51, -61.5, 180);
 		c.waitTicks(40);
 		c.takeScreenshot("cryptes-4-gelee");
 		// Perdre une vie : on reste dans la Crypte, soigné.
@@ -411,19 +490,22 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		verifier(c.computeOnClient(m -> m.level.dimension().identifier().toString()).equals("cabane:arenes") && c.computeOnClient(m -> m.player.getHealth()) > 15, "une chute fait sortir");
 		c.waitTicks(80);
 		tuer(c, srv); c.waitTicks(60);
-		aller(c, s, moi, 45.5, -39.5, 180);
+		aller(c, s, moi, 9.5, 45, -73.5, 90);
 		c.waitTicks(50);
 		c.takeScreenshot("cryptes-5-trone");
 		c.waitTicks(60);
-		tuer(c, srv); c.waitTicks(80);
+		// Il se relève une fois.
+		tuer(c, srv); c.waitTicks(120);
+		verifier(c.computeOnClient(m -> m.level.dimension().identifier().toString()).equals("cabane:arenes"), "le Seigneur ne se relève pas");
+		tuer(c, srv); c.waitTicks(100);
 		verifier(c.computeOnClient(m -> m.level.dimension().identifier().toString()).equals("minecraft:overworld"), "pas sorti des Cryptes");
 		verifier(compter(c, it("cabane:brut_ambrine")) >= 8 && compter(c, net.minecraft.world.item.Items.IRON_INGOT) == fer, "butin des Cryptes");
 	}
 
-	private static void tuer(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) { s.runCommand("execute in cabane:arenes positioned 20 66 3980 run kill @e[type=!player,distance=..120]"); }
+	private static void tuer(ClientGameTestContext c, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) { s.runCommand("execute in cabane:arenes positioned 20 56 3962 run kill @e[type=!player,distance=..120]"); }
 
-	private static void aller(ClientGameTestContext c, TestSingleplayerContext s, String moi, double x, double z, int yaw) {
-		s.getServer().runCommand("execute in cabane:arenes run tp " + moi + " " + x + " 65 " + (4000 + z) + " " + yaw + " 5");
+	private static void aller(ClientGameTestContext c, TestSingleplayerContext s, String moi, double x, double y, double z, int yaw) {
+		s.getServer().runCommand("execute in cabane:arenes run tp " + moi + " " + x + " " + y + " " + (4000 + z) + " " + yaw + " 5");
 		c.waitTicks(5);
 		s.getConnection().waitForChunksRender();
 	}
@@ -434,32 +516,32 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		c.waitTicks(100);
 		s.getConnection().waitForChunksRender();
 		c.takeScreenshot("spawn-arrivee");
-		double[] ile = c.computeOnClient(m -> new double[] {Math.floor(m.player.getX()), Math.floor(m.player.getY()) - 1, Math.floor(m.player.getZ()) - 7});
+		double[] ile = c.computeOnClient(m -> new double[] {Math.floor(m.player.getX()), Math.floor(m.player.getY()) - 1, Math.floor(m.player.getZ()) - 24});
 		int x = (int) ile[0], y = (int) ile[1], z = (int) ile[2];
 		if (y < 140) throw new AssertionError("pas sur l'île : " + y);
 		s.getServer().runCommand("effect clear " + moi);
 		s.getServer().runCommand("effect give " + moi + " instant_health 1 4");
 		c.waitTicks(5);
 		s.getServer().runCommand("damage " + moi + " 8 minecraft:player_attack");
-		s.getServer().runCommand("setblock " + (x + 8) + " " + (y + 1) + " " + z + " minecraft:stone");
-		s.getServer().runCommand("summon minecraft:tnt " + (x + 9) + " " + (y + 1) + " " + z + " {fuse:1}");
-		s.getServer().runCommand("summon minecraft:zombie " + (x + 12) + " " + (y + 1) + " " + z);
+		s.getServer().runCommand("setblock " + (x + 1) + " " + (y + 1) + " " + (z + 20) + " minecraft:stone");
+		s.getServer().runCommand("summon minecraft:tnt " + (x + 2) + " " + (y + 1) + " " + (z + 20) + " {fuse:1}");
+		s.getServer().runCommand("summon minecraft:zombie " + (x + 3) + " " + (y + 1) + " " + (z + 20));
 		s.getServer().runOnServer(m -> {
 			var p = m.getPlayerList().getPlayers().get(0);
-			p.gameMode.destroyBlock(new net.minecraft.core.BlockPos(x + 9, y, z));
+			p.gameMode.destroyBlock(new net.minecraft.core.BlockPos(x + 2, y, z + 20));
 		});
 		c.waitTicks(40);
 		s.getServer().runOnServer(m -> {
 			var l = m.overworld();
-			if (l.getBlockState(new net.minecraft.core.BlockPos(x + 9, y, z)).isAir()) throw new AssertionError("bloc du spawn cassé");
-			if (!l.getBlockState(new net.minecraft.core.BlockPos(x + 8, y + 1, z)).isAir()) throw new AssertionError("bloc posé au spawn");
+			if (l.getBlockState(new net.minecraft.core.BlockPos(x + 2, y, z + 20)).isAir()) throw new AssertionError("bloc du spawn cassé");
+			if (!l.getBlockState(new net.minecraft.core.BlockPos(x + 1, y + 1, z + 20)).isAir()) throw new AssertionError("bloc posé au spawn");
 			if (!l.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, m.getPlayerList().getPlayers().get(0).getBoundingBox().inflate(40)).isEmpty()) throw new AssertionError("monstre au spawn");
 		});
 		if (c.computeOnClient(m -> m.player.getHealth()) < 20) throw new AssertionError("blessé en zone sûre");
 		// Photos depuis les airs et devant chaque endroit.
 		s.getServer().runCommand("gamemode spectator " + moi);
-		int[][] vues = {{70, 45, 70, 0, 0, 0}, {-60, 30, 55, 0, 5, 0}, {18, 6, 7, 31, 3, 7}, {-16, 6, 10, -30, 3, 10}, {4, 8, 12, 4, 2, 31}, {8, 7, -14, 22, 6, -28}, {-14, 7, -10, -25, 7, -24}, {0, 5, -10, 0, 4, -25}};
-		String[] noms = {"ile-1", "ile-2", "boutique", "portails", "arene", "donjon", "boss", "cabane"};
+		int[][] vues = {{95, 60, 95, 0, 10, 0}, {-70, 40, 75, 0, 15, 0}, {6, 8, 60, -14, 0, 82}, {-12, -2, 73, -12, -2, 80}, {-60, 14, 22, -92, 8, 20}, {40, 8, 34, 64, -4, 56}, {22, 14, -50, 22, 12, -84}, {78, 8, 6, 80, 6, -24}, {-34, 30, -40, -62, 24, -62}};
+		String[] noms = {"ile-1", "ile-2", "marche", "rosalie", "portails", "arene", "cryptes", "boss", "chateau"};
 		for (int i = 0; i < noms.length; i++) {
 			int[] v = vues[i];
 			s.getServer().runCommand("tp " + moi + " " + (x + v[0]) + " " + (y + v[1]) + " " + (z + v[2]) + " facing " + (x + v[3]) + " " + (y + v[4]) + " " + (z + v[5]));
@@ -469,24 +551,24 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.takeScreenshot("spawn-" + noms[i]);
 		}
 		s.getServer().runCommand("gamemode survival " + moi);
-		// Entrer dans la boutique ouvre la boutique.
-		s.getServer().runCommand("tp " + moi + " " + (x + 31) + " " + (y + 1) + " " + (z + 6));
+		// S'approcher d'un portail ouvre sa page.
+		s.getServer().runCommand("tp " + moi + " " + (x - 90) + ".5 " + (y + 4) + " " + (z + 30) + ".5");
 		c.waitForScreen(EcranMenu.class);
 		c.setScreen(() -> null);
 		// Sauter de l'île ne blesse pas, et le socle ramène en haut.
-		s.getServer().runCommand("tp " + moi + " " + (x + 50) + " " + y + " " + z);
+		s.getServer().runCommand("tp " + moi + " " + (x + 45) + " " + y + " " + (z + 10));
 		c.waitTicks(200);
 		if (c.computeOnClient(m -> m.player.getHealth()) < 20) throw new AssertionError("blessé en sautant de l'île");
 		c.takeScreenshot("spawn-en-bas");
 		s.getServer().runOnServer(m -> {
-			var p = new net.minecraft.core.BlockPos.MutableBlockPos(x, y - 30, z);
+			var p = new net.minecraft.core.BlockPos.MutableBlockPos(x, y - 50, z);
 			while (m.overworld().getBlockState(p).isAir()) p.move(0, -1, 0);
 			m.getCommands().performPrefixedCommand(m.createCommandSourceStack(), "tp " + moi + " " + (x + .5) + " " + (p.getY() + 1) + " " + (z + .5));
 		});
 		c.waitTicks(60);
 		if (c.computeOnClient(m -> m.player.getY()) < y - 5) throw new AssertionError("le socle ne remonte pas");
 		// Dehors, on est de nouveau vulnérable.
-		s.getServer().runCommand("spreadplayers " + (x + 120) + " " + z + " 0 1 false " + moi);
+		s.getServer().runCommand("spreadplayers " + (x + 200) + " " + z + " 0 1 false " + moi);
 		c.waitTicks(40);
 		s.getServer().runCommand("damage " + moi + " 4 minecraft:generic");
 		c.waitTicks(10);

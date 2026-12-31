@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"equipment","key":{"A":"cabane:lingot_givrine","B":"minecraft:string","C":"cabane:plume_reine"},"pattern":[" AB","C B"," AB"],"result":{"id":"cabane:arc_blizzard","count":1}}

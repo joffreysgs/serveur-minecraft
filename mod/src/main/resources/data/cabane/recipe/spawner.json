@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","key":{"A":"cabane:lingot_ambrine","B":"minecraft:iron_bars","C":"cabane:cristal_araignee"},"pattern":["ABA","BCB","ABA"],"result":{"id":"cabane:spawner","count":1}}

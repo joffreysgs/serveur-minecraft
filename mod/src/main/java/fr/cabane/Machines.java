@@ -58,7 +58,7 @@ final class Machines {
 		return d != null && d.page.equals(page) && d.monde == p.level() && d.pos.closerToCenterThan(p.position(), 8) && d.monde.getBlockState(d.pos).getBlock() instanceof Bloc b && b.page.equals(page);
 	}
 
-	private static int compter(ServerPlayer p, Item it) {
+	static int compter(ServerPlayer p, Item it) {
 		int n = 0;
 		for (int i = 0; i < 36; i++) if (p.getInventory().getItem(i).is(it)) n += p.getInventory().getItem(i).getCount();
 		return n;
@@ -74,6 +74,13 @@ final class Machines {
 			n -= pris;
 		}
 		inv.setChanged();
+	}
+
+	/** Prend n objets, ou rien s'il n'y en a pas assez. */
+	static boolean retirer(ServerPlayer p, Item it, int n) {
+		if (compter(p, it) < n) return false;
+		prendre(p, it, n);
+		return true;
 	}
 
 	static void donner(ServerPlayer p, ItemStack s) {
@@ -131,21 +138,23 @@ final class Machines {
 		Materiaux.Metal m = metal(n);
 		if (m != null) {
 			int cout = Metiers.prixReparation(p, reparation(s, n));
-			if (cout > 0) option(p, l, "reparer", "Réparer entièrement", m, cout, null);
-			Materiaux.Metal haut = suivant(m);
-			if (haut != null && !n.equals("plastron_aile")) option(p, l, "ameliorer", "Passer en " + haut.id + ", enchantements gardés", haut, Metiers.prixAmelioration(p, haut.ordinal(), Materiaux.PRIX.get(piece(n))), id(Materiaux.objet(piece(n) + "_" + haut.id)));
+			if (cout > 0) option(p, l, "reparer", "Réparer entièrement", lingot(m), cout, null);
+			Materiaux.Metal haut = suivant(n, m);
+			if (haut != null) option(p, l, "ameliorer", "Passer en " + haut.id + ", enchantements gardés", lingot(haut), Metiers.prixAmelioration(p, Materiaux.PRIX.get(piece(n))), id(Materiaux.objet(piece(n) + "_" + haut.id)));
 		}
 		if (n.equals("plastron_astrium")) {
-			option(p, l, "ailer", "Ajouter tes élytres", Materiaux.Metal.ASTRIUM, Metiers.prixAmelioration(p, 3, LINGOTS_AILES), "cabane:plastron_aile");
+			option(p, l, "ailer", "Ajouter tes élytres", lingot(Materiaux.Metal.ASTRIUM), Metiers.prixAmelioration(p, LINGOTS_AILES), "cabane:plastron_aile");
 			if (elytres(p) < 0) { JsonObject x = l.get(l.size() - 1).getAsJsonObject(); x.addProperty("possible", false); x.addProperty("texte", "Ajouter des élytres (à avoir sur toi)"); }
 		}
-		if (n.equals("plastron_aile")) option(p, l, "separer", "Séparer le plastron et les élytres", Materiaux.Metal.ASTRIUM, 0, "cabane:plastron_astrium");
+		if (n.equals("plastron_aile")) option(p, l, "separer", "Séparer le plastron et les élytres", lingot(Materiaux.Metal.ASTRIUM), 0, "cabane:plastron_astrium");
+		String depuis = conversion(s);
+		if (depuis != null) option(p, l, "convertir", "Plaquer en " + metal(depuis).id + ", enchantements gardés", lingot(metal(depuis)), prixConversion(p, depuis), "cabane:" + depuis);
+		if (n.equals("stick_god") && s.isDamaged()) option(p, l, "recharger", "Recharger, " + Pouvoirs.USAGES_GOD + " utilisations", recharge(p), Metiers.grandRuniste(p) ? 4 : 1, null);
 		o.add("options", l);
 	}
 
-	private static void option(ServerPlayer p, JsonArray l, String action, String texte, Materiaux.Metal m, int cout, String donne) {
+	private static void option(ServerPlayer p, JsonArray l, String action, String texte, Item lingot, int cout, String donne) {
 		JsonObject x = new JsonObject();
-		Item lingot = Materiaux.objet("lingot_" + m.id);
 		x.addProperty("action", action);
 		x.addProperty("texte", texte);
 		x.addProperty("cout", cout);
@@ -156,15 +165,31 @@ final class Machines {
 		l.add(x);
 	}
 
+	private static Item lingot(Materiaux.Metal m) { return Materiaux.objet("lingot_" + m.id); }
+
+	private static Item recharge(ServerPlayer p) { return Materiaux.objet(Metiers.grandRuniste(p) ? "poussiere_etoile" : "ame_seigneur"); }
+
+	private static final Map<String, String> PLAQUE = Map.of("iron", "ambrine", "diamond", "givrine", "netherite", "braisite"), PIECES = Map.of("helmet", "casque", "chestplate", "plastron", "leggings", "jambieres", "boots", "bottes");
+
+	/** Notre pièce qui remplace cette pièce d'armure du jeu, ou null. */
+	private static String conversion(ItemStack s) {
+		String[] n = id(s.getItem()).replace("minecraft:", "").split("_");
+		return n.length == 2 && PLAQUE.containsKey(n[0]) && PIECES.containsKey(n[1]) ? PIECES.get(n[1]) + "_" + PLAQUE.get(n[0]) : null;
+	}
+
+	/** Moitié prix par rapport à l'établi, puisqu'on part d'une armure. */
+	private static int prixConversion(ServerPlayer p, String n) { return Metiers.prixAmelioration(p, (Materiaux.PRIX.get(piece(n)) + 1) / 2); }
+
 	private static String piece(String n) { return n.contains("_") ? n.substring(0, n.indexOf('_')) : ""; }
 
 	private static Materiaux.Metal metal(String n) {
 		if (n.equals("plastron_aile")) return Materiaux.Metal.ASTRIUM;
+		if (Materiaux.ARMES.containsKey(n)) return Materiaux.ARMES.get(n);
 		if (Materiaux.PRIX.containsKey(piece(n))) for (Materiaux.Metal m : Materiaux.Metal.values()) if (n.endsWith("_" + m.id)) return m;
 		return null;
 	}
 
-	private static Materiaux.Metal suivant(Materiaux.Metal m) { return m.ordinal() + 1 < Materiaux.Metal.values().length ? Materiaux.Metal.values()[m.ordinal() + 1] : null; }
+	private static Materiaux.Metal suivant(String n, Materiaux.Metal m) { return !Materiaux.ARMES.containsKey(n) && !n.equals("plastron_aile") && m.ordinal() + 1 < Materiaux.Metal.values().length ? Materiaux.Metal.values()[m.ordinal() + 1] : null; }
 
 	/** Un lingot par quart d'usure entamé. */
 	private static int reparation(ItemStack s, String n) { return s.isDamaged() ? (int) Math.ceil(s.getDamageValue() * 4.0 / s.getMaxDamage()) : 0; }
@@ -179,19 +204,34 @@ final class Machines {
 		ItemStack s = p.getMainHandItem();
 		String n = Materiaux.nom(s);
 		Materiaux.Metal m = metal(n);
-		if (m == null) return;
 		ItemStack neuf;
+		if (action.equals("convertir")) {
+			String vers = conversion(s);
+			if (vers == null || !payer(p, lingot(metal(vers)), prixConversion(p, vers))) return;
+			Economie.travailler(p, Metiers.FORGERON, 2 * Materiaux.PRIX.get(piece(vers)));
+			neuf = copie(s, vers);
+			neuf.setDamageValue(0);
+			finir(p, neuf);
+			return;
+		}
+		if (action.equals("recharger")) {
+			if (!n.equals("stick_god") || !s.isDamaged() || !payer(p, recharge(p), Metiers.grandRuniste(p) ? 4 : 1)) return;
+			s.setDamageValue(0);
+			finir(p, s);
+			return;
+		}
+		if (m == null) return;
 		switch (action) {
 			case "reparer" -> {
 				int cout = Metiers.prixReparation(p, reparation(s, n));
-				if (cout == 0 || !payer(p, m, cout)) return;
+				if (cout == 0 || !payer(p, lingot(m), cout)) return;
 				Economie.travailler(p, Metiers.FORGERON, 4 * cout);
 				s.setDamageValue(0);
 				neuf = s;
 			}
 			case "ameliorer" -> {
-				Materiaux.Metal haut = suivant(m);
-				if (haut == null || n.equals("plastron_aile") || !payer(p, haut, Metiers.prixAmelioration(p, haut.ordinal(), Materiaux.PRIX.get(piece(n))))) return;
+				Materiaux.Metal haut = suivant(n, m);
+				if (haut == null || !payer(p, lingot(haut), Metiers.prixAmelioration(p, Materiaux.PRIX.get(piece(n))))) return;
 				Economie.travailler(p, Metiers.FORGERON, Materiaux.PRIX.get(piece(n)) * (2 + 2 * haut.ordinal()));
 				neuf = copie(s, piece(n) + "_" + haut.id);
 				neuf.setDamageValue(0);
@@ -201,7 +241,7 @@ final class Machines {
 				if (!n.equals("plastron_astrium") || e < 0) return;
 				// Les élytres sont gardées dans le plastron, avec leurs enchantements, pour être rendues telles quelles.
 				String json = ItemStack.CODEC.encodeStart(Arene.ops(), p.getInventory().getItem(e)).getOrThrow().toString();
-				if (!payer(p, Materiaux.Metal.ASTRIUM, Metiers.prixAmelioration(p, 3, LINGOTS_AILES))) return;
+				if (!payer(p, lingot(Materiaux.Metal.ASTRIUM), Metiers.prixAmelioration(p, LINGOTS_AILES))) return;
 				p.getInventory().setItem(e, ItemStack.EMPTY);
 				neuf = copie(s, "plastron_aile");
 				CompoundTag t = new CompoundTag();
@@ -219,7 +259,11 @@ final class Machines {
 			}
 			default -> { return; }
 		}
-		if (!action.equals("separer")) Economie.fait(p, "forge");
+		if (action.equals("separer")) p.setItemInHand(InteractionHand.MAIN_HAND, neuf); else finir(p, neuf);
+	}
+
+	private static void finir(ServerPlayer p, ItemStack neuf) {
+		Economie.fait(p, "forge");
 		p.setItemInHand(InteractionHand.MAIN_HAND, neuf);
 		Outils.son(Outils.nom(p), "block.anvil.use");
 	}
@@ -230,10 +274,9 @@ final class Machines {
 		return neuf;
 	}
 
-	private static boolean payer(ServerPlayer p, Materiaux.Metal m, int n) {
-		Item lingot = Materiaux.objet("lingot_" + m.id);
-		if (compter(p, lingot) < n) { Outils.refuser(p, "Il te faut " + n + " lingots."); return false; }
-		prendre(p, lingot, n);
-		return true;
+	private static boolean payer(ServerPlayer p, Item prix, int n) {
+		if (retirer(p, prix, n)) return true;
+		Outils.refuser(p, "Il t'en manque : " + n + " demandés.");
+		return false;
 	}
 }

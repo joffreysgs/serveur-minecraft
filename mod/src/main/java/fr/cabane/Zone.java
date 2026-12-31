@@ -21,17 +21,11 @@ import net.minecraft.world.phys.AABB;
 
 /** L'île du spawn et la zone sûre autour : personne n'y est blessé, rien n'y est construit ni détruit. */
 public final class Zone {
-	static final int RAYON = 64;
+	static final int RAYON = 128;
 	private static final int COMBAT = 15_000;
-	/** Entrer dans un de ces endroits de l'île ouvre la page du menu qui va avec. */
-	private record Coin(String nom, String page, int x, int z, int r, int hauteur) {}
-	private static final Coin[] COINS = {
-		new Coin("Boutique", "boutique", 31, 7, 7, 7), new Coin("Lieux publics", "lieux", -28, 10, 4, 9), new Coin("Duels", "duels", 4, 31, 7, 8),
-		new Coin("Boss", "boss", -25, -23, 3, 7), new Coin("Quêtes et métiers", "quetes", 0, -25, 4, 7), new Coin("Cryptes", "cryptes", 22, -27, 5, 7)};
-
 	private static final Map<UUID, Long> combats = new HashMap<>();
 	private static final Map<UUID, Integer> faim = new HashMap<>();
-	private static final Map<UUID, Coin> visites = new HashMap<>();
+	private static final Map<UUID, Places.Place> visites = new HashMap<>();
 	private static final Set<UUID> batisseurs = new HashSet<>();
 	private static boolean travaux;
 
@@ -49,6 +43,9 @@ public final class Zone {
 	static boolean dedans(ServerPlayer p) { return dans(p.level(), p.getX(), p.getZ()); }
 
 	static boolean enCombat(ServerPlayer p) { return combats.getOrDefault(p.getUUID(), 0L) > System.currentTimeMillis(); }
+
+	/** Vrai là où aucun pouvoir ne doit marcher. */
+	static boolean sur(ServerPlayer p) { return abrite(p); }
 
 	private static boolean abrite(ServerPlayer p) { return dedans(p) && !enCombat(p); }
 
@@ -96,7 +93,7 @@ public final class Zone {
 		Donnees.Lieu c = centre();
 		ServerLevel l = Outils.serveur.overworld();
 		AABB tout = new AABB(c.x - RAYON, -64, c.z - RAYON, c.x + RAYON, 320, c.z + RAYON);
-		for (Mob m : l.getEntitiesOfClass(Mob.class, tout, m -> m instanceof Enemy && !m.hasCustomName() && dans(l, m.getX(), m.getZ()))) m.discard();
+		for (Mob m : l.getEntitiesOfClass(Mob.class, tout, m -> m instanceof Enemy && dans(l, m.getX(), m.getZ()))) m.discard();
 	}
 
 	private static void bandeau(ServerPlayer p, String s, String couleur) { Outils.run("title " + Outils.nom(p) + " actionbar " + Outils.json(s, couleur)); }
@@ -104,14 +101,26 @@ public final class Zone {
 	private static void visiter(ServerPlayer p) {
 		Donnees.Lieu c = centre();
 		// Sous l'île, le socle posé au sol ramène en haut.
-		if (p.getY() < c.y - 30) {
+		if (p.getY() < c.y - 60) {
 			if (Math.abs(p.getX() - c.x) < 1.5 && Math.abs(p.getZ() - c.z) < 1.5 && p.onGround()) Lieux.lieu(p, "spawn");
 			return;
 		}
-		Coin ici = null;
-		for (Coin k : COINS) if (Math.hypot(p.getX() - c.x - k.x, p.getZ() - c.z - k.z) <= k.r && p.getY() >= c.y - 1 && p.getY() < c.y + 5) ici = k;
-		Coin avant = ici == null ? visites.remove(p.getUUID()) : visites.put(p.getUUID(), ici);
-		if (ici != null && ici != avant && !batisseurs.contains(p.getUUID())) Actions.ouvrir(p, ici.page);
+		Places.Place ici = null;
+		for (Places.Place k : Places.COINS) if (Math.hypot(p.getX() - c.x - k.x(), p.getZ() - c.z - k.z()) <= k.a() && Math.abs(p.getY() - c.y - k.y()) < 6) ici = k;
+		Places.Place avant = ici == null ? visites.remove(p.getUUID()) : visites.put(p.getUUID(), ici);
+		if (ici != null && ici != avant && !batisseurs.contains(p.getUUID())) Actions.ouvrir(p, ici.page());
+	}
+
+	/** Loin du spawn, à la surface, au hasard : chacun commence sa base où il veut. */
+	static void aventure(ServerPlayer p) {
+		if (!Lieux.libre(p, true)) return;
+		if (enCombat(p)) { Outils.refuser(p, "Tu es en plein combat."); return; }
+		Donnees.Lieu c = centre();
+		Donnees.de(p).retour = Outils.ici(p);
+		double a = p.getRandom().nextDouble() * Math.PI * 2, d = 600 + p.getRandom().nextInt(2400);
+		int x = (int) ((c == null ? 0 : c.x) + Math.cos(a) * d), z = (int) ((c == null ? 0 : c.z) + Math.sin(a) * d);
+		Outils.run("execute in minecraft:overworld run spreadplayers " + x + " " + z + " 0 96 false " + Outils.nom(p));
+		Outils.titre(Outils.nom(p), "À toi de jouer", "/spawn pour revenir, /sethome pour marquer ta base", "#e59a2f");
 	}
 
 	static void depart(ServerPlayer p) { batisseurs.remove(p.getUUID()); faim.remove(p.getUUID()); visites.remove(p.getUUID()); }
@@ -146,13 +155,13 @@ public final class Zone {
 		long t = System.currentTimeMillis();
 		ServerLevel l = Outils.serveur.overworld();
 		int haut = l.getSeaLevel();
-		for (int x = (cx - 52) >> 4; x <= (cx + 52) >> 4; x++) for (int z = (cz - 52) >> 4; z <= (cz + 52) >> 4; z++) l.getChunk(x, z);
-		for (int x = -50; x <= 50; x += 2) for (int z = -50; z <= 50; z += 2) haut = Math.max(haut, l.getHeight(Heightmap.Types.WORLD_SURFACE, cx + x, cz + z));
-		int cy = Math.min(290, Math.max(150, haut + 45));
+		for (int x = (cx - 120) >> 4; x <= (cx + 120) >> 4; x++) for (int z = (cz - 110) >> 4; z <= (cz + 110) >> 4; z++) l.getChunk(x, z);
+		for (int x = -118; x <= 112; x += 3) for (int z = -108; z <= 106; z += 3) haut = Math.max(haut, l.getHeight(Heightmap.Types.WORLD_SURFACE, cx + x, cz + z));
+		int cy = Math.min(245, Math.max(165, haut + 50));
 		travaux = true;
-		try { Construction.poser(l, "ile", cx, cy, cz); } finally { travaux = false; }
+		try { Construction.poser(l, "archipel", cx, cy, cz); } finally { travaux = false; }
 		int sol = l.getSeaLevel();
-		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sol = Math.max(sol, solSous(l, cx + x, cy - 30, cz + z));
+		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) sol = Math.max(sol, solSous(l, cx + x, cy - 45, cz + z));
 		String ici = "execute in minecraft:overworld run ";
 		travaux = true;
 		Outils.run(ici + "fill " + (cx - 2) + " " + sol + " " + (cz - 2) + " " + (cx + 2) + " " + sol + " " + (cz + 2) + " minecraft:stone_bricks");
@@ -164,16 +173,25 @@ public final class Zone {
 		ile.dim = "minecraft:overworld";
 		ile.x = cx + .5; ile.y = cy; ile.z = cz + .5;
 		Donnees.tout.ile = ile;
-		Donnees.Lieu arrivee = new Donnees.Lieu();
-		arrivee.dim = ile.dim;
-		arrivee.x = ile.x; arrivee.y = cy + 1; arrivee.z = ile.z + 7; arrivee.yaw = 180;
-		Donnees.tout.lieux.put("spawn", arrivee);
+		lieu("spawn", Places.ARRIVEE);
+		for (Places.Place k : Places.LIEUX) lieu(k.nom(), k);
 		Donnees.sauver();
-		Outils.run(ici + "setworldspawn " + cx + " " + (cy + 1) + " " + (cz + 7));
+		Outils.run(ici + "setworldspawn " + (cx + Places.ARRIVEE.x()) + " " + (cy + Places.ARRIVEE.y()) + " " + (cz + Places.ARRIVEE.z()));
 		Outils.run("gamerule minecraft:respawn_radius 0");
-		for (Coin k : COINS) etiquette(k.nom, cx + k.x, cy + k.hauteur, cz + k.z);
+		for (Places.Place k : Places.COINS) etiquette(k.nom(), cx + k.x(), cy + k.y() + 7, cz + k.z());
+		for (Places.Place k : Places.PNJ) {
+			String[] n = k.nom().split("/");
+			Outils.run(ici + "summon cabane:" + n[0] + " " + (cx + k.x()) + ".5 " + (cy + k.y()) + " " + (cz + k.z()) + ".5 {PersistenceRequired:1b,Rotation:[" + k.a() + "f,0f],Tags:[\"cabane_pnj\",\"page_" + k.page() + "\"],CustomNameVisible:1b,CustomName:" + Outils.json(n[1], "#ffcf70") + "}");
+		}
 		etiquette("Remonter au spawn", cx, sol + 3, cz);
 		Cabane.LOG.info("Île du spawn construite en {} {} {}, socle à {}, en {} ms", cx, cy, cz, sol, System.currentTimeMillis() - t);
+	}
+
+	private static void lieu(String nom, Places.Place k) {
+		Donnees.Lieu l = new Donnees.Lieu(), c = centre();
+		l.dim = c.dim;
+		l.x = c.x + k.x(); l.y = c.y + k.y(); l.z = c.z + k.z(); l.yaw = k.a();
+		Donnees.tout.lieux.put(nom, l);
 	}
 
 	private static int solSous(ServerLevel l, int x, int y, int z) {
@@ -183,7 +201,7 @@ public final class Zone {
 	}
 
 	private static void etiquette(String s, int x, int y, int z) {
-		Outils.run("execute in minecraft:overworld run summon minecraft:text_display " + (x + .5) + " " + y + " " + (z + .5) + " {Tags:[\"cabane_texte\"],billboard:\"center\",background:-869328872,text:" + Outils.json(" " + s + " ", "#f2b84b")
+		Outils.run("execute in minecraft:overworld run summon minecraft:text_display " + (x + .5) + " " + y + " " + (z + .5) + " {Tags:[\"cabane_texte\"],billboard:\"center\",background:-869328872,text:" + Outils.json(" " + s + " ", "#ffb84a")
 			+ ",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f]}}");
 	}
 }

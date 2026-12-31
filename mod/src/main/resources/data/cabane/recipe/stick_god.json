@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"equipment","key":{"A":"cabane:stick_vitesse","B":"cabane:stick_force","C":"cabane:stick_saut","D":"cabane:stick_soin","E":"cabane:ame_seigneur","F":"cabane:stick_resistance","G":"cabane:stick_ombre","H":"cabane:stick_gel","I":"cabane:stick_elan"},"pattern":["ABC","DEF","GHI"],"result":{"id":"cabane:stick_god","count":1}}

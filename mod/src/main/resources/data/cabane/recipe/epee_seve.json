@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"equipment","key":{"A":"cabane:lingot_ambrine","B":"cabane:seve","C":"minecraft:leather","D":"minecraft:stick"},"pattern":[" AB","BA ","CDC"],"result":{"id":"cabane:epee_seve","count":1}}

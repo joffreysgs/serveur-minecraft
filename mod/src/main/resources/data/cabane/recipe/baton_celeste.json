@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"equipment","key":{"A":"cabane:poussiere_etoile","B":"cabane:lingot_astrium","C":"minecraft:ender_pearl","D":"cabane:flamme_spectre","E":"cabane:manche_runique"},"pattern":["ABA","CDC"," E "],"result":{"id":"cabane:baton_celeste","count":1}}

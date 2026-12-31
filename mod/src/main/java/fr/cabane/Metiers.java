@@ -28,19 +28,22 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Ce que débloquent les métiers aux niveaux 5, 10, 15 et 20, et le minage de filon, ouvert à tous. */
 public final class Metiers {
-	static final int MINEUR = 0, BUCHERON = 1, FERMIER = 2, CHASSEUR = 3, FORGERON = 4;
+	static final int MINEUR = 0, BUCHERON = 1, FERMIER = 2, CHASSEUR = 3, FORGERON = 4, RUNISTE = 5;
 
 	/** Pour chaque métier, quatre fois : titre, explication. */
 	private static final String[][] BONUS = {
-		{"Broyeur", "Deux lingots par minerai brut", "Marteau", "Le marteau casse 3 x 3", "Veine de braisite", "Une fois sur deux, braisite en double", "Veine d'astrium", "Une fois sur deux, astrium en double"},
-		{"Abattage", "À la hache, l'arbre tombe d'un coup", "Bonne coupe", "Une bûche de plus, une fois sur quatre", "Pépinière", "Tes pousses grandissent en un instant", "Forestier", "L'arbre abattu se replante seul"},
-		{"Replantage", "Clic droit : récolte et replante", "Grande récolte", "Le clic droit récolte 3 x 3", "Cuisine", "Manger te soigne pendant 5 secondes", "Moisson", "Avec une houe, récolte 7 x 7"},
-		{"Œil du chasseur", "Le monstre touché se voit à travers les murs", "Primes", "Une pièce de plus par monstre", "Trophées", "Parfois, la tête du monstre", "Pilleur", "Métal en double aux Cryptes"},
-		{"Bon marché", "Réparer coûte deux fois moins", "Maître de la givrine", "Améliorer en givrine : un quart moins cher", "Maître de la braisite", "Améliorer en braisite : un quart moins cher", "Maître de l'astrium", "Astrium et plastron ailé : un quart moins cher"}};
+		{"Broyeur", "Deux lingots par minerai brut", "Marteau", "Le marteau casse 3 x 3", "Foreuse rapide", "Ta foreuse sort deux minerais à la fois", "Veine riche", "Braisite et astrium en double, une fois sur deux"},
+		{"Abattage", "À la hache, l'arbre tombe d'un coup", "Saignée", "Une souche donne 4 sèves au lieu de 2", "Pépinière", "Tes pousses grandissent en un instant", "Forestier", "L'arbre abattu se replante seul"},
+		{"Replantage", "Clic droit : récolte et replante", "Main verte", "Canne à sucre et pastèques en double", "Cuisine", "Manger te soigne, mais pas en combat", "Moisson", "Avec une houe, récolte 7 x 7"},
+		{"Œil du chasseur", "Le monstre touché se voit à travers les murs", "Chasseur d'âmes", "30 monstres au lieu de 50 pour une lanterne", "Dépeceur", "Le butin des Cryptes tombe plus souvent", "Pilleur", "Un boss donne parfois son matériau en double"},
+		{"Bon marché", "Réparer coûte deux fois moins", "Trempe", "Les armes que tu fabriques sont Solidité III", "Maître des métaux", "Améliorer coûte un quart de moins", "Chef-d'œuvre", "Ton nom gravé sur les armes que tu fabriques"},
+		{"Main sûre", "Un craft donne 3 manches au lieu de 2", "Gardien d'âmes", "4 spawners au lieu de 3", "Veilleur", "L'attrape-étoiles donne 2 poussières par nuit", "Grand runiste", "Le GOD se recharge avec 4 poussières d'étoile"}};
 	private static final String[][] RAPPORTE = {
 		{"Charbon, cuivre", "+2 xp", "Fer, or, redstone, ambrine", "+4 xp", "Diamant, émeraude, givrine", "+12 xp", "Braisite, astrium", "+20 xp"},
-		{"Une bûche", "+1 xp"}, {"Un plant mûr", "+1 xp"}, {"Un monstre", "+3 xp", "En plus, par monstre", "1 pièce"},
-		{"Améliorer une pièce", "+4 à 64 xp", "Un lingot de réparation", "+4 xp", "Quatre minerais broyés", "+1 xp"}};
+		{"Une bûche", "+1 xp", "Une sève ancienne", "+5 xp", "Une pousse ancienne plantée", "+10 xp"}, {"Un plant mûr", "+1 xp", "Canne à sucre, pastèque", "+1 xp"},
+		{"Un monstre", "+3 xp", "Un monstre des Cryptes", "+6 xp", "Une âme capturée", "+40 xp", "Un boss vaincu", "+100 xp"},
+		{"Quatre minerais broyés", "+1 xp", "Un lingot de réparation", "+4 xp", "Une pièce améliorée", "+4 à 64 xp", "Une arme fabriquée", "+40 xp"},
+		{"Un manche runique", "+10 xp", "Une étoile filante", "+30 xp", "Un stick", "+40 xp", "Une âme posée", "+40 xp"}};
 
 	private static final int FILON = 32, ARBRE = 160;
 	private static final Random hasard = new Random();
@@ -58,12 +61,35 @@ public final class Metiers {
 
 	static boolean marteau(ServerPlayer p) { return a(p, MINEUR, 10); }
 
-	static boolean pilleur(ServerPlayer p) { return a(p, CHASSEUR, 20); }
+	static boolean pilleur(ServerPlayer p) { return a(p, CHASSEUR, 20) && hasard.nextInt(4) == 0; }
+
+	static boolean depeceur(ServerPlayer p) { return a(p, CHASSEUR, 15); }
+
+	static boolean chasseurAmes(ServerPlayer p) { return a(p, CHASSEUR, 10); }
+
+	static boolean saignee(ServerPlayer p) { return a(p, BUCHERON, 10); }
+
+	static boolean gardienAmes(ServerPlayer p) { return a(p, RUNISTE, 10); }
+
+	static boolean grandRuniste(ServerPlayer p) { return a(p, RUNISTE, 20); }
+
+	/** Un de nos objets vient d'être fabriqué. */
+	static void fabrique(ServerPlayer p, ItemStack s) {
+		String n = Materiaux.nom(s);
+		if (n.equals("manche_runique")) {
+			Economie.travailler(p, RUNISTE, 5 * s.getCount());
+			if (a(p, RUNISTE, 5)) Machines.donner(p, new ItemStack(s.getItem(), Math.max(1, s.getCount() / 2)));
+		} else if (n.startsWith("stick_")) Economie.travailler(p, RUNISTE, 40);
+		else if (Materiaux.ARMES.containsKey(n)) {
+			Economie.travailler(p, FORGERON, 40);
+			if (a(p, FORGERON, 10)) p.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING).ifPresent(e -> s.enchant(e, 3));
+			if (a(p, FORGERON, 20)) s.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(Outils.texte("Forgé par " + Outils.nom(p), "#ffcf70"))));
+		}
+	}
 
 	static int prixReparation(ServerPlayer p, int lingots) { return a(p, FORGERON, 5) ? (lingots + 1) / 2 : lingots; }
 
-	/** metal : 1 givrine, 2 braisite, 3 astrium. */
-	static int prixAmelioration(ServerPlayer p, int metal, int lingots) { return metal > 0 && a(p, FORGERON, 5 + 5 * metal) ? (int) Math.ceil(lingots * .75) : lingots; }
+	static int prixAmelioration(ServerPlayer p, int lingots) { return a(p, FORGERON, 15) ? (int) Math.ceil(lingots * .75) : lingots; }
 
 	static String message(int metier, int niveau) {
 		if (niveau % 5 != 0 || niveau > 20) return "";
@@ -100,16 +126,19 @@ public final class Metiers {
 		ItemStack outil = p.getMainHandItem();
 		if (naturel && !p.isCreative()) {
 			String n = nom(e);
-			boolean double_ = n.equals("minerai_braisite") && a(p, MINEUR, 15) || n.equals("minerai_astrium") && a(p, MINEUR, 20);
+			boolean double_ = (n.equals("minerai_braisite") || n.equals("minerai_astrium")) && a(p, MINEUR, 20);
 			if (double_ && hasard.nextBoolean() && outil.isCorrectToolForDrops(e)) Block.popResource(l, pos, new ItemStack(Materiaux.objet("brut_" + n.substring(8))));
-			if (e.is(BlockTags.LOGS) && a(p, BUCHERON, 10) && hasard.nextInt(4) == 0) Block.popResource(l, pos, new ItemStack(e.getBlock()));
+			if (n.equals("sugar_cane") || n.equals("melon")) {
+				Economie.travailler(p, FERMIER, 1);
+				if (a(p, FERMIER, 10)) Block.popResource(l, pos, n.equals("melon") ? new ItemStack(net.minecraft.world.item.Items.MELON_SLICE, 4) : new ItemStack(e.getBlock()));
+			}
 		}
 		if (enCours || p.isCreative()) return;
 		if (minerai(e) && p.isShiftKeyDown() && outil.isCorrectToolForDrops(e)) {
 			// L'ardoise et la pierre portent le même minerai.
 			String sorte = nom(e).replace("deepslate_", "").replace("_profond", "");
 			casserTout(p, voisins(l, pos, FILON - 1, b -> nom(b).replace("deepslate_", "").replace("_profond", "").equals(sorte)), outil);
-		} else if (e.is(BlockTags.LOGS) && !p.isShiftKeyDown() && outil.is(ItemTags.AXES) && a(p, BUCHERON, 5)) abattre(p, l, pos, e, outil);
+		} else if (e.is(BlockTags.LOGS) && !p.isShiftKeyDown() && outil.is(ItemTags.AXES) && (a(p, BUCHERON, 5) || Materiaux.nom(outil).equals("hache_magma"))) abattre(p, l, pos, e, outil);
 	}
 
 	private interface Garde { boolean ok(BlockState b); }
@@ -182,7 +211,7 @@ public final class Metiers {
 	static boolean recolter(ServerPlayer p, BlockPos pos) {
 		ServerLevel l = p.level();
 		if (p.isShiftKeyDown() || p.isSpectator() || !(l.getBlockState(pos).getBlock() instanceof CropBlock c) || !c.isMaxAge(l.getBlockState(pos)) || !a(p, FERMIER, 5)) return false;
-		int r = a(p, FERMIER, 20) && p.getMainHandItem().is(ItemTags.HOES) ? 3 : a(p, FERMIER, 10) ? 1 : 0;
+		int r = a(p, FERMIER, 20) && p.getMainHandItem().is(ItemTags.HOES) ? 3 : 0;
 		boolean fait = false;
 		enCours = true;
 		try {
@@ -198,7 +227,7 @@ public final class Metiers {
 	}
 
 	public static void mange(LivingEntity e, ItemStack s) {
-		if (e instanceof ServerPlayer p && s.has(DataComponents.FOOD) && a(p, FERMIER, 15)) Outils.run("effect give " + Outils.nom(p) + " minecraft:regeneration 5 1");
+		if (e instanceof ServerPlayer p && s.has(DataComponents.FOOD) && a(p, FERMIER, 15) && !Zone.enCombat(p) && !Duels.occupe(p)) Outils.run("effect give " + Outils.nom(p) + " minecraft:regeneration 5 1");
 	}
 
 	private static final Map<UUID, Long> marques = new HashMap<>();
@@ -210,12 +239,5 @@ public final class Metiers {
 		if (marques.size() > 200) marques.clear();
 		marques.put(cible.getUUID(), t + 4000);
 		Outils.run("effect give " + cible.getUUID() + " minecraft:glowing 6 0 true");
-	}
-
-	private static final Map<String, String> TETES = Map.of("zombie", "zombie_head", "skeleton", "skeleton_skull", "creeper", "creeper_head", "piglin", "piglin_head", "wither_skeleton", "wither_skeleton_skull");
-
-	static void tue(ServerPlayer p, LivingEntity e, String nom) {
-		if (a(p, CHASSEUR, 10)) Economie.gagner(p, 1);
-		if (a(p, CHASSEUR, 15) && TETES.containsKey(nom) && hasard.nextInt(40) == 0) Machines.donner(p, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(TETES.get(nom)))));
 	}
 }

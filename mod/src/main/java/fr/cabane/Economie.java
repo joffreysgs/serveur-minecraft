@@ -28,10 +28,10 @@ final class Economie {
 		new Article("wheat", "Blé", 0, 2), new Article("carrot", "Carotte", 0, 1), new Article("potato", "Patate", 0, 1),
 		new Article("leather", "Cuir", 0, 4), new Article("string", "Ficelle", 0, 2), new Article("bone", "Os", 0, 2),
 		new Article("gunpowder", "Poudre à canon", 25, 4), new Article("ender_pearl", "Perle de l'Ender", 70, 10), new Article("experience_bottle", "Fiole d'expérience", 30, 0),
-		new Article("name_tag", "Étiquette", 120, 0), new Article("saddle", "Selle", 150, 0), new Article("spyglass", "Longue-vue", 80, 0));
+		new Article("name_tag", "Étiquette", 120, 0), new Article("saddle", "Selle", 150, 0), new Article("spyglass", "Longue-vue", 80, 0), new Article("slime_ball", "Boule de slime", 30, 3), new Article("glass_bottle", "Fiole vide", 5, 0));
 	static final int PLAFOND_VENTES = 2000; // par jour, sinon une ferme automatique rend les pièces inutiles
 
-	static final String[] METIERS = {"Mineur", "Bûcheron", "Fermier", "Chasseur", "Forgeron"};
+	static final String[] METIERS = {"Mineur", "Bûcheron", "Fermier", "Chasseur", "Forgeron", "Runiste"};
 
 	record Quete(String fait, String texte, int cible, int gain) {}
 
@@ -43,7 +43,7 @@ final class Economie {
 
 	static final int NIVEAU_MAX = 20;
 	/** Exigence par métier, réglée pour viser environ 25 h jusqu'au niveau 20 (estimations : 900, 1 500, 2 500 et 450 xp par heure). */
-	private static final int[] EXIGENCE = {55, 95, 155, 30, 8};
+	private static final int[] EXIGENCE = {55, 95, 155, 30, 8, 8};
 
 	static int niveau(int metier, int xp) { return Math.min(NIVEAU_MAX, (int) Math.sqrt(xp / (double) EXIGENCE[metier])); }
 
@@ -97,6 +97,20 @@ final class Economie {
 				Outils.son(Outils.nom(p), "entity.experience_orb.pickup");
 			}
 		}
+	}
+
+	/** La première quête du jour encore à finir, pour l'écran de jeu, ou null. */
+	static JsonObject queteEnCours(ServerPlayer p) {
+		Donnees.Joueur j = aujourdhui(p);
+		List<Quete> q = quetes(p.getUUID());
+		for (int i = 0; i < 3; i++) if (j.progres[i] < q.get(i).cible) {
+			JsonObject o = new JsonObject();
+			o.addProperty("texte", q.get(i).texte);
+			o.addProperty("fait", j.progres[i]);
+			o.addProperty("cible", q.get(i).cible);
+			return o;
+		}
+		return null;
 	}
 
 	static void recevoirQuete(ServerPlayer p, int i) {
@@ -175,6 +189,22 @@ final class Economie {
 		gagner(p, gain);
 		Outils.dire(p, n + " x " + a.nom + " vendus pour " + Outils.nombre(gain) + " pièces.");
 		Outils.son(Outils.nom(p), "entity.villager.yes");
+	}
+
+	/** Ce que Rosalie accepte de troquer, trois contre un. Jamais les matériaux des boss. */
+	static final List<String> TROC = List.of("seve", "os_calcine", "poussiere_etoile", "cristal_araignee", "flamme_spectre", "plaque_garde");
+
+	static void troquer(ServerPlayer p, String donne, String recoit) {
+		if (donne.equals(recoit) || !TROC.contains(donne) || !TROC.contains(recoit)) return;
+		if (!Machines.retirer(p, Materiaux.objet(donne), 3)) { Outils.refuser(p, "Il t'en faut 3."); return; }
+		Machines.donner(p, new ItemStack(Materiaux.objet(recoit)));
+		Outils.son(Outils.nom(p), "entity.villager.yes");
+	}
+
+	static JsonArray troc(ServerPlayer p) {
+		JsonArray l = new JsonArray();
+		for (String t : TROC) { JsonObject o = new JsonObject(); o.addProperty("id", t); o.addProperty("ai", Machines.compter(p, Materiaux.objet(t))); l.add(o); }
+		return l;
 	}
 
 	static JsonArray boutique(ServerPlayer p) {

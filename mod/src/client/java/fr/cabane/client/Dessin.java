@@ -11,10 +11,10 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
-/** Palette et formes de la Cabane. */
+/** Palette et formes de Hautebrume : nuit, pierre, ambre, fleur et brume. */
 final class Dessin {
-	static final int NUIT = 0xFF2B2119, BOIS = 0xFF3A2C20, CLAIR = 0xFF4D3A2A, SURVOL = 0xFF6B5238, MOUSSE = 0xFF5D8A3A, VERT = 0xFF8FC255, AMBRE = 0xFFF2B84B, OCRE = 0xFFB97A1F,
-		ROUGE = 0xFFB23F2A, VIF = 0xFFD5573F, CREME = 0xFFF6EAD2, SABLE = 0xFFD9C6A3, GIVRE = 0xFF6FC3D8, ENCRE = 0xFF23190F;
+	static final int NUIT = 0xFF1D2333, BOIS = 0xFF2A3249, CLAIR = 0xFF3D4867, SURVOL = 0xFF5B6A92, MOUSSE = 0xFF4F9A4A, VERT = 0xFFA6E06A, AMBRE = 0xFFE59A2F, OCRE = 0xFFB06A1E,
+		ROUGE = 0xFFB23F3A, VIF = 0xFFE0564A, CREME = 0xFFF2F5FC, SABLE = 0xFFB9C3DC, GIVRE = 0xFF8FE8FF, FLEUR = 0xFFEEA6C8, ETEINT = 0xFF232A3D, ENCRE = 0xFF1A1620;
 	private static final FontDescription POLICE = new FontDescription.Resource(Identifier.fromNamespaceAndPath("cabane", "jersey"));
 
 	static int hex(String s) { return 0xFF000000 | Integer.parseInt(s.substring(1), 16); }
