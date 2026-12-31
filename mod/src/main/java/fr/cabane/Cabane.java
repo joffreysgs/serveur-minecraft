@@ -29,6 +29,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -184,8 +185,11 @@ public final class Cabane implements ModInitializer {
 	}
 
 	private static RequiredArgumentBuilder<CommandSourceStack, String> mot(String nom, Function<CommandContext<CommandSourceStack>, Collection<String>> idees, Effet e) {
-		SuggestionProvider<CommandSourceStack> s = (c, b) -> SuggestionContext.suggest(idees.apply(c), b);
-		return Commands.argument(nom, StringArgument.word()).suggests(s).executes(c -> { e.faire(c.getSource().getPlayerOrException(), StringArgument.getString(c, nom)); return 1; });
+		return Commands.argument(nom, StringArgument.word()).suggests(idees(idees)).executes(c -> { e.faire(c.getSource().getPlayerOrException(), StringArgument.getString(c, nom)); return 1; });
+	}
+
+	private static SuggestionProvider<CommandSourceStack> idees(Function<CommandContext<CommandSourceStack>, Collection<String>> f) {
+		return SuggestionProviders.serverOnly((serveur, c, b) -> SuggestionContext.suggest(f.apply(c), b));
 	}
 
 	private static Collection<String> joueurs(CommandContext<CommandSourceStack> c) { return Outils.serveur.getPlayerList().getPlayers().stream().map(Outils::nom).toList(); }
@@ -215,7 +219,7 @@ public final class Cabane implements ModInitializer {
 			.then(seule("accepter", (p, m) -> Duels.repondre(p, true))).then(seule("refuser", (p, m) -> Duels.repondre(p, false)))
 			.then(seule("file", (p, m) -> Duels.file(p, "chevalier")))
 			.then(mot("pseudo", Cabane::joueurs, (p, m) -> Duels.defier(p, m, "chevalier", 0))));
-		d.register(Commands.literal("payer").then(Commands.argument("pseudo", StringArgument.word()).suggests((c, b) -> SuggestionContext.suggest(joueurs(c), b))
+		d.register(Commands.literal("payer").then(Commands.argument("pseudo", StringArgument.word()).suggests(idees(Cabane::joueurs))
 			.then(Commands.argument("pieces", IntegerArgument.integer(1)).executes(c -> {
 				ServerPlayer p = c.getSource().getPlayerOrException(), r = Outils.enLigne(StringArgument.getString(c, "pseudo"));
 				int n = IntegerArgument.getInteger(c, "pieces");
@@ -235,8 +239,8 @@ public final class Cabane implements ModInitializer {
 		d.register(Commands.literal("delwarp").requires(Cabane::admin).then(mot("nom", Cabane::lieux, (p, m) -> { Donnees.tout.lieux.remove(m); Outils.dire(p, "Lieu " + m + " supprimé."); })));
 		// Utilisable depuis la fenêtre du serveur ; seul un opérateur ou un fondateur change les grades.
 		d.register(Commands.literal("grade").requires(s -> Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS).test(s) || s.getPlayer() != null && Donnees.de(s.getPlayer()).grade == Grade.FONDATEUR)
-			.then(Commands.argument("pseudo", StringArgument.word()).suggests((c, b) -> SuggestionContext.suggest(joueurs(c), b))
-				.then(Commands.argument("grade", StringArgument.word()).suggests((c, b) -> SuggestionContext.suggest(List.of("fondateur", "admin", "modo", "batisseur", "habitue", "joueur"), b)).executes(c -> {
+			.then(Commands.argument("pseudo", StringArgument.word()).suggests(idees(Cabane::joueurs))
+				.then(Commands.argument("grade", StringArgument.word()).suggests(idees(c -> List.of("fondateur", "admin", "modo", "batisseur", "habitue", "joueur"))).executes(c -> {
 					Grade g = Grade.lire(StringArgument.getString(c, "grade"));
 					String nom = StringArgument.getString(c, "pseudo");
 					boolean ok = g != null && Moderation.grader(nom, g);

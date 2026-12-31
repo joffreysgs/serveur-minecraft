@@ -21,7 +21,7 @@ serveur)
 cd ..; mkdir -p /tmp/srv serveur/launchers; cp /tmp/jar/cabane-1.0.0.jar pack/cabane.jar; : > serveur/launchers/launcher.exe; : > serveur/launchers/launcher-mac
 go build -o /tmp/srv/Serveur ./serveur || exit 1
 C="$PWD/mod/commandes.txt"; D="$PWD/rapport"; cd /tmp/srv; : > sortie.txt
-{ printf 'La Cabane\nTesteur\noui\n'; for i in $(seq 150); do sleep 2; grep -q 'Serveur pr' sortie.txt && break; done
+{ printf 'La Cabane\nTesteur\noui\n'; for i in $(seq 150); do sleep 2; grep -q 'Serveur pr' sortie.txt && break; grep -q 'proceed with server load\|crash report' sortie.txt && pkill java; pgrep java > /dev/null || [ $i -lt 40 ] || break; done
   sleep 5; while IFS= read -r l; do printf '%s\n' "$l"; sleep 1.5; done < "$C"; sleep 5; echo stop; sleep 20; echo; } | timeout 480 ./Serveur > sortie.txt 2>&1
 R=$?; echo "code $R" >> sortie.txt; tail -c 90000 sortie.txt > "$D/serveur.txt"; cp world/cabane.json "$D/" 2>/dev/null; cp -r crash-reports "$D/" 2>/dev/null
 grep -q 'Serveur pr' sortie.txt && ! grep -qE 'Exception|Encountered an unexpected|Unknown or incomplete' sortie.txt && [ $R = 0 ];;
