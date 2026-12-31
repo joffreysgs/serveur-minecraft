@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -23,7 +24,8 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.minecraft.commands.CommandPermissionLevels;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
@@ -33,6 +35,7 @@ import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
@@ -234,12 +237,12 @@ public final class Cabane implements ModInitializer {
 				}
 				return 1;
 			}))));
-		d.register(Commands.literal("ff").requires(s -> s.getPlayer() != null && Donnees.tout != null && Outils.serveur != null && Moderation.modere(s.getPlayer()))
+		d.register(Commands.literal("ff").requires(si(c -> joueur(c) != null && Moderation.modere(joueur(c))))
 			.then(mot("pseudo", c -> Donnees.tout.joueurs.values().stream().map(j -> j.nom).toList(), Moderation::ouvrir)));
-		d.register(Commands.literal("setwarp").requires(Cabane::admin).then(mot("nom", Cabane::lieux, Lieux::poserLieu)));
-		d.register(Commands.literal("delwarp").requires(Cabane::admin).then(mot("nom", Cabane::lieux, (p, m) -> { Donnees.tout.lieux.remove(m); Outils.dire(p, "Lieu " + m + " supprimé."); })));
+		d.register(Commands.literal("setwarp").requires(si(c -> joueur(c) != null && Moderation.administre(joueur(c)))).then(mot("nom", Cabane::lieux, Lieux::poserLieu)));
+		d.register(Commands.literal("delwarp").requires(si(c -> joueur(c) != null && Moderation.administre(joueur(c)))).then(mot("nom", Cabane::lieux, (p, m) -> { Donnees.tout.lieux.remove(m); Outils.dire(p, "Lieu " + m + " supprimé."); })));
 		// Utilisable depuis la fenêtre du serveur ; seul un opérateur ou un fondateur change les grades.
-		d.register(Commands.literal("grade").requires(s -> Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS).test(s) || s.getPlayer() != null && Donnees.de(s.getPlayer()).grade == Grade.FONDATEUR)
+		d.register(Commands.literal("grade").requires(si(c -> c.permissionLevel().isEqualOrHigherThan(PermissionLevel.byId(3)) || joueur(c) != null && Donnees.de(joueur(c)).grade == Grade.FONDATEUR))
 			.then(Commands.argument("pseudo", StringArgument.word()).suggests(idees(Cabane::joueurs))
 				.then(Commands.argument("grade", StringArgument.word()).suggests(idees(c -> List.of("fondateur", "admin", "modo", "batisseur", "habitue", "joueur"))).executes(c -> {
 					Grade g = Grade.lire(StringArgument.getString(c, "grade"));
@@ -251,5 +254,10 @@ public final class Cabane implements ModInitializer {
 				}))));
 	}
 
-	private static boolean admin(CommandSourceStack s) { return s.getPlayer() != null && Outils.serveur != null && Moderation.administre(s.getPlayer()); }
+	private static Predicate<CommandSourceStack> si(Predicate<PermissionContext> p) { return PermissionPredicates.custom(p, false); }
+
+	private static ServerPlayer joueur(PermissionContext c) {
+		CommandSourceStack s = c.get(PermissionContext.COMMAND_SOURCE_STACK);
+		return s == null || Outils.serveur == null ? null : s.getPlayer();
+	}
 }
