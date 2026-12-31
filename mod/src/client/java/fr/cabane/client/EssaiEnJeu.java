@@ -43,10 +43,12 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			int avant = c.computeOnClient(m -> m.player.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT));
 			c.runOnClient(m -> m.player.connection.sendCommand("boss"));
 			c.waitTicks(47 * 20);
+			s.getServer().runCommand("effect give " + moi + " resistance 120 4 true");
 			s.getConnection().waitForChunksRender();
 			c.waitTicks(80);
 			c.takeScreenshot("boss");
 			if (!c.computeOnClient(m -> m.level.dimension().identifier().toString()).equals("cabane:arenes")) throw new AssertionError("pas dans l'arène");
+			s.getServer().runCommand("effect clear " + moi);
 			s.getServer().runCommand("damage " + moi + " 1000 minecraft:generic");
 			c.waitTicks(60);
 			if (!c.computeOnClient(m -> m.level.dimension().identifier().toString()).equals("minecraft:overworld")) throw new AssertionError("pas revenu de l'arène");
