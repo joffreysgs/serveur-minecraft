@@ -1,0 +1,933 @@
+c/3.4.3-mojang-2026.5-rc1/8eaf14d8fb9be20f5e8b7da18cec9c71c8783bfa/lwjgl-shaderc-3.4.3-mojang-2026.5-rc1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.3-mojang-2026.5-rc1/b336e24a6a7819bc169b4667df7866956d636f2f/lwjgl-shaderc-3.4.3-mojang-2026.5-rc1-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3-mojang/4b81afdf569715e1e9a089b376960c77de292f4e/lwjgl-spvc-3.4.3-mojang.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3-mojang/8fa350962a9650cde624bf044949612ae413b5b3/lwjgl-spvc-3.4.3-mojang-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3-mojang/c5deb945fbb6bd8a77dbd43efa4d526b12c879db/lwjgl-stb-3.4.3-mojang.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3-mojang/91a1524bf6dbff4e4a6583667efa7da1f2637c8/lwjgl-stb-3.4.3-mojang-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3-mojang/aaf7b659b09a460ede3029a6ae003f63fd1d37b1/lwjgl-vma-3.4.3-mojang.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3-mojang/5580e7e7acf271fdd28b0b82d11ed715eaf2ec44/lwjgl-vma-3.4.3-mojang-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vulkan/3.4.3-mojang/37381cbc0ef0f70bfe9eb8bfe8357177fa540943/lwjgl-vulkan-3.4.3-mojang.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3-mojang/bf4235b75bf1925989f832cd6953d001aff8dd86/lwjgl-3.4.3-mojang.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3-mojang/28cef22431ab22292e5551b9adb2d06f2303c3cc/lwjgl-3.4.3-mojang-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.20/7fea9d92ba67e9b3c8f03515fb202b86a1fe44f6/slf4j-api-2.0.20.jar:/home/runner/.gradle/caches/fabric-loom/26.4.1/minecraft-client.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.20.1/7c7f9831e9f27b303d5d08decb5f4258a9f03296/fabric-loader-0.20.1.jar)
+		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1212)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 11 more
+[16:33:16] [Render thread/INFO]: Reloading ResourceManager: vanilla, vanilla, appleskin, balm, cabane, cloth-config, entityculling, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-language-kotlin, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-mod-protocol-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, forgeconfigapiport, immediatelyfast, inventoryprofilesnext, iris, jade, jei, kuma_api, libipn, mezz_config, modmenu, openpartiesandclaims, placeholder-api, sodium, toms_storage, travelersbackpack, trender, waystones, xaerolib, xaerominimap, xaeroworldmap
+[16:33:17] [Worker-Main-1/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[16:33:17] [Worker-Main-2/INFO]: Found unifont_pua-17.0.01.hex, loading
+[16:33:17] [Worker-Main-1/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[16:33:18] [Render thread/INFO]: Start loading plugin from Balm: net.blay09.mods.balm.platform.compatibility.hudinfo.internal.JadeModIntegration
+[16:33:18] [Render thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.core.CorePlugin
+[16:33:18] [Signaling/WARN]: Signaling authentication rejected; reconnect disabled for this service
+java.util.concurrent.CompletionException: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=null]
+	at java.base/java.util.concurrent.CompletableFuture.wrapInCompletionException(CompletableFuture.java:323)
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:359)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:364)
+	at java.base/java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:670)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:531)
+	at java.base/java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:635)
+	at java.base/java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:865)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.exec(CompletableFuture.java:504)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:511)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1450)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2019)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=null]
+	at knot//com.mojang.authlib.services.signaling.MinecraftServicesSignalingService.lambda$fetchConfiguration$2(MinecraftServicesSignalingService.java:332)
+	at java.base/java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:667)
+	... 8 more
+[16:33:18] [Render thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.vanilla.VanillaPlugin
+[16:33:18] [Render thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.universal.UniversalPlugin
+[16:33:18] [Render thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.access.AccessibilityPlugin
+[16:33:18] [Render thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.debug.DebugPlugin
+[16:33:18] [Render thread/INFO]: Start loading plugin from Tom's Simple Storage Mod: com.tom.storagemod.jade.JadePlugin
+[16:33:18] [Render thread/INFO]: Loading Xaero's World Map - Stage 2/3
+[16:33:19] [Render thread/INFO]: Registered player tracker system: map_synced
+[16:33:19] [Render thread/INFO]: Xaero's WorldMap Mod: Xaero's minimap found!
+[16:33:19] [Render thread/INFO]: Registered player tracker system: minimap_synced
+[16:33:19] [Render thread/INFO]: Registered player tracker system: openpartiesandclaims
+[16:33:19] [Render thread/INFO]: Xaero's WorldMap Mod: Open Parties And Claims found!
+[16:33:19] [Render thread/INFO]: No Optifine!
+[16:33:19] [Render thread/INFO]: Xaero's World Map: No Vivecraft!
+[16:33:19] [Render thread/INFO]: Xaero's World Map: Iris found!
+[16:33:19] [Render thread/INFO]: Loading Xaero's World Map - Stage 3/3
+[16:33:19] [Render thread/INFO]: New world map region cache hash code: -581485981
+[16:33:20] [Worker-Main-1/WARN]: Missing texture references in model toms_storage:block/cable_connector/item_framed:
+    particle
+[16:33:20] [Worker-Main-1/WARN]: Missing texture references in model toms_storage:block/cable_closed:
+    particle
+[16:33:20] [Worker-Main-1/WARN]: Missing texture references in model toms_storage:block/cable_connector/ext:
+    particle
+[16:33:20] [Worker-Main-1/WARN]: Missing texture references in model toms_storage:block/cable_open:
+    particle
+[16:33:20] [Worker-Main-1/WARN]: Missing texture references in model toms_storage:block/cable_connector/base:
+    particle
+[16:33:20] [Render thread/INFO]: Loading Xaero's Minimap - Stage 2/3
+[16:33:21] [Render thread/INFO]: Registered player tracker system: minimap_synced
+[16:33:21] [Render thread/INFO]: Registered player tracker system: openpartiesandclaims
+[16:33:21] [Render thread/INFO]: Xaero's Minimap: Open Parties And Claims found!
+[16:33:21] [Render thread/INFO]: Loading Xaero's Minimap - Stage 3/3
+[16:33:21] [Render thread/INFO]: Loading XaeroLib common 2/2!
+[16:33:21] [Render thread/INFO]: Loading XaeroLib client 2/3!
+[16:33:21] [Render thread/INFO]: Loading XaeroLib client 3/3!
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[16:33:21] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:274)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:149)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:113)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:40)
+	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:174)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:148)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:128)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1260)
+	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$333(Minecraft.java:983)
+	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$333$334(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zfh000$fabric-client-gametest-api-v1$onRun(Minecraft.java:5269)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:290)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+[16:33:21] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 4096x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/items.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[16:33:21] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[16:33:22] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[16:33:23] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[16:33:23] [Download-1/ERROR]: Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot//com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:703)
+	at knot//com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:674)
+	at knot//com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:372)
+	at knot//com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[16:33:25] [Test thread/INFO]: Running client gametest fr.cabane.client.EssaiEnJeu
+[16:33:27] [Worker-Main-3/INFO]: Loaded 2144 advancements
+[16:33:27] [Render thread/INFO]: Couldn't acquire next surface texture with config Optional[Configuration[width=854, height=480, presentMode=FIFO]]: Failed to acquire image, swapchain out of date
+[16:33:27] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@4923f1
+[16:33:28] [Render thread/INFO]: Applied 93 biome modifications to 66 of 68 new biomes in 13.09 ms
+[16:33:28] [Server thread/INFO]: Starting integrated minecraft server version 26.4.1
+[16:33:28] [Server thread/INFO]: Initializing Open Parties and Claims for the server...
+[16:33:28] [Server thread/INFO]: Loading server info!
+[16:33:28] [Server thread/INFO]: Loading player configs...
+[16:33:28] [Server thread/INFO]: Loaded player configs!
+[16:33:28] [Server thread/INFO]: Loading parties...
+[16:33:28] [Server thread/INFO]: Loaded parties!
+[16:33:28] [Server thread/INFO]: Fixing party inconsistencies...
+[16:33:28] [Server thread/INFO]: Registered party system for OPAC: default
+[16:33:28] [Server thread/WARN]: The configured primary party system "argonauts_guilds" isn't registered!
+[16:33:28] [Server thread/INFO]: Configured OPAC to use the following party system as primary: default
+[16:33:28] [Server thread/INFO]: Loading claims...
+[16:33:28] [Server thread/INFO]: Loaded claims in 1ms
+[16:33:28] [Server thread/WARN]: The configured permission system "prometheus" isn't registered!
+[16:33:28] [Server thread/INFO]: Selecting global world spawn...
+[16:33:29] [Server thread/INFO]: Loading 0 persistent chunks...
+[16:33:29] [Server thread/INFO]: Preparing spawn area: 16%
+[16:33:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[16:33:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/cabane:arenes
+[16:33:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[16:33:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[16:33:29] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:29] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:29] [Netty Local IO #1/INFO]: Received server config
+[16:33:29] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:29] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:30] [Server thread/INFO]: Loading 48 chunks for player spawn...
+[16:33:30] [Server thread/INFO]: Preparing spawn area: 16%
+[16:33:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:30] [Server thread/INFO]: Preparing spawn area: 16%
+[16:33:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:30] [Server thread/INFO]: Preparing spawn area: 18%
+[16:33:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:30] [Server thread/INFO]: Preparing spawn area: 18%
+[16:33:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:30] [Server thread/INFO]: Time elapsed: 2298 ms
+[16:33:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:31] [Server thread/INFO]: Player597[local:E:f2a38205] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[16:33:31] [Server thread/INFO]: System chat: Player597 joined the game
+[16:33:31] [Render thread/INFO]: Minimap required item set to nothing.
+[16:33:31] [Render thread/INFO]: New Xaero hud session initialized!
+[16:33:31] [Server thread/INFO]: Updating all forceload tickets for 618c707a-83d7-31ad-b075-bd98e2c75926
+[16:33:31] [Render thread/INFO]: Fullscreen map required item set to nothing.
+[16:33:31] [Render thread/INFO]: New world map session initialized!
+[16:33:31] [Render thread/INFO]: Started 1 worker threads
+[16:33:31] [Server thread/INFO]: Changing view distance to 5, from 10
+[16:33:31] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[16:33:31] [Render thread/INFO]: [Inventory Profiles Next] Loaded 0 external GUI hints
+[16:33:31] [Render thread/INFO]: [Inventory Profiles Next] Loaded 803 build-in GUI hints
+[16:33:31] [Render thread/INFO]: [Inventory Profiles Next] Effective GUI hints after merge: 803
+[16:33:32] [Render thread/INFO]: Starting JEI...
+[16:33:32] [Render thread/INFO]: Configuring JEI...
+[16:33:32] [Render thread/INFO]: Configuring JEI took 893.5 microseconds
+[16:33:32] [Render thread/INFO]: Registering item subtypes...
+[16:33:32] [Render thread/INFO]: Registering item subtypes took 3.344 milliseconds
+[16:33:32] [Render thread/INFO]: Registering fluid subtypes...
+[16:33:32] [Render thread/INFO]: Registering fluid subtypes took 772.1 microseconds
+[16:33:32] [Render thread/INFO]: Registering ingredients...
+[16:33:32] [Render thread/INFO]: Registering ingredients: jei:minecraft took 153.1 milliseconds
+[16:33:32] [Render thread/INFO]: Registering ingredients took 155.1 milliseconds
+[16:33:32] [Render thread/INFO]: Registering extra ingredients...
+[16:33:32] [Render thread/INFO]: Registering extra ingredients took 234.4 microseconds
+[16:33:32] [Render thread/INFO]: Registering search ingredient aliases...
+[16:33:32] [Render thread/INFO]: Registering search ingredient aliases took 181.8 microseconds
+[16:33:32] [Render thread/INFO]: Registering slot display interpreters...
+[16:33:32] [Render thread/INFO]: Registering slot display interpreters took 4.877 milliseconds
+[16:33:32] [Render thread/INFO]: Registering Mod Info...
+[16:33:32] [Render thread/INFO]: Registering Mod Info took 351.7 microseconds
+[16:33:32] [Render thread/INFO]: Registering advanced search...
+[16:33:32] [Render thread/INFO]: Registering advanced search took 391.8 microseconds
+[16:33:32] [Render thread/INFO]: Registering categories...
+[16:33:32] [Render thread/INFO]: Registering categories: jei:minecraft took 12.25 milliseconds
+[16:33:32] [Render thread/INFO]: Registering categories took 16.10 milliseconds
+[16:33:32] [Render thread/INFO]: Registering vanilla category extensions...
+[16:33:32] [Render thread/INFO]: Registering vanilla category extensions took 3.641 milliseconds
+[16:33:32] [Render thread/INFO]: Registering recipe catalysts...
+[16:33:32] [Render thread/INFO]: Registering recipe catalysts took 2.084 milliseconds
+[16:33:32] [Render thread/INFO]: Building recipe registry...
+[16:33:32] [Render thread/INFO]: Building recipe registry took 14.28 milliseconds
+[16:33:32] [Render thread/INFO]: Registering advanced plugins...
+[16:33:32] [Render thread/INFO]: Added typed recipe manager plugin: class mezz.jei.library.plugins.vanilla.crafting.FireworkStarRecipeManagerPlugin
+[16:33:32] [Render thread/INFO]: Registering advanced plugins: jei:minecraft took 15.45 milliseconds
+[16:33:32] [Render thread/INFO]: Registering advanced plugins took 15.87 milliseconds
+[16:33:32] [Render thread/INFO]: Registering recipes...
+[16:33:33] [Render thread/INFO]: Registering recipes: jei:minecraft took 814.3 milliseconds
+[16:33:33] [Render thread/INFO]: Registering recipes: jei:internal took 156.8 milliseconds
+[16:33:33] [Render thread/INFO]: Registering recipes took 973.9 milliseconds
+[16:33:33] [Render thread/INFO]: Registering recipes transfer handlers...
+[16:33:33] [Render thread/INFO]: Registering recipes transfer handlers took 6.190 milliseconds
+[16:33:33] [Render thread/INFO]: Building runtime...
+[16:33:33] [Render thread/INFO]: Registering gui handlers...
+[16:33:33] [Render thread/INFO]: Registering gui handlers took 8.505 milliseconds
+[16:33:33] [Render thread/INFO]: Registering Runtime...
+[16:33:33] [Render thread/INFO]: Starting JEI GUI
+[16:33:33] [Render thread/INFO]: Building ingredient list...
+[16:33:33] [Render thread/INFO]: Building ingredient list took 49.59 milliseconds
+[16:33:33] [Render thread/INFO]: Building ingredient filter...
+[16:33:33] [Render thread/INFO]: Adding 2292 ingredients
+Jan 01, 2027 4:33:33 PM mezz.jei.modshade.org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+[16:33:33] [Render thread/INFO]: Added 2292 ingredients
+[16:33:33] [Render thread/INFO]: Building ingredient filter took 604.6 milliseconds
+[16:33:34] [Render thread/INFO]: Registering Runtime: jei:fabric_gui took 761.2 milliseconds
+[16:33:34] [Render thread/INFO]: Registering Runtime took 761.8 milliseconds
+[16:33:34] [Render thread/INFO]: Building runtime took 780.4 milliseconds
+[16:33:34] [Render thread/INFO]: Sending Runtime...
+[16:33:34] [Render thread/INFO]: Sending Runtime took 606.5 microseconds
+[16:33:34] [Render thread/INFO]: Starting JEI took 2.041 seconds
+[16:33:34] [Render thread/INFO]: Minimap updated server level id: -1708403402 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[16:33:34] [Render thread/INFO]: [System] [CHAT] Content de te revoir Player597. [Ouvrir le menu]
+[16:33:34] [Render thread/INFO]: Loaded 6 advancements
+[16:33:34] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:34] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 4382ms or 87 ticks behind
+[16:33:34] [Render thread/INFO]: Stopping worker threads
+[16:33:34] [Render thread/INFO]: Started 1 worker threads
+[16:33:34] [Render thread/WARN]: Requested post effect does not exist: minecraft:end_of_frame
+[16:33:34] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[16:33:34] [Render thread/INFO]: Received config from the server: {}
+[16:33:34] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:34] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[16:33:34] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:34] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[16:33:35] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:36] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:36] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:37] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:37] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:37] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e473752
+[16:33:37] [Render thread/INFO]: Reloading radar icon resources...
+[16:33:37] [Render thread/INFO]: Reloaded radar icon resources!
+[16:33:37] [Render thread/INFO]: Resized a dynamic immediate buffer to 1024!
+[16:33:37] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[16:33:37] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[16:33:37] [Render thread/INFO]: Resized a dynamic immediate buffer to 2048!
+[16:33:38] [Render thread/INFO]: Resized a dynamic immediate buffer to 160!
+[16:33:38] [Render thread/INFO]: Resized a dynamic immediate buffer to 320!
+[16:33:39] [Render thread/INFO]: Resized a dynamic immediate buffer to 640!
+[16:33:40] [Server thread/INFO]: System chat: Player597 est maintenant Fondateur.
+[16:33:40] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to [Fondateur] Player597
+[16:33:40] [Server thread/INFO]: System chat: Gave 12 [Bread] to [Fondateur] Player597
+[16:33:40] [Server thread/INFO]: System chat: [Fondateur] Player597 has made the advancement [Acquire Hardware]
+[16:33:40] [Server thread/INFO]: System chat: Gave 40 [Iron Ingot] to [Fondateur] Player597
+[16:33:40] [Server thread/INFO]: System chat: Gave 23 experience levels to [Fondateur] Player597
+[16:33:40] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:33:40] [Server thread/INFO]: System chat: Applied 5.0 damage to [Fondateur] Player597
+[16:33:40] [Render thread/INFO]: [System] [CHAT] Tu es maintenant Fondateur.
+[16:33:40] [Render thread/INFO]: [System] [CHAT] [Fondateur] Player597 has made the advancement [Acquire Hardware]
+[16:33:40] [Render thread/INFO]: [System] [CHAT] Maison Cabane enregistrée ici.
+[16:33:40] [Render thread/INFO]: [System] [CHAT] Maison Mine enregistrée ici.
+[16:33:40] [Render thread/INFO]: Loaded 46 advancements
+[16:33:40] [Render thread/INFO]: Resized a dynamic immediate buffer to 1280!
+[16:33:41] [Render thread/INFO]: [System] [CHAT] Lieu public spawn enregistré ici.
+[16:33:44] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[16:34:07] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 18512ms or 370 ticks behind
+[16:34:16] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:34:16] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:34:16] [Render thread/INFO]: Couldn't acquire next surface texture with config Optional[Configuration[width=1280, height=720, presentMode=FIFO]]: Failed to acquire image, swapchain out of date
+[16:34:20] [Render thread/INFO]: Resized a dynamic immediate buffer to 160!
+[16:34:20] [Render thread/INFO]: Resized a dynamic immediate buffer to 320!
+[16:34:20] [Render thread/INFO]: Resized a dynamic immediate buffer to 640!
+[16:34:20] [Render thread/INFO]: Resized a dynamic immediate buffer to 1280!
+[16:34:21] [Render thread/INFO]: Couldn't acquire next surface texture with config Optional[Configuration[width=854, height=480, presentMode=FIFO]]: Failed to acquire image, swapchain out of date
+[16:34:28] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 40.500000, -57.000000, 0.500000
+[16:34:28] [Server thread/INFO]: System chat: Successfully filled 2873 block(s)
+[16:34:28] [Server thread/INFO]: System chat: Successfully filled 8 block(s)
+[16:34:28] [Server thread/INFO]: System chat: Successfully filled 3 block(s)
+[16:34:28] [Server thread/INFO]: System chat: Changed the block at 51, -53, 1
+[16:34:28] [Server thread/INFO]: System chat: Changed the block at 40, -58, 0
+[16:34:28] [Render thread/INFO]: Couldn't acquire next surface texture with config Optional[Configuration[width=1024, height=768, presentMode=FIFO]]: Failed to acquire image, swapchain out of date
+[16:34:29] [Server thread/INFO]: Player597 allume le xray en BlockPos{x=40, y=-57, z=0}
+[16:34:29] [Render thread/INFO]: [System] [CHAT] Xray allumé, tu es en spectateur. Retape /xray pour revenir là où tu étais.
+[16:34:29] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[16:34:31] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 52.500000, -50.000000, 0.500000
+[16:34:31] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[16:34:33] [Server thread/INFO]: System chat: Set minecraft:overworld to time marker minecraft:noon
+[16:34:33] [Server thread/INFO]: System chat: The difficulty did not change; it is already set to Normal
+[16:34:33] [Server thread/INFO]: System chat: Game rule spawn_mobs is already set to false
+[16:34:33] [Server thread/INFO]: System chat: Summoned new Garde des Cryptes
+[16:34:33] [Server thread/INFO]: System chat: Summoned new Araignée de cristal
+[16:34:33] [Server thread/INFO]: System chat: Summoned new Spectre
+[16:34:33] [Server thread/INFO]: System chat: Summoned new Marchande
+[16:34:33] [Server thread/INFO]: System chat: Summoned new Forgeron
+[16:34:33] [Server thread/INFO]: System chat: Summoned new Capitaine
+[16:34:33] [Server thread/INFO]: System chat: Summoned new Mage
+[16:34:33] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 409.500000, -59.000000, 391.500000
+[16:34:33] [Server thread/INFO]: System chat: Removed 53 item(s) from player [Fondateur] Player597
+[16:34:34] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 11886ms or 237 ticks behind
+[16:34:35] [Server thread/INFO]: System chat: Summoned new Seigneur des Cryptes
+[16:34:35] [Server thread/INFO]: System chat: Summoned new Gardien gelé
+[16:34:35] [Server thread/INFO]: System chat: Summoned new Reine du Givre
+[16:34:35] [Server thread/INFO]: System chat: Summoned new Bête des Bois
+[16:34:35] [Server thread/INFO]: System chat: Summoned new Roi des Os
+[16:34:35] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 412.500000, -59.000000, 446.500000
+[16:34:35] [Server thread/INFO]: System chat: No items were found on player [Fondateur] Player597
+[16:34:37] [Server thread/INFO]: System chat: Killed 12 entities
+[16:34:37] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 500.500000, -60.000000, 500.500000
+[16:34:37] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Lame de sève]
+[16:34:38] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Croc de l'hiver]
+[16:34:39] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Fendoir du volcan]
+[16:34:40] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Éclat d'étoile]
+[16:34:40] [Render thread/INFO]: Resized a dynamic immediate buffer to 2560!
+[16:34:41] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Hache de magma]
+[16:34:42] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Masse des racines]
+[16:34:42] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Arc du blizzard]
+[16:34:44] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Bâton céleste]
+[16:34:44] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Stick de vitesse]
+[16:34:45] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Stick de soin]
+[16:34:46] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Stick GOD]
+[16:34:47] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Épée en ambrine]
+[16:34:48] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Épée en astrium]
+[16:34:49] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Pioche en ambrine]
+[16:34:50] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Pioche en braisite]
+[16:34:51] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Hache en givrine]
+[16:34:52] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Pelle en astrium]
+[16:34:52] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Marteau en givrine]
+[16:34:53] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Marteau en braisite]
+[16:34:54] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Fendoir du volcan]
+[16:34:55] [Server thread/INFO]: System chat: Removed 1 item(s) from player [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Sève ancienne] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Os calciné] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Poussière d'étoile] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Cristal d'araignée] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Flamme de spectre] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Plaque de garde] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Éclat gelé] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Cœur de la Bête] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Plume de la Reine] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Âme du Seigneur] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Manche runique] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Cœur de magma] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Lanterne à âmes] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Spawner vide] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Foreuse] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Attrape-étoiles] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Pousse ancienne] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Lame de sève] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Fendoir du volcan] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Stick de force] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Stick de gel] to [Fondateur] Player597
+[16:34:55] [Server thread/INFO]: System chat: Gave 1 [Stick GOD] to [Fondateur] Player597
+[16:34:55] [Render thread/INFO]: Loaded 47 advancements
+[16:34:56] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2065ms or 41 ticks behind
+[16:34:56] [Server thread/INFO]: System chat: Changed the block at 494, -60, 505
+[16:34:56] [Server thread/INFO]: System chat: Changed the block at 496, -60, 505
+[16:34:56] [Server thread/INFO]: System chat: Changed the block at 498, -60, 505
+[16:34:56] [Server thread/INFO]: System chat: Changed the block at 500, -60, 505
+[16:34:56] [Server thread/INFO]: System chat: Changed the block at 502, -60, 505
+[16:34:57] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Stick de vitesse]
+[16:34:58] [Server thread/INFO]: System chat: Summoned new Pig
+[16:34:58] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Bâton céleste]
+[16:34:58] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 500.500000, -60.000000, 500.500000
+[16:35:02] [Server thread/INFO]: System chat: Killed Pig
+[16:35:02] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Lanterne à âmes]
+[16:35:02] [Render thread/INFO]: Loaded 87 advancements
+[16:35:02] [Render thread/INFO]: [System] [CHAT] Runiste niveau 1. Tu gagnes 30 pièces.
+[16:35:02] [Render thread/INFO]: [System] [CHAT] Le spawner s'allume. Il tourne tant que tu es à moins de 32 blocs.
+[16:35:11] [Server thread/INFO]: System chat: Changed the block at 494, -60, 505
+[16:35:11] [Server thread/INFO]: System chat: Killed Zombie
+[16:35:11] [Server thread/INFO]: System chat: Removed 22 item(s) from player [Fondateur] Player597
+[16:35:11] [Server thread/INFO]: System chat: Removed every effect from [Fondateur] Player597
+[16:35:11] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:35:11] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 0.500000, -60.000000, 0.500000
+[16:35:12] [Server thread/INFO]: System chat: No items were found on player [Fondateur] Player597
+[16:35:12] [Server thread/INFO]: System chat: Clock minecraft:overworld is already at time marker minecraft:noon
+[16:35:12] [Server thread/INFO]: System chat: Successfully filled 39 block(s)
+[16:35:12] [Server thread/INFO]: System chat: Changed the block at 3, -59, 5
+[16:35:12] [Server thread/INFO]: System chat: Changed the block at 4, -59, 5
+[16:35:12] [Server thread/INFO]: System chat: Changed the block at 5, -59, 5
+[16:35:12] [Server thread/INFO]: System chat: Changed the block at 6, -59, 5
+[16:35:12] [Server thread/INFO]: System chat: Changed the block at 7, -59, 5
+[16:35:12] [Server thread/INFO]: System chat: Changed the block at 8, -59, 5
+[16:35:12] [Server thread/INFO]: System chat: Changed the block at 9, -59, 5
+[16:35:12] [Server thread/INFO]: System chat: Summoned new Armor Stand
+[16:35:12] [Server thread/INFO]: System chat: Gave 1 [Marteau en ambrine] to [Fondateur] Player597
+[16:35:12] [Server thread/INFO]: System chat: Gave 1 [Lingot d'ambrine] to [Fondateur] Player597
+[16:35:12] [Server thread/INFO]: System chat: Summoned new Armor Stand
+[16:35:12] [Server thread/INFO]: System chat: Gave 1 [Marteau en givrine] to [Fondateur] Player597
+[16:35:12] [Server thread/INFO]: System chat: Gave 1 [Lingot de givrine] to [Fondateur] Player597
+[16:35:12] [Server thread/INFO]: System chat: Summoned new Armor Stand
+[16:35:12] [Server thread/INFO]: System chat: Gave 1 [Marteau en braisite] to [Fondateur] Player597
+[16:35:12] [Server thread/INFO]: System chat: Gave 1 [Lingot de braisite] to [Fondateur] Player597
+[16:35:12] [Server thread/INFO]: System chat: Summoned new Armor Stand
+[16:35:12] [Server thread/INFO]: System chat: Gave 1 [Marteau en astrium] to [Fondateur] Player597
+[16:35:12] [Server thread/INFO]: System chat: Gave 1 [Lingot d'astrium] to [Fondateur] Player597
+[16:35:12] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 1.500000, -60.000000, -0.500000
+[16:35:15] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.500000, -60.000000, 1.500000
+[16:35:15] [Server thread/INFO]: System chat: Removed 8 item(s) from player [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Épée en ambrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Épée en givrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Épée en braisite] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Épée en astrium] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Pioche en ambrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Pioche en givrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Pioche en braisite] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Pioche en astrium] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Hache en ambrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Hache en givrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Hache en braisite] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Hache en astrium] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Pelle en ambrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Pelle en givrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Pelle en braisite] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Pelle en astrium] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Marteau en ambrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Marteau en givrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Marteau en braisite] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Marteau en astrium] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Lingot d'ambrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Lingot de givrine] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Lingot de braisite] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Lingot d'astrium] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Ambrine brute] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Givrine brute] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Braisite brute] to [Fondateur] Player597
+[16:35:15] [Server thread/INFO]: System chat: Gave 1 [Astrium brut] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Removed 28 item(s) from player [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Casque en ambrine] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Casque en givrine] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Casque en braisite] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Casque en astrium] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Plastron en ambrine] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Plastron en givrine] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Plastron en braisite] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Plastron en astrium] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Jambières en ambrine] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Jambières en givrine] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Jambières en braisite] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Jambières en astrium] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Bottes en ambrine] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Bottes en givrine] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Bottes en braisite] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Bottes en astrium] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Minerai d'ambrine] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Minerai de givrine] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Minerai de braisite] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Minerai d'astrium] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Plastron ailé] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Minerai d'ambrine des profondeurs] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Broyeur] to [Fondateur] Player597
+[16:35:16] [Server thread/INFO]: System chat: Gave 1 [Forge] to [Fondateur] Player597
+[16:35:17] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Casque en givrine]
+[16:35:17] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Plastron en givrine]
+[16:35:17] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Jambières en givrine]
+[16:35:17] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Bottes en givrine]
+[16:35:17] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Casque en astrium]
+[16:35:17] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Plastron en astrium]
+[16:35:17] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Jambières en astrium]
+[16:35:17] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Bottes en astrium]
+[16:35:18] [Server thread/INFO]: System chat: Removed 28 item(s) from player [Fondateur] Player597
+[16:35:18] [Server thread/INFO]: System chat: Gave 10 [Ambrine brute] to [Fondateur] Player597
+[16:35:18] [Server thread/INFO]: System chat: Gave 3 [Raw Iron] to [Fondateur] Player597
+[16:35:18] [Server thread/INFO]: System chat: Gave 5 [Coal] to [Fondateur] Player597
+[16:35:18] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 8.500000, -60.000000, 2.500000
+[16:35:18] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2031ms or 40 ticks behind
+[16:35:18] [Render thread/INFO]: Loaded 93 advancements
+[16:35:21] [Server thread/INFO]: System chat: Removed 26 item(s) from player [Fondateur] Player597
+[16:35:21] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Plastron en braisite]
+[16:35:21] [Server thread/INFO]: System chat: Gave 14 [Lingot d'astrium] to [Fondateur] Player597
+[16:35:21] [Server thread/INFO]: System chat: [Fondateur] Player597 has reached the goal [Sky's the Limit]
+[16:35:21] [Server thread/INFO]: System chat: Gave 1 [Elytra] to [Fondateur] Player597
+[16:35:21] [Render thread/INFO]: [System] [CHAT] [Fondateur] Player597 has reached the goal [Sky's the Limit]
+[16:35:21] [Render thread/INFO]: Loaded 98 advancements
+[16:35:25] [Render thread/INFO]: [System] [CHAT] Quête finie : Améliorer ou réparer 2 pièces. [Récompense]
+[16:35:27] [Server thread/INFO]: System chat: Removed 7 item(s) from player [Fondateur] Player597
+[16:35:27] [Server thread/INFO]: System chat: Successfully filled 125 block(s)
+[16:35:27] [Server thread/INFO]: System chat: Changed the block at 22, -58, 20
+[16:35:27] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Marteau en braisite]
+[16:35:27] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 22.500000, -60.000000, 17.500000
+[16:35:27] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 22.500000, -60.000000, 19.500000
+[16:35:28] [Server thread/INFO]: System chat: [Fondateur] Player597 has made the advancement [Stone Age]
+[16:35:28] [Render thread/INFO]: [System] [CHAT] [Fondateur] Player597 has made the advancement [Stone Age]
+[16:35:28] [Render thread/INFO]: Loaded 113 advancements
+[16:35:29] [Server thread/INFO]: System chat: Successfully filled 121 block(s)
+[16:35:29] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Bottes en givrine]
+[16:35:29] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Plastron en braisite]
+[16:35:29] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Casque en astrium]
+[16:35:29] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Jambières en ambrine]
+[16:35:29] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 29.500000, -60.000000, 35.500000
+[16:35:31] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Bottes en astrium]
+[16:35:31] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 45.500000, -60.000000, 45.500000
+[16:35:33] [Server thread/INFO]: System chat: Removed 14 item(s) from player [Fondateur] Player597
+[16:35:33] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to [Fondateur] Player597
+[16:35:33] [Server thread/INFO]: System chat: Gave 12 [Bread] to [Fondateur] Player597
+[16:35:33] [Server thread/INFO]: System chat: Gave 40 [Iron Ingot] to [Fondateur] Player597
+[16:35:33] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 0.500000, -60.000000, 0.500000
+[16:35:34] [Server thread/INFO]: System chat: Removed 53 item(s) from player [Fondateur] Player597
+[16:35:34] [Server thread/INFO]: System chat: Clock minecraft:overworld is already at time marker minecraft:noon
+[16:35:34] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 605.500000, -60.000000, 599.500000
+[16:35:36] [Server thread/INFO]: System chat: Changed the block at 602, -60, 604
+[16:35:36] [Server thread/INFO]: System chat: Changed the block at 604, -60, 604
+[16:35:36] [Server thread/INFO]: System chat: Changed the block at 606, -60, 604
+[16:35:36] [Server thread/INFO]: System chat: Changed the block at 608, -60, 604
+[16:35:38] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 602.500000, -60.000000, 601.500000
+[16:35:39] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6089ms or 121 ticks behind
+[16:35:42] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 604.500000, -60.000000, 601.500000
+[16:35:46] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 606.500000, -60.000000, 601.500000
+[16:35:50] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 608.500000, -60.000000, 601.500000
+[16:35:56] [Render thread/INFO]: Couldn't acquire next surface texture with config Optional[Configuration[width=1280, height=720, presentMode=FIFO]]: Failed to acquire image, swapchain out of date
+[16:35:56] [Render thread/INFO]: Couldn't acquire next surface texture with config Optional[Configuration[width=854, height=480, presentMode=FIFO]]: Failed to acquire image, swapchain out of date
+[16:35:59] [Server thread/INFO]: System chat: Changed the block at 602, -59, 604
+[16:36:01] [Server thread/INFO]: System chat: Changed the block at 608, -60, 604
+[16:36:01] [Server thread/INFO]: System chat: Killed 17 entities
+[16:36:01] [Server thread/INFO]: System chat: Successfully filled 4 block(s)
+[16:36:01] [Server thread/INFO]: System chat: No entity was found
+[16:36:01] [Server thread/INFO]: System chat: No items were found on player [Fondateur] Player597
+[16:36:01] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 0.500000, -60.000000, 0.500000
+[16:36:03] [Server thread/INFO]: Île du spawn construite en 0 165 0, socle à -61, en 818 ms
+[16:36:03] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2457ms or 49 ticks behind
+[16:36:03] [Render thread/INFO]: [System] [CHAT] Te voilà au spawn.
+[16:36:11] [Server thread/INFO]: System chat: Target has no effects to remove
+[16:36:11] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:36:11] [Server thread/INFO]: System chat: Target is invulnerable to the given damage type
+[16:36:11] [Server thread/INFO]: System chat: Could not set the block
+[16:36:11] [Server thread/INFO]: System chat: Summoned new Primed TNT
+[16:36:11] [Server thread/INFO]: System chat: Summoned new Zombie
+[16:36:12] [Server thread/INFO]: Player Player597 standing on air - force-sending blocks below
+[16:36:14] [Server thread/INFO]: System chat: Set [Fondateur] Player597's game mode to Spectator Mode
+[16:36:14] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 95.500000, 225.000000, 95.500000
+[16:36:14] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[16:36:16] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -69.500000, 205.000000, 75.500000
+[16:36:19] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -13.500000, 177.000000, 104.500000
+[16:36:21] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -11.500000, 163.000000, 76.500000
+[16:36:22] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -59.500000, 179.000000, 22.500000
+[16:36:22] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 4090ms or 81 ticks behind
+[16:36:24] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 40.500000, 173.000000, 34.500000
+[16:36:25] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 22.500000, 179.000000, -49.500000
+[16:36:27] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 78.500000, 173.000000, 6.500000
+[16:36:28] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -33.500000, 195.000000, -39.500000
+[16:36:31] [Server thread/INFO]: System chat: Set [Fondateur] Player597's game mode to Survival Mode
+[16:36:31] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -90.500000, 169.000000, 30.500000
+[16:36:31] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[16:36:31] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 45.500000, 165.000000, 10.500000
+[16:36:41] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 0.500000, -60.000000, 0.500000
+[16:36:42] [Render thread/INFO]: [System] [CHAT] Te voilà au spawn.
+[16:36:45] [Server thread/INFO]: System chat: Spread 1 entity/entities around 200.5, 0.5 with an average distance of 0.00 block(s) apart
+[16:36:45] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2003ms or 40 ticks behind
+[16:36:47] [Server thread/INFO]: System chat: Applied 4.0 damage to [Fondateur] Player597
+[16:36:47] [Server thread/INFO]: System chat: That position is not loaded
+[16:36:47] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 305.500000, -60.000000, 303.500000
+[16:36:47] [Server thread/INFO]: System chat: Target has no effects to remove
+[16:36:47] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:36:47] [Server thread/INFO]: System chat: Summoned new Pig
+[16:36:47] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Air]
+[16:36:47] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Diamond Sword]
+[16:36:48] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Diamond Sword]
+[16:36:48] [Render thread/WARN]: Unable to play unknown or empty soundEvent: minecraft:entity.player.attack.strong
+[16:36:50] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Diamond Axe]
+[16:36:51] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Épée en givrine]
+[16:36:52] [Server thread/INFO]: System chat: Applied 9.0 damage to [Fondateur] Player597
+[16:36:52] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Shield]
+[16:36:53] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Air]
+[16:36:53] [Server thread/INFO]: System chat: Summoned new Snowball
+[16:36:54] [Server thread/INFO]: System chat: Killed Pig
+[16:36:54] [Server thread/INFO]: System chat: Removed 1 item(s) from player [Fondateur] Player597
+[16:36:54] [Server thread/INFO]: System chat: Gave 40 [Iron Ingot] to [Fondateur] Player597
+[16:36:54] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to [Fondateur] Player597
+[16:36:54] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:36:55] [Server thread/INFO]: System chat: Player597 part dans les Cryptes en Facile. Départ dans 30 secondes. [Rejoindre]
+[16:36:56] [Render thread/INFO]: [System] [CHAT] Player597 part dans les Cryptes en Facile. Départ dans 30 secondes. [Rejoindre]
+[16:37:01] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Adventure Mode
+[16:37:01] [Render thread/INFO]: Stopping worker threads
+[16:37:01] [Render thread/INFO]: Started 1 worker threads
+[16:37:01] [Render thread/INFO]: Minimap updated server level id: -1708403402 for world ResourceKey[minecraft:dimension / cabane:arenes]
+[16:37:01] [Render thread/INFO]: Stopping worker threads
+[16:37:01] [Render thread/INFO]: Started 1 worker threads
+[16:37:05] [Render thread/INFO]: [System] [CHAT] Leur bouclier pare devant : frappe les gardes dans le dos.
+[16:37:06] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:37:06] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 5946ms or 118 ticks behind
+[16:37:12] [Server thread/INFO]: System chat: Killed 3 entities
+[16:37:14] [Server thread/INFO]: System chat: Killed 3 entities
+[16:37:17] [Server thread/INFO]: Named entity Monstre['Le Capitaine des gardes'/229, l='ServerLevel[New World]', x=-2.50, y=64.00, z=5002.57] died: Le Capitaine des gardes was killed
+[16:37:17] [Server thread/INFO]: System chat: Killed 4 entities
+[16:37:18] [Render thread/INFO]: [System] [CHAT] Frappe chaque nid 6 fois pour le casser.
+[16:37:19] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 0.500000, 57.000000, 4972.500000
+[16:37:24] [Server thread/INFO]: Player Player597 standing on air - force-sending blocks below
+[16:37:26] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 4775ms or 95 ticks behind
+[16:37:29] [Server thread/INFO]: System chat: Killed 6 entities
+[16:37:29] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:37:30] [Server thread/INFO]: System chat: No entity was found
+[16:37:30] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:37:31] [Server thread/INFO]: System chat: No entity was found
+[16:37:31] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:37:31] [Server thread/INFO]: System chat: Killed 3 entities
+[16:37:31] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:37:32] [Server thread/INFO]: System chat: No entity was found
+[16:37:32] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:37:33] [Server thread/INFO]: System chat: No entity was found
+[16:37:33] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:37:33] [Render thread/INFO]: [System] [CHAT] Nid cassé. Encore 2.
+[16:37:33] [Server thread/INFO]: System chat: Killed 2 entities
+[16:37:33] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:37:34] [Server thread/INFO]: System chat: No entity was found
+[16:37:34] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:37:35] [Server thread/INFO]: System chat: No entity was found
+[16:37:35] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:37:36] [Server thread/INFO]: System chat: No entity was found
+[16:37:36] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:37:36] [Server thread/INFO]: Player Player597 standing on air - force-sending blocks below
+[16:37:37] [Server thread/INFO]: System chat: Killed 2 entities
+[16:37:37] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:37:37] [Server thread/INFO]: System chat: No entity was found
+[16:37:37] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:37:38] [Render thread/INFO]: [System] [CHAT] Nid cassé. Encore 1.
+[16:37:38] [Server thread/INFO]: System chat: Killed 2 entities
+[16:37:38] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:37:39] [Server thread/INFO]: System chat: No entity was found
+[16:37:39] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:37:40] [Server thread/INFO]: System chat: No entity was found
+[16:37:40] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:37:40] [Server thread/INFO]: System chat: No entity was found
+[16:37:40] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:37:41] [Server thread/INFO]: System chat: No entity was found
+[16:37:41] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:37:42] [Server thread/INFO]: System chat: Killed Araignée de cristal
+[16:37:42] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:37:42] [Render thread/INFO]: [System] [CHAT] Plus de nid. Finis les araignées.
+[16:37:43] [Server thread/INFO]: System chat: Killed 2 entities
+[16:37:45] [Render thread/INFO]: [System] [CHAT] Tue tous les spectres, puis passe le pont.
+[16:37:45] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 21.500000, 57.000000, 4964.500000
+[16:37:47] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2001ms or 40 ticks behind
+[16:37:48] [Server thread/INFO]: System chat: Teleported Spectre to 29.500000, 54.500000, 4969.500000
+[16:37:50] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 29.500000, 54.500000, 4969.500000
+[16:37:50] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 57.000000, 4958.500000
+[16:37:50] [Server thread/INFO]: System chat: Killed 3 entities
+[16:37:53] [Server thread/INFO]: System chat: Killed 3 entities
+[16:37:54] [Render thread/INFO]: [System] [CHAT] Quand le sol brille autour d'un boss, recule : son onde traverse l'armure.
+[16:37:55] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4938.500000
+[16:38:04] [Server thread/INFO]: System chat: Applied 1.0 damage to [Fondateur] Player597
+[16:38:04] [Server thread/INFO]: System chat: Removed every effect from [Fondateur] Player597
+[16:38:04] [Server thread/INFO]: System chat: Applied 1000.0 damage to [Fondateur] Player597
+[16:38:04] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:38:05] [Server thread/INFO]: Player Player597 standing on air - force-sending blocks below
+[16:38:06] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 3534ms or 70 ticks behind
+[16:38:08] [Server thread/INFO]: Named entity Monstre['Le Gardien gelé'/254, l='ServerLevel[New World]', x=38.14, y=51.00, z=4937.91] died: Le Gardien gelé was killed
+[16:38:08] [Server thread/INFO]: System chat: Killed 2 entities
+[16:38:10] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 9.500000, 45.000000, 4926.500000
+[16:38:17] [Server thread/INFO]: Named entity Monstre['Le Seigneur des Cryptes'/256, l='ServerLevel[New World]', x=10.95, y=45.00, z=4927.24] died: Le Seigneur des Cryptes was killed
+[16:38:17] [Server thread/INFO]: System chat: Killed Le Seigneur des Cryptes
+[16:38:23] [Server thread/INFO]: Named entity Monstre['Le Seigneur des Cryptes'/257, l='ServerLevel[New World]', x=11.66, y=45.00, z=4925.15] died: Le Seigneur des Cryptes was killed
+[16:38:23] [Server thread/INFO]: System chat: Killed Le Seigneur des Cryptes
+[16:38:23] [Server thread/INFO]: System chat: Cryptes finies en Facile : Player597, en 2 min.
+[16:38:23] [Render thread/INFO]: [System] [CHAT] Cryptes finies en Facile : Player597, en 2 min.
+[16:38:23] [Render thread/INFO]: Stopping worker threads
+[16:38:23] [Render thread/INFO]: Started 1 worker threads
+[16:38:23] [Render thread/INFO]: Minimap updated server level id: -1708403402 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[16:38:23] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[16:38:23] [Render thread/INFO]: Stopping worker threads
+[16:38:23] [Render thread/INFO]: Started 1 worker threads
+[16:38:29] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2033ms or 40 ticks behind
+[16:38:30] [Server thread/INFO]: System chat: Player597 part dans les Cryptes en Cauchemar. Départ dans 30 secondes. [Rejoindre]
+[16:38:30] [Render thread/INFO]: [System] [CHAT] Player597 part dans les Cryptes en Cauchemar. Départ dans 30 secondes. [Rejoindre]
+[16:38:34] [Render thread/INFO]: Resized a dynamic immediate buffer to 2560!
+[16:38:35] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Adventure Mode
+[16:38:35] [Render thread/INFO]: Stopping worker threads
+[16:38:35] [Render thread/INFO]: Started 1 worker threads
+[16:38:35] [Render thread/INFO]: Minimap updated server level id: -1708403402 for world ResourceKey[minecraft:dimension / cabane:arenes]
+[16:38:35] [Render thread/INFO]: Stopping worker threads
+[16:38:35] [Render thread/INFO]: Started 1 worker threads
+[16:38:39] [Render thread/INFO]: [System] [CHAT] Leur bouclier pare devant : frappe les gardes dans le dos.
+[16:38:40] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:38:44] [Server thread/INFO]: System chat: Killed 4 entities
+[16:38:46] [Server thread/INFO]: System chat: Killed 4 entities
+[16:38:48] [Server thread/INFO]: System chat: Killed 4 entities
+[16:38:50] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 5212ms or 104 ticks behind
+[16:38:51] [Server thread/INFO]: System chat: Killed 4 entities
+[16:38:53] [Server thread/INFO]: Named entity Monstre['Le Capitaine des gardes'/287, l='ServerLevel[New World]', x=-2.50, y=64.00, z=5001.37] died: Le Capitaine des gardes was killed
+[16:38:53] [Server thread/INFO]: System chat: Killed 5 entities
+[16:38:54] [Render thread/INFO]: [System] [CHAT] Frappe chaque nid 10 fois pour le casser.
+[16:38:55] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 0.500000, 57.000000, 4972.500000
+[16:39:02] [Server thread/INFO]: Player Player597 standing on air - force-sending blocks below
+[16:39:04] [Server thread/INFO]: System chat: Killed 6 entities
+[16:39:04] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:39:05] [Server thread/INFO]: System chat: No entity was found
+[16:39:05] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:39:06] [Server thread/INFO]: System chat: No entity was found
+[16:39:06] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:39:06] [Server thread/INFO]: System chat: No entity was found
+[16:39:06] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:39:07] [Server thread/INFO]: System chat: Killed 3 entities
+[16:39:07] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:39:07] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2847ms or 56 ticks behind
+[16:39:08] [Server thread/INFO]: System chat: No entity was found
+[16:39:08] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:39:09] [Server thread/INFO]: System chat: No entity was found
+[16:39:09] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:39:09] [Server thread/INFO]: System chat: No entity was found
+[16:39:09] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:39:10] [Server thread/INFO]: System chat: No entity was found
+[16:39:10] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:39:11] [Server thread/INFO]: System chat: No entity was found
+[16:39:11] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to -3.711146, 57.000000, 4961.394427
+[16:39:11] [Render thread/INFO]: [System] [CHAT] Nid cassé. Encore 2.
+[16:39:12] [Server thread/INFO]: System chat: Killed 4 entities
+[16:39:12] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:39:13] [Server thread/INFO]: System chat: Killed 2 entities
+[16:39:13] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:39:13] [Server thread/INFO]: System chat: No entity was found
+[16:39:13] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:39:14] [Server thread/INFO]: System chat: No entity was found
+[16:39:14] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:39:15] [Server thread/INFO]: System chat: No entity was found
+[16:39:15] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:39:15] [Server thread/INFO]: System chat: No entity was found
+[16:39:15] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:39:16] [Server thread/INFO]: System chat: No entity was found
+[16:39:16] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:39:17] [Server thread/INFO]: System chat: No entity was found
+[16:39:17] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:39:18] [Server thread/INFO]: System chat: Killed 2 entities
+[16:39:18] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:39:18] [Server thread/INFO]: System chat: No entity was found
+[16:39:18] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 4.963557, 57.000000, 4959.780369
+[16:39:19] [Render thread/INFO]: [System] [CHAT] Nid cassé. Encore 1.
+[16:39:19] [Server thread/INFO]: System chat: Killed 4 entities
+[16:39:19] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:39:20] [Server thread/INFO]: System chat: No entity was found
+[16:39:20] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:39:21] [Server thread/INFO]: System chat: No entity was found
+[16:39:21] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:39:21] [Server thread/INFO]: System chat: No entity was found
+[16:39:21] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:39:22] [Server thread/INFO]: System chat: No entity was found
+[16:39:22] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:39:23] [Server thread/INFO]: System chat: Killed Araignée de cristal
+[16:39:23] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:39:23] [Server thread/INFO]: System chat: No entity was found
+[16:39:23] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:39:24] [Server thread/INFO]: System chat: No entity was found
+[16:39:24] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:39:25] [Server thread/INFO]: System chat: No entity was found
+[16:39:25] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:39:26] [Server thread/INFO]: System chat: No entity was found
+[16:39:26] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 5.872533, 57.000000, 4967.337524
+[16:39:26] [Render thread/INFO]: [System] [CHAT] Plus de nid. Finis les araignées.
+[16:39:26] [Server thread/INFO]: System chat: Killed 4 entities
+[16:39:27] [Render thread/INFO]: [System] [CHAT] Tue tous les spectres, puis passe le pont.
+[16:39:28] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 21.500000, 57.000000, 4964.500000
+[16:39:32] [Server thread/INFO]: System chat: Teleported Spectre to 29.500000, 54.500000, 4969.500000
+[16:39:32] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2011ms or 40 ticks behind
+[16:39:34] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 29.500000, 54.500000, 4969.500000
+[16:39:34] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 57.000000, 4958.500000
+[16:39:35] [Server thread/INFO]: System chat: Killed 3 entities
+[16:39:37] [Server thread/INFO]: System chat: Killed 3 entities
+[16:39:39] [Server thread/INFO]: System chat: Killed 3 entities
+[16:39:41] [Server thread/INFO]: System chat: Killed 3 entities
+[16:39:43] [Render thread/INFO]: [System] [CHAT] Quand le sol brille autour d'un boss, recule : son onde traverse l'armure.
+[16:39:43] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4938.500000
+[16:39:49] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2228ms or 44 ticks behind
+[16:39:51] [Server thread/INFO]: System chat: Target is invulnerable to the given damage type
+[16:39:51] [Server thread/INFO]: System chat: Killed Garde des Cryptes
+[16:39:54] [Server thread/INFO]: System chat: Applied 450.0 damage to Le Gardien gelé
+[16:39:57] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4933.500000
+[16:39:59] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:39:59] [Server thread/INFO]: System chat: [Fondateur] Player597 doesn't have the requested effect(s)
+[16:39:59] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:00] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:01] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:01] [Server thread/INFO]: Player Player597 standing on air - force-sending blocks below
+[16:40:01] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:02] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:02] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:03] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:04] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:04] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:05] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:06] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:07] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:07] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4928.500000
+[16:40:08] [Server thread/INFO]: System chat: Killed 3 entities
+[16:40:09] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 4162ms or 83 ticks behind
+[16:40:14] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 42.500000, 51.000000, 4938.500000
+[16:40:14] [Server thread/INFO]: System chat: Removed every effect from [Fondateur] Player597
+[16:40:14] [Server thread/INFO]: System chat: Applied 1000.0 damage to [Fondateur] Player597
+[16:40:14] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:40:19] [Server thread/INFO]: Named entity Monstre['Le Gardien gelé'/326, l='ServerLevel[New World]', x=43.91, y=51.00, z=4937.90] died: Le Gardien gelé was killed
+[16:40:19] [Server thread/INFO]: System chat: Killed Le Gardien gelé
+[16:40:21] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 9.500000, 45.000000, 4926.500000
+[16:40:27] [Server thread/INFO]: System chat: Applied 1200.0 damage to Le Seigneur des Cryptes
+[16:40:27] [Server thread/INFO]: Player Player597 standing on air - force-sending blocks below
+[16:40:30] [Server thread/INFO]: System chat: Applied 300.0 damage to Le Seigneur des Cryptes
+[16:40:30] [Server thread/INFO]: System chat: Killed 4 entities
+[16:40:33] [Server thread/INFO]: System chat: Applied 300.0 damage to Le Seigneur des Cryptes
+[16:40:34] [Server thread/INFO]: Named entity Monstre['Le Seigneur des Cryptes'/332, l='ServerLevel[New World]', x=-5.50, y=45.00, z=4926.50] died: Le Seigneur des Cryptes was killed
+[16:40:34] [Server thread/INFO]: System chat: Killed Le Seigneur des Cryptes
+[16:40:40] [Server thread/INFO]: Named entity Monstre['Le Seigneur des Cryptes'/337, l='ServerLevel[New World]', x=10.41, y=45.00, z=4922.32] died: Le Seigneur des Cryptes was killed
+[16:40:40] [Server thread/INFO]: System chat: Killed Le Seigneur des Cryptes
+[16:40:40] [Server thread/INFO]: System chat: Cryptes finies en Cauchemar : Player597, en 2 min.
+[16:40:40] [Server thread/INFO]: System chat: [Fondateur] Player597 has made the advancement [Spooky Scary Skeleton]
+[16:40:41] [Render thread/INFO]: [System] [CHAT] Cryptes finies en Cauchemar : Player597, en 2 min.
+[16:40:41] [Render thread/INFO]: Stopping worker threads
+[16:40:41] [Render thread/INFO]: Started 1 worker threads
+[16:40:41] [Render thread/INFO]: Minimap updated server level id: -1708403402 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[16:40:41] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[16:40:41] [Render thread/INFO]: [System] [CHAT] [Fondateur] Player597 has made the advancement [Spooky Scary Skeleton]
+[16:40:41] [Render thread/INFO]: Stopping worker threads
+[16:40:41] [Render thread/INFO]: Started 1 worker threads
+[16:40:41] [Render thread/INFO]: Loaded 120 advancements
+[16:40:41] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2017ms or 40 ticks behind
+[16:40:46] [Server thread/INFO]: System chat: No blocks were filled
+[16:40:46] [Server thread/INFO]: System chat: Teleported [Fondateur] Player597 to 215.500000, -60.000000, 205.500000
+[16:40:47] [Server thread/INFO]: System chat: Successfully filled 5 block(s)
+[16:40:47] [Server thread/INFO]: System chat: Successfully filled 6 block(s)
+[16:40:47] [Server thread/INFO]: System chat: Successfully filled 25 block(s)
+[16:40:47] [Server thread/INFO]: System chat: Successfully filled 6 block(s)
+[16:40:47] [Server thread/INFO]: System chat: Successfully filled 49 block(s)
+[16:40:47] [Server thread/INFO]: System chat: Successfully filled 49 block(s)
+[16:40:47] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Diamond Axe]
+[16:40:47] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Diamond Hoe]
+[16:40:47] [Server thread/INFO]: System chat: Replaced 1 slot(s) on [Fondateur] Player597 with [Diamond Pickaxe]
+[16:41:14] [Server thread/INFO]: System chat: Removed 16 item(s) from player [Fondateur] Player597
+[16:41:14] [Server thread/INFO]: System chat: Gave 40 [Iron Ingot] to [Fondateur] Player597
+[16:41:14] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to [Fondateur] Player597
+[16:41:14] [Server thread/INFO]: System chat: La Reine du Givre se réveille. Départ dans 45 secondes. [Y aller]
+[16:41:14] [Render thread/INFO]: [System] [CHAT] La Reine du Givre se réveille. Départ dans 45 secondes. [Y aller]
+[16:41:14] [Render thread/INFO]: [System] [CHAT] Tu es dans l'équipe. Prends tes armes et à manger, tu ne perdras rien si tu tombes.
+[16:41:32] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2002ms or 40 ticks behind
+[16:42:00] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Adventure Mode
+[16:42:00] [Render thread/INFO]: Stopping worker threads
+[16:42:00] [Render thread/INFO]: Started 1 worker threads
+[16:42:00] [Render thread/INFO]: Minimap updated server level id: -1708403402 for world ResourceKey[minecraft:dimension / cabane:arenes]
+[16:42:00] [Render thread/INFO]: Stopping worker threads
+[16:42:00] [Render thread/INFO]: Started 1 worker threads
+[16:42:03] [Server thread/INFO]: System chat: Applied 1 effect(s) to [Fondateur] Player597
+[16:42:08] [Server thread/INFO]: System chat: Removed every effect from [Fondateur] Player597
+[16:42:08] [Server thread/INFO]: System chat: La Reine du Givre a gagné. De retour dans 10 minutes.
+[16:42:08] [Server thread/INFO]: System chat: Applied 1000.0 damage to [Fondateur] Player597
+[16:42:08] [Server thread/INFO]: Named entity Monstre['La Reine du Givre'/467, l='ServerLevel[New World]', x=314.77, y=64.00, z=3001.00] died: La Reine du Givre was killed
+[16:42:08] [Render thread/INFO]: [System] [CHAT] La Reine du Givre a gagné. De retour dans 10 minutes.
+[16:42:08] [Render thread/INFO]: Stopping worker threads
+[16:42:08] [Render thread/INFO]: Started 1 worker threads
+[16:42:08] [Render thread/INFO]: Minimap updated server level id: -1708403402 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[16:42:08] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[16:42:08] [Render thread/INFO]: Stopping worker threads
+[16:42:08] [Render thread/INFO]: Started 1 worker threads
+[16:42:08] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2045ms or 40 ticks behind
+[16:42:11] [Server thread/INFO]: System chat: La Bête des Bois se réveille. Départ dans 45 secondes. [Y aller]
+[16:42:11] [Render thread/INFO]: [System] [CHAT] La Bête des Bois se réveille. Départ dans 45 secondes. [Y aller]
+[16:42:11] [Render thread/INFO]: [System] [CHAT] Tu es dans l'équipe. Prends tes armes et à manger, tu ne perdras rien si tu tombes.
+[16:42:58] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Adventure Mode
+[16:42:58] [Render thread/INFO]: Stopping worker threads
+[16:42:58] [Render thread/INFO]: Started 1 worker threads
+[16:42:58] [Render thread/INFO]: Minimap updated server level id: -1708403402 for world ResourceKey[minecraft:dimension / cabane:arenes]
+[16:42:58] [Render thread/INFO]: Stopping worker threads
+[16:42:58] [Render thread/INFO]: Started 1 worker threads
+[16:42:58] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2044ms or 40 ticks behind
+[16:43:01] [Server thread/INFO]: Named entity Monstre['La Bête des Bois'/528, l='ServerLevel[New World]', x=9.69, y=64.00, z=3001.47] died: La Bête des Bois was killed
+[16:43:01] [Server thread/INFO]: System chat: Victoire contre La Bête des Bois : Player597.
+[16:43:01] [Server thread/INFO]: System chat: Killed La Bête des Bois
+[16:43:01] [Server thread/INFO]: System chat: [Fondateur] Player597 has made the advancement [Diamonds!]
+[16:43:02] [Render thread/INFO]: [System] [CHAT] Victoire contre La Bête des Bois : Player597.
+[16:43:02] [Render thread/INFO]: Stopping worker threads
+[16:43:02] [Render thread/INFO]: Started 1 worker threads
+[16:43:02] [Render thread/INFO]: Minimap updated server level id: -1708403402 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[16:43:02] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[16:43:02] [Render thread/INFO]: [System] [CHAT] [Fondateur] Player597 has made the advancement [Diamonds!]
+[16:43:02] [Render thread/INFO]: Loaded 137 advancements
+[16:43:02] [Render thread/INFO]: Stopping worker threads
+[16:43:02] [Render thread/INFO]: Started 1 worker threads
+[16:43:06] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Adventure Mode
+[16:43:07] [Server thread/INFO]: System chat: [Fondateur] Player597 has made the advancement [Suit Up]
+[16:43:07] [Render thread/INFO]: [System] [CHAT] [Fondateur] Player597 has made the advancement [Suit Up]
+[16:43:07] [Render thread/INFO]: Loaded 139 advancements
+[16:43:07] [Render thread/INFO]: Loaded 141 advancements
+[16:43:08] [Server thread/INFO]: System chat: [Fondateur] Player597 has made the advancement [Cover Me with Diamonds]
+[16:43:08] [Render thread/INFO]: [System] [CHAT] [Fondateur] Player597 has made the advancement [Cover Me with Diamonds]
+[16:43:08] [Render thread/INFO]: Loaded 141 advancements
+[16:43:08] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[16:43:09] [Render thread/INFO]: Xaero hud session finalized.
+[16:43:09] [Render thread/INFO]: Finalizing world map session...
+[16:43:09] [Server thread/INFO]: Player597 lost connection: Disconnected
+[16:43:09] [Thread-1/INFO]: World map force-cleaned!
+[16:43:09] [Server thread/INFO]: System chat: [Fondateur] Player597 left the game
+[16:43:09] [Server thread/INFO]: Updating all forceload tickets for 618c707a-83d7-31ad-b075-bd98e2c75926
+[16:43:09] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[16:43:09] [Render thread/INFO]: World map session finalized.
+[16:43:09] [Server thread/INFO]: Stopping IO worker...
+[16:43:09] [Server thread/INFO]: Stopped IO worker!
+[16:43:09] [Server thread/INFO]: Stopping server
+[16:43:09] [Server thread/INFO]: Saving players
+[16:43:09] [Server thread/INFO]: Saving worlds
+[16:43:10] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[16:43:10] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/cabane:arenes
+[16:43:10] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[16:43:10] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[16:43:10] [Render thread/INFO]: Stopping JEI
+[16:43:10] [Render thread/INFO]: Stopping JEI
+[16:43:10] [Render thread/INFO]: Sending Runtime Unavailable...
+[16:43:10] [Render thread/INFO]: Stopping JEI GUI
+[16:43:10] [Render thread/INFO]: Sending Runtime Unavailable took 629.0 microseconds
+[16:43:10] [Render thread/INFO]: Stopping worker threads
+[16:43:10] [Render thread/INFO]: Stopping!
+[16:43:10] [Render thread/INFO]: Couldn't acquire next surface texture with config Optional[Configuration[width=1280, height=720, presentMode=FIFO]]: Failed to acquire image, swapchain out of date
+[16:43:10] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798821139032.json
+
+BUILD SUCCESSFUL in 11m 4s
+7 actionable tasks: 7 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
+code 0
