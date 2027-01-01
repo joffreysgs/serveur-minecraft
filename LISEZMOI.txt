@@ -54,6 +54,12 @@ MINERAIS ET MACHINES
    Broyeur      2 lingots par minerai brut, avec du charbon, dès le niveau 5
    Forge        répare, améliore d'un métal au suivant sans perdre les
                 enchantements, réunit plastron en astrium et élytres
+   Coffres      un par métal, chacun fait avec le précédent, 27 à 54 cases.
+   à runes      4 ou 5 cases reçoivent une rune de réparation. Pleine, elle
+                rend 250 de solidité à l'objet le plus abîmé du coffre, se
+                vide, puis se recharge seule en 30, 20, 15 ou 10 minutes,
+                même loin de toi, tant que le serveur est allumé.
+                Le stick GOD, lui, se recharge à la Forge.
    Pouvoirs     bottes en givrine : l'eau gèle sous tes pas
                 jambières en ambrine : plus rapide
                 plastron en braisite : ni feu ni lave

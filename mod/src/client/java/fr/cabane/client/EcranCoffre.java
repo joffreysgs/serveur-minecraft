@@ -29,13 +29,14 @@ final class EcranCoffre extends AbstractContainerScreen<Coffres.Menu> {
 	private long attente = -1;
 	private int ensuite = -1;
 
-	EcranCoffre(Coffres.Menu m, Inventory inv, Component titre) {
-		super(m, inv, titre, DROITE + W + 7, 119 + m.sorte.rangees * 18);
-		sorte = m.sorte;
+	EcranCoffre(Coffres.Menu m, Inventory inv, Component titre, Coffres.Sorte s) {
+		super(m, inv, titre, DROITE + W + 7, 119 + s.rangees * 18);
+		sorte = s;
 	}
 
 	static void enregistrer() {
-		for (Coffres.Sorte s : Coffres.Sorte.values()) MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, s.menu, EcranCoffre::new);
+		// Le registre refuse deux fois la même valeur : chaque fabrique retient sa sorte.
+		for (Coffres.Sorte s : Coffres.Sorte.values()) MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, s.menu, (m, inv, titre) -> new EcranCoffre(m, inv, titre, s));
 	}
 
 	private ItemStack objet(int i) { return menu.getSlot(i).getItem(); }

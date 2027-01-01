@@ -228,7 +228,7 @@ public final class Coffres {
 	public static final class Menu extends AbstractContainerMenu {
 		/** Place des cases dans l'écran : le coffre, puis la colonne des runes. */
 		public static final int X = 9, Y = 22, RUNES_X = 183, RUNE_H = 21;
-		public final Sorte sorte;
+		private final Sorte sorte;
 		public final ContainerData cible;
 		private final Container coffre;
 
