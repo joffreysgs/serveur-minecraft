@@ -241,6 +241,9 @@ public final class Coffres {
 			for (int i = 0; i < s.cases(); i++) addSlot(new Slot(c, i, X + i % 9 * 18, Y + i / 9 * 18, Slot.Section.CONTAINER));
 			for (int i = 0; i < s.runes; i++) addSlot(new Slot(c, s.cases() + i, RUNES_X, Y + i * RUNE_H, Slot.Section.INPUT) {
 				@Override public boolean mayPlace(ItemStack o) { return rune(o); }
+
+				/** Pour le jeu, ne change que le dessin. Pour Inventory Profiles, ces cases ne sont pas à trier : sans ça, il en sort les runes. */
+				@Override public boolean isFake() { return true; }
 			});
 			addStandardInventorySlots(inv, X, Y + s.rangees * 18 + 14);
 			addDataSlots(cible);

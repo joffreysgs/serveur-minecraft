@@ -451,6 +451,15 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			var relu = (net.minecraft.world.Container) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(e.getBlockPos(), e.getBlockState(), e.saveWithFullMetadata(m.registryAccess()), m.registryAccess());
 			for (int i = 0; i < 59; i++) verifier(net.minecraft.world.item.ItemStack.matches(k.getItem(i), relu.getItem(i)), "case " + i + " perdue à l'enregistrement");
 		});
+		// La touche de tri d'Inventory Profiles range les cases, et laisse les runes à leur place.
+		c.getInput().pressKey(InputConstants.KEY_R);
+		c.waitTicks(40);
+		c.takeScreenshot("coffre-trie");
+		srv.runOnServer(m -> {
+			var k = coffre(m, 608);
+			String cases = java.util.stream.IntStream.range(0, 59).filter(i -> !k.getItem(i).isEmpty()).mapToObj(i -> i + " " + k.getItem(i)).toList().toString();
+			verifier(k.getItem(53).isEmpty() && m.getPlayerList().getPlayers().get(0).containerMenu.getCarried().isEmpty() && java.util.stream.IntStream.range(0, 59).allMatch(i -> k.getItem(i).is(it("cabane:rune")) == i >= 54), "tri : " + cases);
+		});
 		c.runOnClient(m -> m.player.closeContainer());
 		// Un entonnoir remplit les cases ordinaires, jamais celles des runes.
 		srv.runOnServer(m -> { for (int i = 27; i < 31; i++) coffre(m, 602).setItem(i, net.minecraft.world.item.ItemStack.EMPTY); });
@@ -679,8 +688,8 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		srv.runOnServer(m -> verifier(monstres(m).stream().noneMatch(x -> x.getY() < 55.7) && !monstres(m).isEmpty(), "un spectre reste sous le pont"));
 		// Tomber dans la lave ramène au début de la salle.
 		aller(c, s, moi, 29.5, 54.5, -30.5, 180);
-		c.waitTicks(60);
-		verifier(c.computeOnClient(m -> m.player.getX()) < 27 && c.computeOnClient(m -> m.player.getY()) > 56, "la lave du pont ne ramène pas : " + c.computeOnClient(m -> m.player.position().toString()));
+		// Dès le retour : ensuite, les spectres peuvent le repousser vers le pont.
+		c.waitFor(m -> m.player.getX() < 27 && m.player.getY() > 56);
 		aller(c, s, moi, 42.5, 57, -41.5, 180);
 		ouvrir(c, srv, 42, 57, -47);
 		aller(c, s, moi, 42.5, 51, -61.5, 180);
