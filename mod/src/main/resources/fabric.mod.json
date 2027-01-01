@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "cabane",
   "version": "${version}",
-  "name": "Cabane",
+  "name": "Hautebrume",
   "description": "Le cœur du serveur : interface, grades, pièces, boutique, métiers, quêtes, duels, boss et modération.",
   "environment": "*",
   "entrypoints": {

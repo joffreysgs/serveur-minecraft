@@ -570,6 +570,26 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		c.waitTicks(20);
 		srv.runCommand("damage " + moi + " 1 minecraft:indirect_magic by @e[tag=cabane_gardien0,limit=1]");
 		srv.runOnServer(m -> { var d = m.getPlayerList().getPlayers().get(0).getLastDamageSource(); verifier(d != null, "l'onde ne blesse pas"); });
+		if (dur) {
+			// À mi-vie, il se fige en glace au fond, continue ses ondes, puis se libère quand ses gardes tombent.
+			srv.runCommand("kill @e[type=cabane:garde]");
+			c.waitTicks(50);
+			srv.runCommand("execute in cabane:arenes run damage @e[tag=cabane_gardien0,limit=1] 450 minecraft:generic");
+			c.waitTicks(50);
+			aller(c, s, moi, 42.5, 51, -66.5, 180);
+			c.waitTicks(15);
+			c.takeScreenshot("cryptes-4-glace");
+			srv.runOnServer(m -> { var b = boss(m); verifier(b.isNoAi() && b.distanceToSqr(42.5, 51, 4924.5) < 2 && monstres(m).size() == 4, "le Gardien n'est pas figé au fond : " + b.position() + ", " + monstres(m).size()); });
+			aller(c, s, moi, 42.5, 51, -71.5, 180);
+			srv.runCommand("effect clear " + moi + " slowness");
+			boolean encore = false;
+			for (int i = 0; i < 300 && !encore; i++) { c.waitTicks(1); encore = c.computeOnClient(m -> m.player.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)); }
+			verifier(encore, "figé, le Gardien n'attaque plus");
+			srv.runCommand("kill @e[type=cabane:garde]");
+			c.waitTicks(110);
+			srv.runOnServer(m -> verifier(!boss(m).isNoAi(), "le Gardien reste figé"));
+			aller(c, s, moi, 42.5, 51, -61.5, 180);
+		}
 		// Perdre une vie : on reste dans la Crypte, soigné.
 		srv.runCommand("effect clear " + moi);
 		srv.runCommand("damage " + moi + " 1000 minecraft:generic");
@@ -624,8 +644,10 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 	}
 
 	private static float vieBoss(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s) {
-		return s.computeOnServer(m -> monstres(m).stream().filter(x -> x.entityTags().contains("cabane_gardien0")).findFirst().orElseThrow().getHealth());
+		return s.computeOnServer(m -> boss(m).getHealth());
 	}
+
+	private static net.minecraft.world.entity.Mob boss(net.minecraft.server.MinecraftServer m) { return monstres(m).stream().filter(x -> x.entityTags().contains("cabane_gardien0")).findFirst().orElseThrow(); }
 
 	private static void aller(ClientGameTestContext c, TestSingleplayerContext s, String moi, double x, double y, double z, int yaw) {
 		s.getServer().runCommand("execute in cabane:arenes run tp " + moi + " " + x + " " + y + " " + (5000 + z) + " " + yaw + " 5");

@@ -212,7 +212,7 @@ if __name__ == '__main__':
         *((f'stick_{a}', f'st-{b_}', f, -10, .3) for a, b_, f in (('vitesse', 'vitesse', vitesse), ('force', 'force', force), ('saut', 'saut', saut), ('soin', 'soin', soin), ('resistance', 'resistance', resistance), ('ombre', 'invisible', invisible), ('gel', 'gel', gel), ('elan', 'elan', elan))), ('stick_god', 'st-god', god, -12, .23)):
         print(i_, tenu(i_, n, fn, p, t, *d), 'boîtes')
     for i_, fn in outils.OUTILS.items():
-        sorte = i_.split('_')[0]; tenu(i_, outils.icone32(fn, -42, -20, 8), fn, -7 if sorte != 'epee' else -5, .33, sorte in ('hache', 'pioche'))
+        sorte = i_.split('_')[0]; tenu(i_, outils.icone32(fn, -42, -20, 8), fn, -7 if sorte != 'epee' else -5, {'marteau': .23, 'pioche': .27}.get(sorte, .31), sorte in ('hache', 'pioche'))
     for i_, fn in outils.PETITS.items(): objet(i_, outils.icone32(fn))
     for i_, g, *roche in (('minerai_ambrine', 'ambrine', 'stone'), ('minerai_ambrine_profond', 'ambrine', 'deepslate', 'deepslate_top'), ('minerai_givrine', 'givrine', 'deepslate', 'deepslate_top'), ('minerai_braisite', 'braisite', 'netherrack'), ('minerai_astrium', 'astrium', 'end_stone')): minerai(i_, outils.GANGUES[g], *roche)
     machine('broyeur', broyeur, .86); machine('forge', forge_r, .8)

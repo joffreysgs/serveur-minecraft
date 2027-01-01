@@ -41,6 +41,8 @@ final class Cryptes {
 		int place, salle = -1, temps = 30, depuis, vague;
 		Niveau niveau;
 		boolean partie, releve, protege;
+		/** Secondes avant que le boss figé ne bouge, 0 s'il est libre. */
+		int fige;
 		String chef, boss;
 		final Map<ServerPlayer, Integer> vies = new LinkedHashMap<>();
 		/** Coups encore à donner, et moment du dernier. */
@@ -149,11 +151,12 @@ final class Cryptes {
 
 	private static void nettoyer(Equipe e) {
 		for (Mob m : Arene.monde().getEntitiesOfClass(Mob.class, e.zone(), m -> true)) m.discard();
-		oterNids(e.zone());
+		oter("cabane_nid", e.zone());
+		oter("cabane_glace", e.zone());
 		e.boss = null;
 	}
 
-	private static void oterNids(AABB ou) { for (Entity x : Arene.monde().getEntitiesOfClass(Entity.class, ou, x -> x.entityTags().contains("cabane_nid"))) x.discard(); }
+	private static void oter(String etiquette, AABB ou) { for (Entity x : Arene.monde().getEntitiesOfClass(Entity.class, ou, x -> x.entityTags().contains(etiquette))) x.discard(); }
 
 	private static void revenir(Equipe e, ServerPlayer p) {
 		int n = Math.max(0, e.salle), t[] = Places.RETOURS[n];
@@ -204,9 +207,31 @@ final class Cryptes {
 		}
 		if (protege != e.protege) {
 			e.protege = protege;
-			if (b != null) Outils.titre(e.tous(), protege ? e.boss : "", protege ? "Ses gardes le protègent : tue-les" : "Il n'est plus protégé", "#8fe8ff");
+			boolean glace = e.salle == 3 && e.vague > 0;
+			if (b != null) Outils.titre(e.tous(), protege ? e.boss : "", protege ? glace ? "Il se change en glace : tue ses gardes" : "Ses gardes le protègent : tue-les" : glace ? "La glace se brise : frappe-le" : "Il n'est plus protégé", "#8fe8ff");
 		}
+		figer(e, b, protege && (e.salle == 4 || e.salle == 3 && e.vague > 0));
 		return b;
+	}
+
+	/** Quand il rappelle ses gardes, le boss retourne au fond et n'en bouge plus, sinon ils restent coincés derrière lui. Libéré, il est sonné trois secondes. */
+	private static void figer(Equipe e, Mob b, boolean fige) {
+		if (fige) {
+			if (e.fige == 0) {
+				b.setNoAi(true);
+				run("tp @e[tag=cabane_gardien" + e.place + ",limit=1] " + place(e, e.salle, 0) + (e.salle == 3 ? " 0 0" : " -90 0"));
+				Outils.son(e.tous(), "block.glass.place");
+				if (e.salle == 3) run("summon minecraft:block_display " + place(e, 3, 0) + " {block_state:{id:\"minecraft:ice\"},brightness:{sky:12,block:12},transformation:{translation:[-1.9f,0f,-1.9f],scale:[3.8f,4.6f,3.8f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]},Tags:[\"cabane_glace\"]}");
+			}
+			e.fige = 4;
+		} else if (e.fige > 0) {
+			if (e.fige == 4) {
+				oter("cabane_glace", e.zone());
+				Outils.son(e.tous(), "block.glass.break");
+				run("execute at @e[tag=cabane_gardien" + e.place + ",limit=1] run particle minecraft:item_snowball ~ ~2 ~ 1.4 1.6 1.4 0.1 150 force");
+			}
+			if (--e.fige == 0 && b != null) b.setNoAi(false);
+		}
 	}
 
 	/** Une onde autour du boss : le sol prévient deux secondes avant, puis elle traverse l'armure. */
@@ -254,13 +279,13 @@ final class Cryptes {
 			}
 			case 3 -> {
 				if (e.depuis == 1) {
-					gardien(e, "Le Gardien gelé", "gardien", 190, 7, 3, "#8fe8ff");
+					gardien(e, "Le Gardien gelé", "gardien", 160, 6, 3, "#8fe8ff");
 					for (int i = 0; i < n; i++) monstre(e, "garde", 3, 1 + i);
 					for (ServerPlayer p : e.vies.keySet()) Outils.dire(p, "Quand le sol brille autour d'un boss, recule : son onde traverse l'armure.");
 				}
 				if (b != null) {
-					if (e.vague == 0 && b.getHealth() < b.getMaxHealth() / 2) { e.vague = 1; for (int i = 0; i < n + plus; i++) monstre(e, "garde", 3, 1 + i); }
-					onde(e, 7, 7, 4, "snowflake", "minecraft:slowness 3 2 true");
+					if (e.vague == 0 && b.getHealth() < b.getMaxHealth() / 2) { e.vague = 1; for (int i = 0; i < n + plus - 1; i++) monstre(e, "garde", 3, 1 + i); }
+					onde(e, 7, 6, 3, "snowflake", "minecraft:slowness 3 2 true");
 				}
 				fini = e.depuis > 4 && m.isEmpty();
 			}
@@ -309,7 +334,7 @@ final class Cryptes {
 			if (palier == 3) run("effect give @e[tag=cabane_gardien" + e.place + "] minecraft:speed infinite 0 true");
 		}
 		// Fuir ou se cacher ne sert à rien : il surgit sur quelqu'un.
-		if (e.vague > 1 && e.depuis % 8 == 3) { run("tp @e[tag=cabane_gardien" + e.place + ",limit=1] " + e.tous().replace("@a", "@r")); Outils.son(e.tous(), "entity.enderman.teleport"); }
+		if (e.vague > 1 && e.fige == 0 && e.depuis % 8 == 3) { run("tp @e[tag=cabane_gardien" + e.place + ",limit=1] " + e.tous().replace("@a", "@r")); Outils.son(e.tous(), "entity.enderman.teleport"); }
 		onde(e, 8, 6, 5, "witch", "minecraft:levitation 1 5 true");
 	}
 
@@ -384,7 +409,7 @@ final class Cryptes {
 		if (reste <= 0) {
 			e.nids.remove(pos);
 			Arene.monde().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-			oterNids(new AABB(pos).inflate(.1));
+			oter("cabane_nid", new AABB(pos).inflate(.1));
 			for (int i = 0; i <= e.niveau.renfort; i++) monstre(e, "araignee", 1, i);
 			for (ServerPlayer x : e.vies.keySet()) Outils.dire(x, e.nids.isEmpty() ? "Plus de nid. Finis les araignées." : "Nid cassé. Encore " + e.nids.size() + ".");
 		}
