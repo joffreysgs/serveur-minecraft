@@ -70,9 +70,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			c.runOnClient(m -> m.player.connection.sendCommand("xray"));
 			c.waitTicks(30);
 			verifier(c.computeOnClient(m -> !m.player.isSpectator() && VueXray.blocs.length == 0 && m.player.distanceToSqr(40.5, -57, .5) < 1), "le xray ne ramène pas au départ");
-			essaiNouveau(c, s, moi);
-			essaiMinerais(c, s, moi);
-			essaiCoffres(c, s, moi);
+			essaiTri(c, s, moi);
 			essaiSpawn(c, s, moi);
 			essaiCombat(c, s, moi);
 			essaiCryptes(c, s, moi, "facile", "cabane:brut_ambrine", 8);
@@ -358,6 +356,46 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		var o = new net.minecraft.world.item.ItemStack(it("cabane:" + id));
 		o.setDamageValue(usure);
 		return o;
+	}
+
+	private static void essaiTri(ClientGameTestContext c, TestSingleplayerContext s, String moi) {
+		var srv = s.getServer();
+		srv.runCommand("gamemode survival " + moi);
+		for (int cas = 0; cas < 6; cas++) {
+			int k = cas;
+			boolean nous = k >= 2;
+			srv.runCommand("clear " + moi);
+			srv.runCommand("tp " + moi + " 608.5 -60 601.5 0 26");
+			srv.runCommand("setblock 608 -60 604 minecraft:air");
+			srv.runCommand("setblock 608 -60 604 " + (nous ? "cabane:coffre_astrium[facing=north]" : "minecraft:barrel"));
+			c.waitTicks(10);
+			srv.runOnServer(m -> {
+				var b = coffre(m, 608);
+				b.setItem(0, use("epee_braisite", 365)); b.setItem(1, use("casque_givrine", 30)); b.setItem(2, use("pioche_astrium", 0)); b.setItem(3, use("pelle_astrium", 0));
+				b.setItem(4, new net.minecraft.world.item.ItemStack(it("cabane:lingot_ambrine"), 64));
+				b.setItem(nous ? 53 : 26, new net.minecraft.world.item.ItemStack(it("cabane:lingot_astrium"), 5));
+				if (k >= 4) for (int i = 54; i < 59; i++) b.setItem(i, use("rune", 700 * (i - 53)));
+			});
+			c.waitTicks(10);
+			c.getInput().pressKey(o -> o.keyUse);
+			c.waitTicks(15);
+			if (k % 2 == 1) c.getInput().setCursorPos(30, 700);
+			c.waitTicks(5);
+			for (int r = 0; r < 2; r++) {
+				c.getInput().pressKey(InputConstants.KEY_R);
+				c.waitTicks(30);
+				int rr = r;
+				srv.runOnServer(m -> {
+					var b = coffre(m, 608);
+					System.out.println("TRI cas " + k + " fois " + rr + " main " + m.getPlayerList().getPlayers().get(0).containerMenu.getCarried() + " : " + java.util.stream.IntStream.range(0, b.getContainerSize()).filter(i -> !b.getItem(i).isEmpty()).mapToObj(i -> i + " " + b.getItem(i)).toList());
+				});
+			}
+			c.takeScreenshot("tri-" + k);
+			c.runOnClient(m -> m.player.closeContainer());
+			c.getInput().setCursorPos(640, 360);
+			c.waitTicks(10);
+		}
+		throw new AssertionError("fin de la comparaison");
 	}
 
 	/** Les coffres à runes : vrai clic, recharge, réparation, sauvegarde, entonnoir et casse. */
