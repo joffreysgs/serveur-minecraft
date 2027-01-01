@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"cabane:block/forge"}}}
+{"variants":{"facing=south":{"model":"cabane:block/forge"},"facing=west":{"model":"cabane:block/forge","y":90},"facing=north":{"model":"cabane:block/forge","y":180},"facing=east":{"model":"cabane:block/forge","y":270}}}

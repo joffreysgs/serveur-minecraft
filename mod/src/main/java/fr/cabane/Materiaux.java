@@ -111,8 +111,8 @@ public final class Materiaux {
 
 	static void enregistrer() {
 		PRIX.putAll(Map.of("epee", 2, "pioche", 3, "hache", 3, "pelle", 1, "marteau", 5, "casque", 5, "plastron", 8, "jambieres", 7, "bottes", 4));
-		bloc("broyeur", p -> new Machines.Bloc(p, "broyeur"), BlockBehaviour.Properties.ofFullCopy(Blocks.BLAST_FURNACE).lightLevel(e -> 0));
-		bloc("forge", p -> new Machines.Bloc(p, "forge"), BlockBehaviour.Properties.ofFullCopy(Blocks.BLAST_FURNACE).lightLevel(e -> 9));
+		bloc("broyeur", p -> new Machines.Bloc(p, "broyeur"), BlockBehaviour.Properties.ofFullCopy(Blocks.BLAST_FURNACE).lightLevel(e -> 0).noOcclusion());
+		bloc("forge", p -> new Machines.Bloc(p, "forge"), BlockBehaviour.Properties.ofFullCopy(Blocks.BLAST_FURNACE).lightLevel(e -> 9).noOcclusion());
 		bloc("minerai_ambrine", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE));
 		bloc("minerai_ambrine_profond", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE));
 		bloc("minerai_givrine", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE));

@@ -128,7 +128,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		srv.runCommand("time set noon");
 		srv.runCommand("fill 2 -60 5 14 -58 5 minecraft:stone");
 		int x = 2;
-		for (String b : new String[] {"minerai_ambrine", "minerai_ambrine_profond", "minerai_givrine", "minerai_braisite", "minerai_astrium", "broyeur", "forge"}) srv.runCommand("setblock " + (x += 1) + " -59 5 cabane:" + b);
+		for (String b : new String[] {"minerai_ambrine", "minerai_ambrine_profond", "minerai_givrine", "minerai_braisite", "minerai_astrium", "broyeur[facing=north]", "forge[facing=north]"}) srv.runCommand("setblock " + (x += 1) + " -59 5 cabane:" + b);
 		int z = 0;
 		for (String m : new String[] {"ambrine", "givrine", "braisite", "astrium"}) {
 			z++;
@@ -139,6 +139,20 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		srv.runCommand("tp " + moi + " 1 -60 -1 facing 1 -58.5 5");
 		c.waitTicks(40);
 		c.takeScreenshot("minerais-monde");
+		srv.runCommand("tp " + moi + " 5.5 -60 1.5 facing 5.5 -59 5");
+		c.waitTicks(10);
+		c.takeScreenshot("minerais-pres");
+		// Tous les objets des quatre métaux, comme dans l'onglet du mod.
+		for (String[] q : new String[][] {{"epee", "pioche", "hache", "pelle", "marteau", "lingot", "brut"}, {"casque", "plastron", "jambieres", "bottes", "minerai"}}) {
+			srv.runCommand("clear " + moi);
+			for (String o : q) for (String m : new String[] {"ambrine", "givrine", "braisite", "astrium"}) srv.runCommand("give " + moi + " cabane:" + o + "_" + m);
+			if (q.length == 5) for (String o : new String[] {"plastron_aile", "minerai_ambrine_profond", "broyeur", "forge"}) srv.runCommand("give " + moi + " cabane:" + o);
+			c.waitTicks(5);
+			c.getInput().pressKey(o -> o.keyInventory);
+			c.waitTicks(5);
+			c.takeScreenshot("objets-" + q[0]);
+			c.setScreen(() -> null);
+		}
 		for (String m : new String[] {"givrine", "astrium"}) {
 			for (String[] q : new String[][] {{"head", "casque"}, {"chest", "plastron"}, {"legs", "jambieres"}, {"feet", "bottes"}}) srv.runCommand("item replace entity " + moi + " armor." + q[0] + " with cabane:" + q[1] + "_" + m);
 			c.runOnClient(k -> k.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
@@ -262,11 +276,11 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		}
 		srv.runCommand("kill @e[type=!player]");
 		srv.runCommand("tp " + moi + " 500 -60 500 0 -5");
-		for (String a : new String[] {"epee_seve", "epee_hiver", "epee_volcan", "epee_etoile", "hache_magma", "marteau_racines", "arc_blizzard", "baton_celeste", "stick_vitesse", "stick_soin", "stick_god"}) {
+		for (String a : new String[] {"epee_seve", "epee_hiver", "epee_volcan", "epee_etoile", "hache_magma", "marteau_racines", "arc_blizzard", "baton_celeste", "stick_vitesse", "stick_soin", "stick_god", "epee_ambrine", "epee_astrium", "pioche_ambrine", "pioche_braisite", "hache_givrine", "pelle_astrium", "marteau_givrine", "marteau_braisite"}) {
 			srv.runCommand("item replace entity " + moi + " weapon.mainhand with cabane:" + a);
 			c.waitTicks(12);
 			c.takeScreenshot("main-" + a);
-			if (!a.equals("epee_hiver") && !a.equals("arc_blizzard") && !a.equals("stick_god")) continue;
+			if (!a.equals("epee_hiver") && !a.equals("arc_blizzard") && !a.equals("stick_god") && !a.equals("pioche_ambrine") && !a.equals("hache_givrine") && !a.equals("marteau_braisite")) continue;
 			c.runOnClient(m -> m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
 			c.waitTicks(5);
 			c.takeScreenshot("dehors-" + a);

@@ -18,7 +18,7 @@ def b(s, x, y, z, w, h, d, m, r=(0, 0, 0), px=1.0, pivot=None, face=None):
 Modele.b = b
 import materiaux
 from materiaux import *
-import persos, armes
+import persos, armes, outils
 
 def euler(R):
     """R = Rz Ry Rx, comme le jeu."""
@@ -65,22 +65,28 @@ def faire(*fns):
     return m
 r3 = lambda v: [round(float(q), 3) + 0. for q in v]
 
-def cuboides(boites, k, o, tex, chemin, **reste):
-    """Écrit un modèle de bloc ou d'objet : k unités de jeu par unité de croquis, o l'endroit du modèle où tombe l'origine du croquis."""
+def cuboides(boites, k, o, tex, chemin, roche=None, **reste):
+    """roche : côté et dessus d'un vrai bloc du jeu sous les boîtes, qui portent alors le nom de leur face. Écrit un modèle de bloc ou d'objet : k unités de jeu par unité de croquis, o l'endroit du modèle où tombe l'origine du croquis."""
     P, im, lu, W, H = deplie(boites); image(im, tex); E = []
     for i, (c, s, R, m, _) in enumerate(boites):
         u, v = P[i]; w, h, d = s; c = np.array(o) + c * k; a, z = c - s * k / 2, c + s * k / 2
         assert a.min() >= -16 and z.max() <= 32, (chemin, a, z)
-        uv = lambda x, y, l, t: {'uv': r3(((u + x) * 16 / W, (v + y) * 16 / H, (u + x + l) * 16 / W, (v + y + t) * 16 / H)), 'texture': '#0'}
+        face = {'cullface': boites[i][4]} if roche else {}
+        uv = lambda x, y, l, t: {'uv': r3(((u + x) * 16 / W, (v + y) * 16 / H, (u + x + l) * 16 / W, (v + y + t) * 16 / H)), 'texture': '#0', **face}
         e = {'from': r3(a), 'to': r3(z), 'faces': {'up': uv(d, 0, w, d), 'down': uv(d + w, 0, w, d), 'west': uv(0, d, d, h), 'south': uv(d, d, w, h), 'east': uv(d + w, d, d, h), 'north': uv(2 * d + w, d, w, h)}}
         x, y, q = euler(R)
         if max(abs(x), abs(y), abs(q)) > .05: e['rotation'] = {'origin': r3(c), 'x': round(x, 3), 'y': round(y, 3), 'z': round(q, 3)}
         if m.l: e['light_emission'] = 13; e['shade'] = False
+        elif roche: e['light_emission'] = 4   # enfouies dans un bloc plein, elles ne reçoivent aucune lumière
         E.append(e)
-    ecrire(f'assets/cabane/models/{chemin}.json', {'textures': {'0': 'cabane:' + tex, 'particle': 'cabane:' + tex}, 'elements': E, **reste})
+    T = {'0': 'cabane:' + tex, 'particle': 'cabane:' + tex}
+    if roche:
+        T |= {'cote': 'minecraft:block/' + roche[0], 'haut': 'minecraft:block/' + roche[-1], 'particle': 'minecraft:block/' + roche[0]}
+        E.insert(0, {'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': {f: {'texture': '#haut' if f in ('up', 'down') else '#cote', 'cullface': f} for f in ('up', 'down', 'north', 'south', 'east', 'west')}})
+    ecrire(f'assets/cabane/models/{chemin}.json', {'textures': T, 'elements': E, **reste})
 
 def icone32(id, nom):
-    im = Image.open(f'../croquis/icones/{nom}.png').convert('RGBA'); image(im, 'item/' + id)
+    image(nom if isinstance(nom, Image.Image) else Image.open(f'../croquis/icones/{nom}.png').convert('RGBA'), 'item/' + id)
     ecrire(f'assets/cabane/models/item/{id}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'cabane:item/' + id}})
 
 def objet(id, nom):
@@ -102,6 +108,19 @@ def tenu(id, nom, fn, prise, taille, devant=False, haut=0):
 def bloc3d(id, fn, k, icone=None):
     cuboides(faire(fn).boites, k, (8, 0, 8), 'block/' + id, 'block/' + id, ambientocclusion=False)
     ecrire(f'assets/cabane/blockstates/{id}.json', {'variants': {'': {'model': 'cabane:block/' + id}}}); objet(id, icone or id)
+
+def machine(id, fn, k):
+    """Une machine dont la façade regarde le joueur qui la pose."""
+    bloc3d(id, fn, k, outils.icone32(fn)); ecrire(f'assets/cabane/blockstates/{id}.json', {'variants': {f'facing={f}': {'model': 'cabane:block/' + id, **({'y': y} if y else {})} for f, y in (('south', 0), ('west', 90), ('north', 180), ('east', 270))}})
+
+def minerai(id, gangue, *roche):
+    B = []
+    for face, r in (('south', (0, 0, 0)), ('east', (0, 90, 0)), ('north', (0, 180, 0)), ('west', (0, 270, 0)), ('up', (-90, 0, 0)), ('down', (90, 0, 0))):
+        m = Modele()
+        with m.os((0, 8, 0), r), m.os((0, 0, 8)): gangue(m)
+        B += [(*b_[:4], face) for b_ in m.boites]
+    cuboides(B, 1, (8, 0, 8), 'block/' + id, 'block/' + id, roche, parent='minecraft:block/block')
+    ecrire(f'assets/cabane/blockstates/{id}.json', {'variants': {'': {'model': 'cabane:block/' + id}}}); ecrire(f'assets/cabane/items/{id}.json', {'model': {'type': 'minecraft:model', 'model': 'cabane:block/' + id}})
 
 JD, JG, BD, BG, T_E, CO = 'jambe_d', 'jambe_g', 'bras_d', 'bras_g', 'tete', 'corps'
 # Le membre de chaque groupe d'os du croquis, dans l'ordre où il est dessiné ; ce qui manque ne bouge pas.
@@ -135,7 +154,8 @@ def creature(nom, fn):
     ecrire(f'assets/cabane/creatures/{nom}.json', {'l': W, 'h': H, 'lueur': bool(lu.any()), 'groupes': list(G.values())}); return len(B), [(g['nom'], len(g['b'])) for g in G.values()]
 
 PIVOTS = {'tete': (0, 24, 0), 'corps': (0, 24, 0), 'bras_d': (-5, 22, 0), 'bras_g': (5, 22, 0), 'jambe_d': (-1.9, 12, 0), 'jambe_g': (1.9, 12, 0)}
-def armure(metal, fn, tissu):
+ECART = {'jambe_d': -2.7, 'jambe_g': 2.7}
+def armure(metal, fn, tissu, fort, lueur_):
     """Une armure portée : chaque boîte va à une pièce et suit un membre du joueur. Le mannequin du croquis est retiré."""
     base = len(armes.porteur().boites); P = {q: [] for q in ('casque', 'plastron', 'jambieres', 'bottes')}; M = np.diag((1., -1, -1)); I = np.eye(3)
     for c, s, R, m, g in fn().boites[base:]:
@@ -149,9 +169,25 @@ def armure(metal, fn, tissu):
         elif y < 12.6: piece, membre = 'jambieres', 'corps' if abs(x) < .9 else 'jambe_' + cote
         elif abs(x) > 5.3 and y > 18: piece, membre = 'plastron', 'bras_' + cote
         else: piece, membre = 'plastron', 'corps'
+        if piece == 'jambieres' and abs(x) >= .9 and s[0] > 4.5: s = s + .7   # les plaques des cuisses ressortent du tissu
         P[piece].append((c, s, R, m, None, membre))
     for q in (-1, 1): P['jambieres'].append((np.array((q * 2, 8.4, 0)), np.array((5., 7.4, 5.)), I, tissu, None, 'jambe_d' if q < 0 else 'jambe_g'))
     P['jambieres'].append((np.array((0, 13., 0)), np.array((9., 3.2, 5.)), I, tissu, None, 'corps'))
+    # les icônes montrent les mêmes pièces ; seul le plastron ailé garde ses ailes
+    for piece, l in P.items():
+        aile = [b_ for b_ in l if b_[0][2] < -3.6]
+        for id, garde_ in ((f'{piece}_{metal}', [b_ for b_ in l if not any(b_ is a for a in aile)] if piece == 'plastron' else l), *([('plastron_aile', l)] if piece == 'plastron' and metal == 'astrium' else [])):
+            m = Modele()
+            for c, s, R, t, _, membre in garde_:
+                if piece in ('jambieres', 'bottes'):   # jambes écartées, sans le pan du milieu, pour qu'on lise la pièce
+                    if s[1] > 12 or membre == 'corps' and t is not tissu: continue
+                    c = c + np.array((ECART.get(membre, 0), 0, 0)); s = s + np.array((5, 0, 0)) if membre == 'corps' else s
+                if piece == 'bottes': c, s = c * (1, 1.6, 1), s * (1, 1.6, 1)
+                m.pile.append((R, c)); m.b(*(-s / 2), *s, t); m.pile.pop()
+            if piece == 'bottes':
+                for q in (-1, 1): x = q * 4.8 - 2.6; m.b(x, 0, 2.6, 5.2, 3.6, 3.4, fort); m.b(x - .3, 8.6, -3.3, 5.8, 1.8, 6.8, fort); m.b(x + 1.5, 4.6, 3, 2.2, 2.2, .9, lueur_, (0, 0, 45))
+            if piece == 'jambieres': m.b(-7.3, 13.4, -2.9, 14.6, 2, 5.8, fort); m.b(-1.4, 13, 2.6, 2.8, 2.8, .9, lueur_, (0, 0, 45))
+            objet(id, outils.icone32(m, ay=-24, ax=14))
     toutes = [b_ for l in P.values() for b_ in l]; coins, im, lu, W, H = deplie(toutes); image(im, 'entity/armure_' + metal); i = 0
     if lu.any(): image(lu, f'entity/armure_{metal}_lueur')
     J = {'l': W, 'h': H, 'lueur': bool(lu.any())}
@@ -175,6 +211,11 @@ if __name__ == '__main__':
         ('hache_magma', 'hache', armes.hache_braise, -12, .32, True), ('marteau_racines', 'marteau', armes.marteau_ambre, -12, .32), ('arc_blizzard', 'arc', armes.arc_givre, 0, .42, True, 3.4), ('baton_celeste', 'baton', armes.baton_astre, -8, .3),
         *((f'stick_{a}', f'st-{b_}', f, -10, .3) for a, b_, f in (('vitesse', 'vitesse', vitesse), ('force', 'force', force), ('saut', 'saut', saut), ('soin', 'soin', soin), ('resistance', 'resistance', resistance), ('ombre', 'invisible', invisible), ('gel', 'gel', gel), ('elan', 'elan', elan))), ('stick_god', 'st-god', god, -12, .23)):
         print(i_, tenu(i_, n, fn, p, t, *d), 'boîtes')
+    for i_, fn in outils.OUTILS.items():
+        sorte = i_.split('_')[0]; tenu(i_, outils.icone32(fn, -42, -20, 8), fn, -7 if sorte != 'epee' else -5, .33, sorte in ('hache', 'pioche'))
+    for i_, fn in outils.PETITS.items(): objet(i_, outils.icone32(fn))
+    for i_, g, *roche in (('minerai_ambrine', 'ambrine', 'stone'), ('minerai_ambrine_profond', 'ambrine', 'deepslate', 'deepslate_top'), ('minerai_givrine', 'givrine', 'deepslate', 'deepslate_top'), ('minerai_braisite', 'braisite', 'netherrack'), ('minerai_astrium', 'astrium', 'end_stone')): minerai(i_, outils.GANGUES[g], *roche)
+    machine('broyeur', broyeur, .86); machine('forge', forge_r, .8)
     bloc3d('spawner', cage(BARR, AMB), 1); bloc3d('attrape_etoiles', attrape, .45, 'attrape'); bloc3d('foreuse', lambda m: scale(m, 1, (0, 6, 0), foreuse), .42, 'foreuse'); bloc3d('souche', lambda m: scale(m, 1, (0, 2, 0), souche), .62); bloc3d('pousse_ancienne', lambda m: scale(m, 1, (0, 3, 0), pousse), .6, 'pousse')
     for n in ('seigneur', 'gardien', 'reine', 'bete', 'garde', 'araignee', 'spectre', 'marchande', 'forgeron', 'capitaine', 'mage', 'roi_os'): print(n, *creature(n, getattr(persos, n)))
-    for n, fn, t in (('ambrine', armes.ar_ambre, armes.BOI), ('givrine', armes.ar_givre, armes.AZ), ('braisite', armes.ar_braise, armes.BR), ('astrium', armes.ar_astre, armes.AS)): print(n, armure(n, fn, t))
+    for n, fn, *t in (('ambrine', armes.ar_ambre, armes.BOI, armes.RES, armes.AMBL), ('givrine', armes.ar_givre, armes.AZ, armes.ARG, armes.GIL), ('braisite', armes.ar_braise, armes.BR, armes.BRC, armes.LAV), ('astrium', armes.ar_astre, armes.AS, armes.ORR, armes.ASL)): print(n, armure(n, fn, *t))

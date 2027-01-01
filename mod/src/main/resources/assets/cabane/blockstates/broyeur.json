@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"cabane:block/broyeur"}}}
+{"variants":{"facing=south":{"model":"cabane:block/broyeur"},"facing=west":{"model":"cabane:block/broyeur","y":90},"facing=north":{"model":"cabane:block/broyeur","y":180},"facing=east":{"model":"cabane:block/broyeur","y":270}}}

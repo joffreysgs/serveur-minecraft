@@ -21,10 +21,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Le broyeur et la forge. Le serveur décide de tout : l'écran ne fait qu'envoyer le bouton cliqué. */
@@ -33,6 +36,13 @@ final class Machines {
 		private final String page;
 
 		Bloc(BlockBehaviour.Properties p, String page) { super(p); this.page = page; }
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(BlockStateProperties.HORIZONTAL_FACING); }
+
+		/** La façade regarde celui qui la pose. */
+		@Override
+		public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, c.getHorizontalDirection().getOpposite()); }
 
 		@Override
 		protected InteractionResult useWithoutItem(BlockState e, Level l, BlockPos pos, Player j, BlockHitResult r) {
