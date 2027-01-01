@@ -1,0 +1,73 @@
+{
+  "fermes": {},
+  "souches": {},
+  "joueurs": {},
+  "lieux": {
+    "arene": {
+      "dim": "minecraft:overworld",
+      "x": -59.5,
+      "y": 161.0,
+      "z": -83.5,
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "boss": {
+      "dim": "minecraft:overworld",
+      "x": -34.5,
+      "y": 167.0,
+      "z": -136.5,
+      "yaw": 180.0,
+      "pitch": 0.0
+    },
+    "chateau": {
+      "dim": "minecraft:overworld",
+      "x": -154.5,
+      "y": 184.0,
+      "z": -179.5,
+      "yaw": 90.0,
+      "pitch": 0.0
+    },
+    "cryptes": {
+      "dim": "minecraft:overworld",
+      "x": -90.5,
+      "y": 174.0,
+      "z": -197.5,
+      "yaw": 180.0,
+      "pitch": 0.0
+    },
+    "marche": {
+      "dim": "minecraft:overworld",
+      "x": -119.5,
+      "y": 166.0,
+      "z": -44.5,
+      "yaw": 200.0,
+      "pitch": 0.0
+    },
+    "portails": {
+      "dim": "minecraft:overworld",
+      "x": -189.5,
+      "y": 173.0,
+      "z": -107.5,
+      "yaw": 90.0,
+      "pitch": 0.0
+    },
+    "spawn": {
+      "dim": "minecraft:overworld",
+      "x": -111.5,
+      "y": 170.0,
+      "z": -103.5,
+      "yaw": 180.0,
+      "pitch": 0.0
+    }
+  },
+  "ile": {
+    "dim": "minecraft:overworld",
+    "x": -111.5,
+    "y": 169.0,
+    "z": -127.5,
+    "yaw": 0.0,
+    "pitch": 0.0
+  },
+  "allume": 81,
+  "archipel": true
+}
