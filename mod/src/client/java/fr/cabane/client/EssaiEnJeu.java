@@ -366,6 +366,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			boolean nous = k >= 2;
 			srv.runCommand("clear " + moi);
 			srv.runCommand("tp " + moi + " 608.5 -60 601.5 0 26");
+			c.waitTicks(40);
 			srv.runCommand("setblock 608 -60 604 minecraft:air");
 			srv.runCommand("setblock 608 -60 604 " + (nous ? "cabane:coffre_astrium[facing=north]" : "minecraft:barrel"));
 			c.waitTicks(10);
