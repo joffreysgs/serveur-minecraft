@@ -583,8 +583,10 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			aller(c, s, moi, 42.5, 51, -71.5, 180);
 			srv.runCommand("effect clear " + moi + " slowness");
 			boolean encore = false;
-			for (int i = 0; i < 300 && !encore; i++) { c.waitTicks(1); encore = c.computeOnClient(m -> m.player.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)); }
-			verifier(encore, "figé, le Gardien n'attaque plus");
+			// Les gardes le repoussent : on le ramène, sinon il finit hors de portée de l'onde.
+			for (int i = 0; i < 300 && !encore; i++) { if (i % 10 == 9) srv.runCommand("execute in cabane:arenes run tp " + moi + " 42.5 51 4928.5 180 0"); c.waitTicks(1); encore = c.computeOnClient(m -> m.player.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)); }
+			srv.runOnServer(m -> { var p = m.getPlayerList().getPlayers().get(0); SUITE = p.distanceTo(boss(m)) + " blocs, " + p.position(); });
+			verifier(encore, "figé, le Gardien n'attaque plus : " + SUITE);
 			srv.runCommand("kill @e[type=cabane:garde]");
 			c.waitTicks(110);
 			srv.runOnServer(m -> verifier(!boss(m).isNoAi(), "le Gardien reste figé"));
@@ -635,6 +637,8 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		for (int i = 0; i < 20 && !vide(s, grille); i++) { tuer(c, s); c.waitTicks(40); }
 		verifier(vide(s, grille), "grille fermée : " + grille);
 	}
+
+	private static volatile String SUITE = "";
 
 	private static boolean vide(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext s, net.minecraft.core.BlockPos b) { return s.computeOnServer(m -> m.getPlayerList().getPlayers().get(0).level().getBlockState(b).isAir()); }
 
