@@ -1,0 +1,12 @@
+Compiled from "PlayerTabOverlay.java"
+public class net.minecraft.client.gui.components.PlayerTabOverlay implements net.minecraft.client.gui.components.Renderable {
+  public static final int MAX_ROWS_PER_COL;
+  public net.minecraft.client.gui.components.PlayerTabOverlay(net.minecraft.client.Minecraft, net.minecraft.client.gui.Hud);
+  public net.minecraft.network.chat.Component getNameForDisplay(net.minecraft.client.multiplayer.PlayerInfo);
+  public void setVisible(boolean);
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);
+  protected void extractPingIcon(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, int, net.minecraft.client.multiplayer.PlayerInfo);
+  public void setFooter(net.minecraft.network.chat.Component);
+  public void setHeader(net.minecraft.network.chat.Component);
+  public void reset();
+}

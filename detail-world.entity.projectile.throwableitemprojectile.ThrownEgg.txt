@@ -1,0 +1,209 @@
+Compiled from "ThrownEgg.java"
+public class net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile {
+  private static final net.minecraft.world.entity.EntityDimensions ZERO_SIZED_DIMENSIONS;
+
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg>, net.minecraft.world.level.Level);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: aload_2
+         3: invokespecial #1                  // Method net/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile."<init>":(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+         6: return
+
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack);
+    Code:
+         0: aload_0
+         1: getstatic     #7                  // Field net/minecraft/world/entity/EntityTypes.EGG:Lnet/minecraft/world/entity/EntityType;
+         4: aload_2
+         5: aload_1
+         6: aload_3
+         7: invokespecial #13                 // Method net/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile."<init>":(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;)V
+        10: return
+
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg(net.minecraft.world.level.Level, double, double, double, net.minecraft.world.item.ItemStack);
+    Code:
+         0: aload_0
+         1: getstatic     #7                  // Field net/minecraft/world/entity/EntityTypes.EGG:Lnet/minecraft/world/entity/EntityType;
+         4: dload_2
+         5: dload         4
+         7: dload         6
+         9: aload_1
+        10: aload         8
+        12: invokespecial #16                 // Method net/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile."<init>":(Lnet/minecraft/world/entity/EntityType;DDDLnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;)V
+        15: return
+
+  public void handleEntityEvent(byte);
+    Code:
+         0: iload_1
+         1: iconst_3
+         2: if_icmpne     122
+         5: aload_0
+         6: invokevirtual #21                 // Method getItem:()Lnet/minecraft/world/item/ItemStack;
+         9: astore_2
+        10: aload_2
+        11: invokevirtual #27                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        14: ifne          122
+        17: new           #33                 // class net/minecraft/core/particles/ItemParticleOption
+        20: dup
+        21: getstatic     #35                 // Field net/minecraft/core/particles/ParticleTypes.ITEM:Lnet/minecraft/core/particles/ParticleType;
+        24: aload_2
+        25: invokestatic  #41                 // Method net/minecraft/world/item/ItemStackTemplate.fromNonEmptyStack:(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStackTemplate;
+        28: invokespecial #47                 // Method net/minecraft/core/particles/ItemParticleOption."<init>":(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/world/item/ItemStackTemplate;)V
+        31: astore_3
+        32: iconst_0
+        33: istore        4
+        35: iload         4
+        37: bipush        8
+        39: if_icmpge     122
+        42: aload_0
+        43: invokevirtual #50                 // Method level:()Lnet/minecraft/world/level/Level;
+        46: aload_3
+        47: aload_0
+        48: invokevirtual #54                 // Method getX:()D
+        51: aload_0
+        52: invokevirtual #58                 // Method getY:()D
+        55: aload_0
+        56: invokevirtual #61                 // Method getZ:()D
+        59: aload_0
+        60: getfield      #64                 // Field random:Lnet/minecraft/util/RandomSource;
+        63: invokeinterface #68,  1           // InterfaceMethod net/minecraft/util/RandomSource.nextFloat:()F
+        68: f2d
+        69: ldc2_w        #74                 // double 0.5d
+        72: dsub
+        73: ldc2_w        #76                 // double 0.08d
+        76: dmul
+        77: aload_0
+        78: getfield      #64                 // Field random:Lnet/minecraft/util/RandomSource;
+        81: invokeinterface #68,  1           // InterfaceMethod net/minecraft/util/RandomSource.nextFloat:()F
+        86: f2d
+        87: ldc2_w        #74                 // double 0.5d
+        90: dsub
+        91: ldc2_w        #76                 // double 0.08d
+        94: dmul
+        95: aload_0
+        96: getfield      #64                 // Field random:Lnet/minecraft/util/RandomSource;
+        99: invokeinterface #68,  1           // InterfaceMethod net/minecraft/util/RandomSource.nextFloat:()F
+       104: f2d
+       105: ldc2_w        #74                 // double 0.5d
+       108: dsub
+       109: ldc2_w        #76                 // double 0.08d
+       112: dmul
+       113: invokevirtual #78                 // Method net/minecraft/world/level/Level.addParticle:(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V
+       116: iinc          4, 1
+       119: goto          35
+       122: return
+
+  protected void onHitEntity(net.minecraft.world.phys.EntityHitResult);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokespecial #84                 // Method net/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile.onHitEntity:(Lnet/minecraft/world/phys/EntityHitResult;)V
+         5: aload_1
+         6: invokevirtual #88                 // Method net/minecraft/world/phys/EntityHitResult.getEntity:()Lnet/minecraft/world/entity/Entity;
+         9: aload_0
+        10: invokevirtual #94                 // Method damageSources:()Lnet/minecraft/world/damagesource/DamageSources;
+        13: aload_0
+        14: aload_0
+        15: invokevirtual #98                 // Method getOwner:()Lnet/minecraft/world/entity/Entity;
+        18: invokevirtual #101                // Method net/minecraft/world/damagesource/DamageSources.thrown:(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/damagesource/DamageSource;
+        21: fconst_0
+        22: invokevirtual #107                // Method net/minecraft/world/entity/Entity.hurt:(Lnet/minecraft/world/damagesource/DamageSource;F)V
+        25: return
+
+  protected void onHit(net.minecraft.world.phys.HitResult);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokespecial #113                // Method net/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile.onHit:(Lnet/minecraft/world/phys/HitResult;)V
+         5: aload_0
+         6: invokevirtual #50                 // Method level:()Lnet/minecraft/world/level/Level;
+         9: invokevirtual #117                // Method net/minecraft/world/level/Level.isClientSide:()Z
+        12: ifne          181
+        15: aload_0
+        16: getfield      #64                 // Field random:Lnet/minecraft/util/RandomSource;
+        19: bipush        8
+        21: invokeinterface #120,  2          // InterfaceMethod net/minecraft/util/RandomSource.nextInt:(I)I
+        26: ifne          168
+        29: iconst_1
+        30: istore_2
+        31: aload_0
+        32: getfield      #64                 // Field random:Lnet/minecraft/util/RandomSource;
+        35: bipush        32
+        37: invokeinterface #120,  2          // InterfaceMethod net/minecraft/util/RandomSource.nextInt:(I)I
+        42: ifne          47
+        45: iconst_4
+        46: istore_2
+        47: iconst_0
+        48: istore_3
+        49: iload_3
+        50: iload_2
+        51: if_icmpge     168
+        54: getstatic     #124                // Field net/minecraft/world/entity/EntityTypes.CHICKEN:Lnet/minecraft/world/entity/EntityType;
+        57: aload_0
+        58: invokevirtual #50                 // Method level:()Lnet/minecraft/world/level/Level;
+        61: getstatic     #127                // Field net/minecraft/world/entity/EntitySpawnReason.TRIGGERED:Lnet/minecraft/world/entity/EntitySpawnReason;
+        64: invokevirtual #133                // Method net/minecraft/world/entity/EntityType.create:(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/EntitySpawnReason;)Lnet/minecraft/world/entity/Entity;
+        67: checkcast     #139                // class net/minecraft/world/entity/animal/chicken/Chicken
+        70: astore        4
+        72: aload         4
+        74: ifnull        162
+        77: aload         4
+        79: sipush        -24000
+        82: invokevirtual #143                // Method net/minecraft/world/entity/animal/chicken/Chicken.setAge:(I)V
+        85: aload         4
+        87: aload_0
+        88: invokevirtual #54                 // Method getX:()D
+        91: aload_0
+        92: invokevirtual #58                 // Method getY:()D
+        95: aload_0
+        96: invokevirtual #61                 // Method getZ:()D
+        99: aload_0
+       100: invokevirtual #147                // Method getYRot:()F
+       103: fconst_0
+       104: invokevirtual #150                // Method net/minecraft/world/entity/animal/chicken/Chicken.snapTo:(DDDFF)V
+       107: aload_0
+       108: invokevirtual #21                 // Method getItem:()Lnet/minecraft/world/item/ItemStack;
+       111: getstatic     #154                // Field net/minecraft/core/component/DataComponents.CHICKEN_VARIANT:Lnet/minecraft/core/component/DataComponentType;
+       114: invokevirtual #160                // Method net/minecraft/world/item/ItemStack.get:(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;
+       117: checkcast     #164                // class net/minecraft/core/Holder
+       120: invokestatic  #166                // Method java/util/Optional.ofNullable:(Ljava/lang/Object;)Ljava/util/Optional;
+       123: aload         4
+       125: dup
+       126: invokestatic  #172                // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;
+       129: pop
+       130: invokedynamic #178,  0            // InvokeDynamic #0:accept:(Lnet/minecraft/world/entity/animal/chicken/Chicken;)Ljava/util/function/Consumer;
+       135: invokevirtual #182                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+       138: aload         4
+       140: getstatic     #186                // Field ZERO_SIZED_DIMENSIONS:Lnet/minecraft/world/entity/EntityDimensions;
+       143: invokevirtual #190                // Method net/minecraft/world/entity/animal/chicken/Chicken.fudgePositionAfterSizeChange:(Lnet/minecraft/world/entity/EntityDimensions;)Z
+       146: ifne          152
+       149: goto          168
+       152: aload_0
+       153: invokevirtual #50                 // Method level:()Lnet/minecraft/world/level/Level;
+       156: aload         4
+       158: invokevirtual #194                // Method net/minecraft/world/level/Level.addFreshEntity:(Lnet/minecraft/world/entity/Entity;)Z
+       161: pop
+       162: iinc          3, 1
+       165: goto          49
+       168: aload_0
+       169: invokevirtual #50                 // Method level:()Lnet/minecraft/world/level/Level;
+       172: aload_0
+       173: iconst_3
+       174: invokevirtual #198                // Method net/minecraft/world/level/Level.broadcastEntityEvent:(Lnet/minecraft/world/entity/Entity;B)V
+       177: aload_0
+       178: invokevirtual #202                // Method discard:()V
+       181: return
+
+  protected net.minecraft.world.item.Item getDefaultItem();
+    Code:
+         0: getstatic     #206                // Field net/minecraft/world/item/Items.EGG:Lnet/minecraft/world/item/Item;
+         3: areturn
+
+  static {};
+    Code:
+         0: fconst_0
+         1: fconst_0
+         2: invokestatic  #211                // Method net/minecraft/world/entity/EntityDimensions.fixed:(FF)Lnet/minecraft/world/entity/EntityDimensions;
+         5: putstatic     #186                // Field ZERO_SIZED_DIMENSIONS:Lnet/minecraft/world/entity/EntityDimensions;
+         8: return
+}

@@ -1,0 +1,386 @@
+Compiled from "BlocksAttacks.java"
+public final class net.minecraft.world.item.component.BlocksAttacks extends java.lang.Record {
+  private final float blockDelaySeconds;
+
+  private final float disableCooldownScale;
+
+  private final java.util.List<net.minecraft.world.item.component.BlocksAttacks$DamageReduction> damageReductions;
+
+  private final net.minecraft.world.item.component.BlocksAttacks$ItemDamageFunction itemDamage;
+
+  private final java.util.Optional<net.minecraft.core.HolderSet<net.minecraft.world.damagesource.DamageType>> bypassedBy;
+
+  private final java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> blockSound;
+
+  private final java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> disableSound;
+
+  public static final com.mojang.serialization.Codec<net.minecraft.world.item.component.BlocksAttacks> CODEC;
+
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.component.BlocksAttacks> STREAM_CODEC;
+
+  public net.minecraft.world.item.component.BlocksAttacks(float, float, java.util.List<net.minecraft.world.item.component.BlocksAttacks$DamageReduction>, net.minecraft.world.item.component.BlocksAttacks$ItemDamageFunction, java.util.Optional<net.minecraft.core.HolderSet<net.minecraft.world.damagesource.DamageType>>, java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>>, java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>>);
+    Code:
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+         4: aload_0
+         5: fload_1
+         6: putfield      #7                  // Field blockDelaySeconds:F
+         9: aload_0
+        10: fload_2
+        11: putfield      #13                 // Field disableCooldownScale:F
+        14: aload_0
+        15: aload_3
+        16: putfield      #16                 // Field damageReductions:Ljava/util/List;
+        19: aload_0
+        20: aload         4
+        22: putfield      #20                 // Field itemDamage:Lnet/minecraft/world/item/component/BlocksAttacks$ItemDamageFunction;
+        25: aload_0
+        26: aload         5
+        28: putfield      #24                 // Field bypassedBy:Ljava/util/Optional;
+        31: aload_0
+        32: aload         6
+        34: putfield      #28                 // Field blockSound:Ljava/util/Optional;
+        37: aload_0
+        38: aload         7
+        40: putfield      #31                 // Field disableSound:Ljava/util/Optional;
+        43: return
+
+  public void onBlocked(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity);
+    Code:
+         0: aload_0
+         1: getfield      #28                 // Field blockSound:Ljava/util/Optional;
+         4: aload_1
+         5: aload_2
+         6: invokedynamic #34,  0             // InvokeDynamic #0:accept:(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/function/Consumer;
+        11: invokevirtual #38                 // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+        14: return
+
+  public void disable(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity, float, net.minecraft.world.item.ItemStack);
+    Code:
+         0: aload_0
+         1: fload_3
+         2: invokevirtual #44                 // Method disableBlockingForTicks:(F)I
+         5: istore        5
+         7: iload         5
+         9: ifle          55
+        12: aload_2
+        13: instanceof    #48                 // class net/minecraft/world/entity/player/Player
+        16: ifeq          37
+        19: aload_2
+        20: checkcast     #48                 // class net/minecraft/world/entity/player/Player
+        23: astore        6
+        25: aload         6
+        27: invokevirtual #50                 // Method net/minecraft/world/entity/player/Player.getCooldowns:()Lnet/minecraft/world/item/ItemCooldowns;
+        30: aload         4
+        32: iload         5
+        34: invokevirtual #54                 // Method net/minecraft/world/item/ItemCooldowns.addCooldown:(Lnet/minecraft/world/item/ItemStack;I)V
+        37: aload_2
+        38: invokevirtual #60                 // Method net/minecraft/world/entity/LivingEntity.stopUsingItem:()V
+        41: aload_0
+        42: getfield      #31                 // Field disableSound:Ljava/util/Optional;
+        45: aload_1
+        46: aload_2
+        47: invokedynamic #65,  0             // InvokeDynamic #1:accept:(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/function/Consumer;
+        52: invokevirtual #38                 // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+        55: return
+
+  public void hurtBlockingItem(net.minecraft.world.level.Level, net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity, net.minecraft.world.InteractionHand, float);
+    Code:
+         0: aload_3
+         1: instanceof    #48                 // class net/minecraft/world/entity/player/Player
+         4: ifeq          16
+         7: aload_3
+         8: checkcast     #48                 // class net/minecraft/world/entity/player/Player
+        11: astore        6
+        13: goto          17
+        16: return
+        17: aload_1
+        18: invokevirtual #66                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+        21: ifne          39
+        24: aload         6
+        26: getstatic     #72                 // Field net/minecraft/stats/Stats.ITEM_USED:Lnet/minecraft/stats/StatType;
+        29: aload_2
+        30: invokevirtual #78                 // Method net/minecraft/world/item/ItemStack.getItem:()Lnet/minecraft/world/item/Item;
+        33: invokevirtual #84                 // Method net/minecraft/stats/StatType.get:(Ljava/lang/Object;)Lnet/minecraft/stats/Stat;
+        36: invokevirtual #90                 // Method net/minecraft/world/entity/player/Player.awardStat:(Lnet/minecraft/stats/Stat;)V
+        39: aload_0
+        40: getfield      #20                 // Field itemDamage:Lnet/minecraft/world/item/component/BlocksAttacks$ItemDamageFunction;
+        43: fload         5
+        45: invokevirtual #94                 // Method net/minecraft/world/item/component/BlocksAttacks$ItemDamageFunction.apply:(F)I
+        48: istore        7
+        50: iload         7
+        52: ifle          67
+        55: aload_2
+        56: iload         7
+        58: aload_3
+        59: aload         4
+        61: invokevirtual #99                 // Method net/minecraft/world/InteractionHand.asEquipmentSlot:()Lnet/minecraft/world/entity/EquipmentSlot;
+        64: invokevirtual #105                // Method net/minecraft/world/item/ItemStack.hurtAndBreak:(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V
+        67: return
+
+  private int disableBlockingForTicks(float);
+    Code:
+         0: fload_1
+         1: aload_0
+         2: getfield      #13                 // Field disableCooldownScale:F
+         5: fmul
+         6: fstore_2
+         7: fload_2
+         8: fconst_0
+         9: fcmpl
+        10: ifle          21
+        13: fload_2
+        14: ldc           #111                // float 20.0f
+        16: fmul
+        17: invokestatic  #112                // Method java/lang/Math.round:(F)I
+        20: ireturn
+        21: iconst_0
+        22: ireturn
+
+  public int blockDelayTicks();
+    Code:
+         0: aload_0
+         1: getfield      #7                  // Field blockDelaySeconds:F
+         4: ldc           #111                // float 20.0f
+         6: fmul
+         7: invokestatic  #112                // Method java/lang/Math.round:(F)I
+        10: ireturn
+
+  public java.util.Optional<java.lang.Float> resolveBlockedDamage(net.minecraft.world.damagesource.DamageSource, float, double);
+    Code:
+         0: fconst_0
+         1: fstore        5
+         3: aload_0
+         4: getfield      #16                 // Field damageReductions:Ljava/util/List;
+         7: invokeinterface #117,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+        12: astore        6
+        14: aload         6
+        16: invokeinterface #123,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+        21: ifeq          52
+        24: aload         6
+        26: invokeinterface #128,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        31: checkcast     #132                // class net/minecraft/world/item/component/BlocksAttacks$DamageReduction
+        34: astore        7
+        36: fload         5
+        38: aload         7
+        40: aload_1
+        41: fload_2
+        42: dload_3
+        43: invokevirtual #134                // Method net/minecraft/world/item/component/BlocksAttacks$DamageReduction.resolve:(Lnet/minecraft/world/damagesource/DamageSource;FD)F
+        46: fadd
+        47: fstore        5
+        49: goto          14
+        52: fload         5
+        54: fconst_0
+        55: fcmpl
+        56: ifle          74
+        59: fload         5
+        61: fload_2
+        62: invokestatic  #138                // Method java/lang/Math.min:(FF)F
+        65: invokestatic  #142                // Method java/lang/Float.valueOf:(F)Ljava/lang/Float;
+        68: invokestatic  #148                // Method java/util/Optional.of:(Ljava/lang/Object;)Ljava/util/Optional;
+        71: goto          77
+        74: invokestatic  #152                // Method java/util/Optional.empty:()Ljava/util/Optional;
+        77: areturn
+
+  public final java.lang.String toString();
+    Code:
+         0: aload_0
+         1: invokedynamic #156,  0            // InvokeDynamic #2:toString:(Lnet/minecraft/world/item/component/BlocksAttacks;)Ljava/lang/String;
+         6: areturn
+
+  public final int hashCode();
+    Code:
+         0: aload_0
+         1: invokedynamic #160,  0            // InvokeDynamic #2:hashCode:(Lnet/minecraft/world/item/component/BlocksAttacks;)I
+         6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokedynamic #164,  0            // InvokeDynamic #2:equals:(Lnet/minecraft/world/item/component/BlocksAttacks;Ljava/lang/Object;)Z
+         7: ireturn
+
+  public float blockDelaySeconds();
+    Code:
+         0: aload_0
+         1: getfield      #7                  // Field blockDelaySeconds:F
+         4: freturn
+
+  public float disableCooldownScale();
+    Code:
+         0: aload_0
+         1: getfield      #13                 // Field disableCooldownScale:F
+         4: freturn
+
+  public java.util.List<net.minecraft.world.item.component.BlocksAttacks$DamageReduction> damageReductions();
+    Code:
+         0: aload_0
+         1: getfield      #16                 // Field damageReductions:Ljava/util/List;
+         4: areturn
+
+  public net.minecraft.world.item.component.BlocksAttacks$ItemDamageFunction itemDamage();
+    Code:
+         0: aload_0
+         1: getfield      #20                 // Field itemDamage:Lnet/minecraft/world/item/component/BlocksAttacks$ItemDamageFunction;
+         4: areturn
+
+  public java.util.Optional<net.minecraft.core.HolderSet<net.minecraft.world.damagesource.DamageType>> bypassedBy();
+    Code:
+         0: aload_0
+         1: getfield      #24                 // Field bypassedBy:Ljava/util/Optional;
+         4: areturn
+
+  public java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> blockSound();
+    Code:
+         0: aload_0
+         1: getfield      #28                 // Field blockSound:Ljava/util/Optional;
+         4: areturn
+
+  public java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> disableSound();
+    Code:
+         0: aload_0
+         1: getfield      #31                 // Field disableSound:Ljava/util/Optional;
+         4: areturn
+
+  private static void lambda$disable$0(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity, net.minecraft.core.Holder);
+    Code:
+         0: aload_0
+         1: aconst_null
+         2: aload_1
+         3: invokevirtual #168                // Method net/minecraft/world/entity/LivingEntity.getX:()D
+         6: aload_1
+         7: invokevirtual #172                // Method net/minecraft/world/entity/LivingEntity.getY:()D
+        10: aload_1
+        11: invokevirtual #175                // Method net/minecraft/world/entity/LivingEntity.getZ:()D
+        14: aload_2
+        15: aload_1
+        16: invokevirtual #178                // Method net/minecraft/world/entity/LivingEntity.getSoundSource:()Lnet/minecraft/sounds/SoundSource;
+        19: ldc           #182                // float 0.8f
+        21: ldc           #182                // float 0.8f
+        23: aload_0
+        24: invokevirtual #183                // Method net/minecraft/server/level/ServerLevel.getRandom:()Lnet/minecraft/util/RandomSource;
+        27: invokeinterface #189,  1          // InterfaceMethod net/minecraft/util/RandomSource.nextFloat:()F
+        32: ldc           #195                // float 0.4f
+        34: fmul
+        35: fadd
+        36: invokevirtual #196                // Method net/minecraft/server/level/ServerLevel.playSound:(Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FF)V
+        39: return
+
+  private static void lambda$onBlocked$0(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity, net.minecraft.core.Holder);
+    Code:
+         0: aload_0
+         1: aconst_null
+         2: aload_1
+         3: invokevirtual #168                // Method net/minecraft/world/entity/LivingEntity.getX:()D
+         6: aload_1
+         7: invokevirtual #172                // Method net/minecraft/world/entity/LivingEntity.getY:()D
+        10: aload_1
+        11: invokevirtual #175                // Method net/minecraft/world/entity/LivingEntity.getZ:()D
+        14: aload_2
+        15: aload_1
+        16: invokevirtual #178                // Method net/minecraft/world/entity/LivingEntity.getSoundSource:()Lnet/minecraft/sounds/SoundSource;
+        19: fconst_1
+        20: ldc           #182                // float 0.8f
+        22: aload_0
+        23: invokevirtual #183                // Method net/minecraft/server/level/ServerLevel.getRandom:()Lnet/minecraft/util/RandomSource;
+        26: invokeinterface #189,  1          // InterfaceMethod net/minecraft/util/RandomSource.nextFloat:()F
+        31: ldc           #195                // float 0.4f
+        33: fmul
+        34: fadd
+        35: invokevirtual #196                // Method net/minecraft/server/level/ServerLevel.playSound:(Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FF)V
+        38: return
+
+  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+    Code:
+         0: aload_0
+         1: getstatic     #200                // Field net/minecraft/util/ExtraCodecs.NON_NEGATIVE_FLOAT:Lcom/mojang/serialization/Codec;
+         4: ldc           #206                // String block_delay_seconds
+         6: fconst_0
+         7: invokestatic  #142                // Method java/lang/Float.valueOf:(F)Ljava/lang/Float;
+        10: invokeinterface #208,  3          // InterfaceMethod com/mojang/serialization/Codec.optionalFieldOf:(Ljava/lang/String;Ljava/lang/Object;)Lcom/mojang/serialization/MapCodec;
+        15: invokedynamic #214,  0            // InvokeDynamic #3:apply:()Ljava/util/function/Function;
+        20: invokevirtual #217                // Method com/mojang/serialization/MapCodec.forGetter:(Ljava/util/function/Function;)Lcom/mojang/serialization/codecs/RecordCodecBuilder;
+        23: getstatic     #200                // Field net/minecraft/util/ExtraCodecs.NON_NEGATIVE_FLOAT:Lcom/mojang/serialization/Codec;
+        26: ldc           #223                // String disable_cooldown_scale
+        28: fconst_1
+        29: invokestatic  #142                // Method java/lang/Float.valueOf:(F)Ljava/lang/Float;
+        32: invokeinterface #208,  3          // InterfaceMethod com/mojang/serialization/Codec.optionalFieldOf:(Ljava/lang/String;Ljava/lang/Object;)Lcom/mojang/serialization/MapCodec;
+        37: invokedynamic #225,  0            // InvokeDynamic #4:apply:()Ljava/util/function/Function;
+        42: invokevirtual #217                // Method com/mojang/serialization/MapCodec.forGetter:(Ljava/util/function/Function;)Lcom/mojang/serialization/codecs/RecordCodecBuilder;
+        45: getstatic     #226                // Field net/minecraft/world/item/component/BlocksAttacks$DamageReduction.CODEC:Lcom/mojang/serialization/Codec;
+        48: invokeinterface #229,  1          // InterfaceMethod com/mojang/serialization/Codec.listOf:()Lcom/mojang/serialization/Codec;
+        53: ldc           #233                // String damage_reductions
+        55: new           #132                // class net/minecraft/world/item/component/BlocksAttacks$DamageReduction
+        58: dup
+        59: ldc           #235                // float 90.0f
+        61: invokestatic  #152                // Method java/util/Optional.empty:()Ljava/util/Optional;
+        64: fconst_0
+        65: fconst_1
+        66: invokespecial #236                // Method net/minecraft/world/item/component/BlocksAttacks$DamageReduction."<init>":(FLjava/util/Optional;FF)V
+        69: invokestatic  #239                // InterfaceMethod java/util/List.of:(Ljava/lang/Object;)Ljava/util/List;
+        72: invokeinterface #208,  3          // InterfaceMethod com/mojang/serialization/Codec.optionalFieldOf:(Ljava/lang/String;Ljava/lang/Object;)Lcom/mojang/serialization/MapCodec;
+        77: invokedynamic #242,  0            // InvokeDynamic #5:apply:()Ljava/util/function/Function;
+        82: invokevirtual #217                // Method com/mojang/serialization/MapCodec.forGetter:(Ljava/util/function/Function;)Lcom/mojang/serialization/codecs/RecordCodecBuilder;
+        85: getstatic     #243                // Field net/minecraft/world/item/component/BlocksAttacks$ItemDamageFunction.CODEC:Lcom/mojang/serialization/Codec;
+        88: ldc           #244                // String item_damage
+        90: getstatic     #246                // Field net/minecraft/world/item/component/BlocksAttacks$ItemDamageFunction.DEFAULT:Lnet/minecraft/world/item/component/BlocksAttacks$ItemDamageFunction;
+        93: invokeinterface #208,  3          // InterfaceMethod com/mojang/serialization/Codec.optionalFieldOf:(Ljava/lang/String;Ljava/lang/Object;)Lcom/mojang/serialization/MapCodec;
+        98: invokedynamic #249,  0            // InvokeDynamic #6:apply:()Ljava/util/function/Function;
+       103: invokevirtual #217                // Method com/mojang/serialization/MapCodec.forGetter:(Ljava/util/function/Function;)Lcom/mojang/serialization/codecs/RecordCodecBuilder;
+       106: getstatic     #250                // Field net/minecraft/core/registries/Registries.DAMAGE_TYPE:Lnet/minecraft/resources/ResourceKey;
+       109: invokestatic  #256                // Method net/minecraft/core/registries/codec/RegistryCodecs.holderSet:(Lnet/minecraft/resources/ResourceKey;)Lcom/mojang/serialization/Codec;
+       112: ldc_w         #262                // String bypassed_by
+       115: invokeinterface #264,  2          // InterfaceMethod com/mojang/serialization/Codec.optionalFieldOf:(Ljava/lang/String;)Lcom/mojang/serialization/MapCodec;
+       120: invokedynamic #267,  0            // InvokeDynamic #7:apply:()Ljava/util/function/Function;
+       125: invokevirtual #217                // Method com/mojang/serialization/MapCodec.forGetter:(Ljava/util/function/Function;)Lcom/mojang/serialization/codecs/RecordCodecBuilder;
+       128: getstatic     #268                // Field net/minecraft/sounds/SoundEvent.CODEC:Lcom/mojang/serialization/Codec;
+       131: ldc_w         #271                // String block_sound
+       134: invokeinterface #264,  2          // InterfaceMethod com/mojang/serialization/Codec.optionalFieldOf:(Ljava/lang/String;)Lcom/mojang/serialization/MapCodec;
+       139: invokedynamic #273,  0            // InvokeDynamic #8:apply:()Ljava/util/function/Function;
+       144: invokevirtual #217                // Method com/mojang/serialization/MapCodec.forGetter:(Ljava/util/function/Function;)Lcom/mojang/serialization/codecs/RecordCodecBuilder;
+       147: getstatic     #268                // Field net/minecraft/sounds/SoundEvent.CODEC:Lcom/mojang/serialization/Codec;
+       150: ldc_w         #274                // String disabled_sound
+       153: invokeinterface #264,  2          // InterfaceMethod com/mojang/serialization/Codec.optionalFieldOf:(Ljava/lang/String;)Lcom/mojang/serialization/MapCodec;
+       158: invokedynamic #276,  0            // InvokeDynamic #9:apply:()Ljava/util/function/Function;
+       163: invokevirtual #217                // Method com/mojang/serialization/MapCodec.forGetter:(Ljava/util/function/Function;)Lcom/mojang/serialization/codecs/RecordCodecBuilder;
+       166: invokevirtual #277                // Method com/mojang/serialization/codecs/RecordCodecBuilder$Instance.group:(Lcom/mojang/datafixers/kinds/App;Lcom/mojang/datafixers/kinds/App;Lcom/mojang/datafixers/kinds/App;Lcom/mojang/datafixers/kinds/App;Lcom/mojang/datafixers/kinds/App;Lcom/mojang/datafixers/kinds/App;Lcom/mojang/datafixers/kinds/App;)Lcom/mojang/datafixers/Products$P7;
+       169: aload_0
+       170: invokedynamic #283,  0            // InvokeDynamic #10:apply:()Lcom/mojang/datafixers/util/Function7;
+       175: invokevirtual #286                // Method com/mojang/datafixers/Products$P7.apply:(Lcom/mojang/datafixers/kinds/Applicative;Lcom/mojang/datafixers/util/Function7;)Lcom/mojang/datafixers/kinds/App;
+       178: areturn
+
+  static {};
+    Code:
+         0: invokedynamic #291,  0            // InvokeDynamic #11:apply:()Ljava/util/function/Function;
+         5: invokestatic  #292                // Method com/mojang/serialization/codecs/RecordCodecBuilder.create:(Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;
+         8: putstatic     #298                // Field CODEC:Lcom/mojang/serialization/Codec;
+        11: getstatic     #299                // Field net/minecraft/network/codec/ByteBufCodecs.FLOAT:Lnet/minecraft/network/codec/StreamCodec;
+        14: invokedynamic #214,  0            // InvokeDynamic #3:apply:()Ljava/util/function/Function;
+        19: getstatic     #299                // Field net/minecraft/network/codec/ByteBufCodecs.FLOAT:Lnet/minecraft/network/codec/StreamCodec;
+        22: invokedynamic #225,  0            // InvokeDynamic #4:apply:()Ljava/util/function/Function;
+        27: getstatic     #305                // Field net/minecraft/world/item/component/BlocksAttacks$DamageReduction.STREAM_CODEC:Lnet/minecraft/network/codec/StreamCodec;
+        30: invokestatic  #308                // InterfaceMethod net/minecraft/network/codec/ByteBufCodecs.list:()Lnet/minecraft/network/codec/StreamCodec$CodecOperation;
+        33: invokeinterface #312,  2          // InterfaceMethod net/minecraft/network/codec/StreamCodec.apply:(Lnet/minecraft/network/codec/StreamCodec$CodecOperation;)Lnet/minecraft/network/codec/StreamCodec;
+        38: invokedynamic #242,  0            // InvokeDynamic #5:apply:()Ljava/util/function/Function;
+        43: getstatic     #317                // Field net/minecraft/world/item/component/BlocksAttacks$ItemDamageFunction.STREAM_CODEC:Lnet/minecraft/network/codec/StreamCodec;
+        46: invokedynamic #249,  0            // InvokeDynamic #6:apply:()Ljava/util/function/Function;
+        51: getstatic     #250                // Field net/minecraft/core/registries/Registries.DAMAGE_TYPE:Lnet/minecraft/resources/ResourceKey;
+        54: invokestatic  #318                // InterfaceMethod net/minecraft/network/codec/ByteBufCodecs.holderSet:(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/network/codec/StreamCodec;
+        57: invokedynamic #321,  0            // InvokeDynamic #12:apply:()Lnet/minecraft/network/codec/StreamCodec$CodecOperation;
+        62: invokeinterface #312,  2          // InterfaceMethod net/minecraft/network/codec/StreamCodec.apply:(Lnet/minecraft/network/codec/StreamCodec$CodecOperation;)Lnet/minecraft/network/codec/StreamCodec;
+        67: invokedynamic #267,  0            // InvokeDynamic #7:apply:()Ljava/util/function/Function;
+        72: getstatic     #323                // Field net/minecraft/sounds/SoundEvent.STREAM_CODEC:Lnet/minecraft/network/codec/StreamCodec;
+        75: invokedynamic #321,  0            // InvokeDynamic #12:apply:()Lnet/minecraft/network/codec/StreamCodec$CodecOperation;
+        80: invokeinterface #312,  2          // InterfaceMethod net/minecraft/network/codec/StreamCodec.apply:(Lnet/minecraft/network/codec/StreamCodec$CodecOperation;)Lnet/minecraft/network/codec/StreamCodec;
+        85: invokedynamic #273,  0            // InvokeDynamic #8:apply:()Ljava/util/function/Function;
+        90: getstatic     #323                // Field net/minecraft/sounds/SoundEvent.STREAM_CODEC:Lnet/minecraft/network/codec/StreamCodec;
+        93: invokedynamic #321,  0            // InvokeDynamic #12:apply:()Lnet/minecraft/network/codec/StreamCodec$CodecOperation;
+        98: invokeinterface #312,  2          // InterfaceMethod net/minecraft/network/codec/StreamCodec.apply:(Lnet/minecraft/network/codec/StreamCodec$CodecOperation;)Lnet/minecraft/network/codec/StreamCodec;
+       103: invokedynamic #276,  0            // InvokeDynamic #9:apply:()Ljava/util/function/Function;
+       108: invokedynamic #283,  0            // InvokeDynamic #10:apply:()Lcom/mojang/datafixers/util/Function7;
+       113: invokestatic  #324                // InterfaceMethod net/minecraft/network/codec/StreamCodec.composite:(Lnet/minecraft/network/codec/StreamCodec;Ljava/util/function/Function;Lnet/minecraft/network/codec/StreamCodec;Ljava/util/function/Function;Lnet/minecraft/network/codec/StreamCodec;Ljava/util/function/Function;Lnet/minecraft/network/codec/StreamCodec;Ljava/util/function/Function;Lnet/minecraft/network/codec/StreamCodec;Ljava/util/function/Function;Lnet/minecraft/network/codec/StreamCodec;Ljava/util/function/Function;Lnet/minecraft/network/codec/StreamCodec;Ljava/util/function/Function;Lcom/mojang/datafixers/util/Function7;)Lnet/minecraft/network/codec/StreamCodec;
+       116: putstatic     #328                // Field STREAM_CODEC:Lnet/minecraft/network/codec/StreamCodec;
+       119: return
+}

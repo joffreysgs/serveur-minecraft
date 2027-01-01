@@ -1,0 +1,17 @@
+Compiled from "StructureTemplateManager.java"
+public class net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager {
+  public static final java.lang.String STRUCTURE_DIRECTORY_NAME;
+  public static final net.minecraft.resources.FileToIdConverter WORLD_STRUCTURE_LISTER;
+  public static final net.minecraft.resources.FileToIdConverter RESOURCE_TEXT_STRUCTURE_LISTER;
+  public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager(net.minecraft.server.packs.resources.ResourceManager, net.minecraft.world.level.storage.LevelStorageSource$LevelStorageAccess, com.mojang.datafixers.DataFixer, net.minecraft.core.HolderGetter<net.minecraft.world.level.block.Block>);
+  public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate getOrEmpty(net.minecraft.resources.Identifier);
+  public java.util.Optional<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate> get(net.minecraft.resources.Identifier);
+  public java.util.stream.Stream<net.minecraft.resources.Identifier> listTemplates();
+  public void onResourceManagerReload(net.minecraft.server.packs.resources.ResourceManager);
+  public void store(net.minecraft.resources.Identifier, net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate);
+  public boolean save(net.minecraft.resources.Identifier);
+  public static boolean save(java.nio.file.Path, net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate, boolean) throws java.io.IOException;
+  public net.minecraft.world.level.levelgen.structure.templatesystem.loader.TemplatePathFactory worldTemplates();
+  public net.minecraft.world.level.levelgen.structure.templatesystem.loader.TemplatePathFactory testTemplates();
+  public void remove(net.minecraft.resources.Identifier);
+}

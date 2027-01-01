@@ -1,0 +1,27 @@
+Compiled from "GameType.java"
+public final class net.minecraft.world.level.GameType extends java.lang.Enum<net.minecraft.world.level.GameType> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.world.level.GameType SURVIVAL;
+  public static final net.minecraft.world.level.GameType CREATIVE;
+  public static final net.minecraft.world.level.GameType ADVENTURE;
+  public static final net.minecraft.world.level.GameType SPECTATOR;
+  public static final net.minecraft.world.level.GameType DEFAULT_MODE;
+  public static final net.minecraft.util.StringRepresentable$EnumCodec<net.minecraft.world.level.GameType> CODEC;
+  public static final net.minecraft.network.codec.EnumStreamCodec<net.minecraft.world.level.GameType> STREAM_CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, java.util.Optional<net.minecraft.world.level.GameType>> OPTIONAL_STREAM_CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.level.GameType> LEGACY_ID_CODEC;
+  public static net.minecraft.world.level.GameType[] values();
+  public static net.minecraft.world.level.GameType valueOf(java.lang.String);
+  public int getId();
+  public java.lang.String getName();
+  public java.lang.String getSerializedName();
+  public net.minecraft.network.chat.Component getLongDisplayName();
+  public net.minecraft.network.chat.Component getShortDisplayName();
+  public void updatePlayerAbilities(net.minecraft.world.entity.player.Abilities);
+  public boolean isBlockPlacingRestricted();
+  public boolean isCreative();
+  public boolean isSurvival();
+  public static net.minecraft.world.level.GameType byId(int);
+  public static net.minecraft.world.level.GameType byName(java.lang.String);
+  public static net.minecraft.world.level.GameType byName(java.lang.String, net.minecraft.world.level.GameType);
+  public static boolean isValidId(int);
+}

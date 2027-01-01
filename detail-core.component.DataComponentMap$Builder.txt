@@ -1,0 +1,127 @@
+Compiled from "DataComponentMap.java"
+public class net.minecraft.core.component.DataComponentMap$Builder implements net.fabricmc.fabric.api.item.v1.FabricComponentMapBuilder {
+  private final it.unimi.dsi.fastutil.objects.Reference2ObjectMap<net.minecraft.core.component.DataComponentType<?>, java.lang.Object> map;
+
+  private java.util.function.Consumer<net.minecraft.core.component.DataComponentMap> validator;
+
+  private net.minecraft.core.component.DataComponentMap$Builder();
+    Code:
+         0: aload_0
+         1: invokespecial #28                 // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: new           #30                 // class it/unimi/dsi/fastutil/objects/Reference2ObjectArrayMap
+         8: dup
+         9: invokespecial #31                 // Method it/unimi/dsi/fastutil/objects/Reference2ObjectArrayMap."<init>":()V
+        12: putfield      #33                 // Field map:Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;
+        15: aload_0
+        16: invokedynamic #52,  0             // InvokeDynamic #0:accept:()Ljava/util/function/Consumer;
+        21: putfield      #54                 // Field validator:Ljava/util/function/Consumer;
+        24: return
+
+  public <T> net.minecraft.core.component.DataComponentMap$Builder set(net.minecraft.core.component.DataComponentType<T>, T);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: aload_2
+         3: invokevirtual #66                 // Method setUnchecked:(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)V
+         6: aload_0
+         7: areturn
+
+  <T> void setUnchecked(net.minecraft.core.component.DataComponentType<T>, java.lang.Object);
+    Code:
+         0: aload_2
+         1: ifnull        19
+         4: aload_0
+         5: getfield      #33                 // Field map:Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;
+         8: aload_1
+         9: aload_2
+        10: invokeinterface #77,  3           // InterfaceMethod it/unimi/dsi/fastutil/objects/Reference2ObjectMap.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+        15: pop
+        16: goto          30
+        19: aload_0
+        20: getfield      #33                 // Field map:Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;
+        23: aload_1
+        24: invokeinterface #81,  2           // InterfaceMethod it/unimi/dsi/fastutil/objects/Reference2ObjectMap.remove:(Ljava/lang/Object;)Ljava/lang/Object;
+        29: pop
+        30: return
+
+  public net.minecraft.core.component.DataComponentMap$Builder addAll(net.minecraft.core.component.DataComponentMap);
+    Code:
+         0: aload_1
+         1: invokeinterface #87,  1           // InterfaceMethod net/minecraft/core/component/DataComponentMap.iterator:()Ljava/util/Iterator;
+         6: astore_2
+         7: aload_2
+         8: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+        13: ifeq          47
+        16: aload_2
+        17: invokeinterface #97,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        22: checkcast     #99                 // class net/minecraft/core/component/TypedDataComponent
+        25: astore_3
+        26: aload_0
+        27: getfield      #33                 // Field map:Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;
+        30: aload_3
+        31: invokevirtual #102                // Method net/minecraft/core/component/TypedDataComponent.type:()Lnet/minecraft/core/component/DataComponentType;
+        34: aload_3
+        35: invokevirtual #104                // Method net/minecraft/core/component/TypedDataComponent.value:()Ljava/lang/Object;
+        38: invokeinterface #77,  3           // InterfaceMethod it/unimi/dsi/fastutil/objects/Reference2ObjectMap.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+        43: pop
+        44: goto          7
+        47: aload_0
+        48: areturn
+
+  public net.minecraft.core.component.DataComponentMap$Builder addValidator(java.util.function.Consumer<net.minecraft.core.component.DataComponentMap>);
+    Code:
+         0: aload_0
+         1: aload_0
+         2: getfield      #54                 // Field validator:Ljava/util/function/Consumer;
+         5: aload_1
+         6: invokeinterface #118,  2          // InterfaceMethod java/util/function/Consumer.andThen:(Ljava/util/function/Consumer;)Ljava/util/function/Consumer;
+        11: putfield      #54                 // Field validator:Ljava/util/function/Consumer;
+        14: aload_0
+        15: areturn
+
+  public net.minecraft.core.component.DataComponentMap build();
+    Code:
+         0: aload_0
+         1: getfield      #33                 // Field map:Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;
+         4: invokestatic  #124                // Method buildFromMapTrusted:(Ljava/util/Map;)Lnet/minecraft/core/component/DataComponentMap;
+         7: astore_1
+         8: aload_0
+         9: getfield      #54                 // Field validator:Ljava/util/function/Consumer;
+        12: aload_1
+        13: invokeinterface #126,  2          // InterfaceMethod java/util/function/Consumer.accept:(Ljava/lang/Object;)V
+        18: aload_1
+        19: areturn
+
+  private static net.minecraft.core.component.DataComponentMap buildFromMapTrusted(java.util.Map<net.minecraft.core.component.DataComponentType<?>, java.lang.Object>);
+    Code:
+         0: aload_0
+         1: invokeinterface #133,  1          // InterfaceMethod java/util/Map.isEmpty:()Z
+         6: ifeq          13
+         9: getstatic     #136                // Field net/minecraft/core/component/DataComponentMap.EMPTY:Lnet/minecraft/core/component/DataComponentMap;
+        12: areturn
+        13: aload_0
+        14: invokeinterface #140,  1          // InterfaceMethod java/util/Map.size:()I
+        19: bipush        8
+        21: if_icmpge     40
+        24: new           #12                 // class net/minecraft/core/component/DataComponentMap$Builder$SimpleMap
+        27: dup
+        28: new           #30                 // class it/unimi/dsi/fastutil/objects/Reference2ObjectArrayMap
+        31: dup
+        32: aload_0
+        33: invokespecial #143                // Method it/unimi/dsi/fastutil/objects/Reference2ObjectArrayMap."<init>":(Ljava/util/Map;)V
+        36: invokespecial #146                // Method net/minecraft/core/component/DataComponentMap$Builder$SimpleMap."<init>":(Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;)V
+        39: areturn
+        40: new           #12                 // class net/minecraft/core/component/DataComponentMap$Builder$SimpleMap
+        43: dup
+        44: new           #148                // class it/unimi/dsi/fastutil/objects/Reference2ObjectOpenHashMap
+        47: dup
+        48: aload_0
+        49: invokespecial #149                // Method it/unimi/dsi/fastutil/objects/Reference2ObjectOpenHashMap."<init>":(Ljava/util/Map;)V
+        52: invokespecial #146                // Method net/minecraft/core/component/DataComponentMap$Builder$SimpleMap."<init>":(Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;)V
+        55: areturn
+
+  private static void lambda$new$0(net.minecraft.core.component.DataComponentMap);
+    Code:
+         0: return
+}

@@ -1,0 +1,22 @@
+Compiled from "ToolMaterial.java"
+public final class net.minecraft.world.item.ToolMaterial extends java.lang.Record {
+  public static final net.minecraft.world.item.ToolMaterial WOOD;
+  public static final net.minecraft.world.item.ToolMaterial STONE;
+  public static final net.minecraft.world.item.ToolMaterial COPPER;
+  public static final net.minecraft.world.item.ToolMaterial IRON;
+  public static final net.minecraft.world.item.ToolMaterial DIAMOND;
+  public static final net.minecraft.world.item.ToolMaterial GOLD;
+  public static final net.minecraft.world.item.ToolMaterial NETHERITE;
+  public net.minecraft.world.item.ToolMaterial(net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block>, int, float, float, int, net.minecraft.tags.TagKey<net.minecraft.world.item.Item>);
+  public net.minecraft.world.item.Item$Properties applyToolProperties(net.minecraft.world.item.Item$Properties, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block>, float, float, float);
+  public net.minecraft.world.item.Item$Properties applySwordProperties(net.minecraft.world.item.Item$Properties, float, float);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> incorrectBlocksForDrops();
+  public int durability();
+  public float speed();
+  public float attackDamageBonus();
+  public int enchantmentValue();
+  public net.minecraft.tags.TagKey<net.minecraft.world.item.Item> repairItems();
+}
