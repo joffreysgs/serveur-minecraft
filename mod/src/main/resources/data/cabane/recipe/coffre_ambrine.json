@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","key":{"A":"minecraft:iron_ingot","B":"cabane:lingot_ambrine","C":"minecraft:chest"},"pattern":["ABA","BCB","ABA"],"result":{"id":"cabane:coffre_ambrine","count":1}}

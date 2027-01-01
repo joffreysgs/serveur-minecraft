@@ -154,6 +154,8 @@ public final class Materiaux {
 		bloc("foreuse", p -> new Fermes.Machine(p, "foreuse"), BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3, 12).noOcclusion());
 		bloc("attrape_etoiles", p -> new Fermes.Machine(p, "attrape_etoiles"), BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(2, 6).noOcclusion().lightLevel(e -> 8));
 		bloc("pousse_ancienne", p -> new Fermes.Machine(p, "pousse_ancienne"), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD).strength(1, 3).noOcclusion());
+		Coffres.enregistrer(java.util.Arrays.stream(Coffres.Sorte.values()).map(c -> bloc(c.id, p -> new Coffres.Bloc(p, c), BlockBehaviour.Properties.ofFullCopy(Blocks.CHEST).strength(3, 12).noOcclusion())).toArray(Block[]::new));
+		ajouter("rune", new Item.Properties().durability(Coffres.VIDE).rarity(Rarity.RARE));
 		bloc("souche", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD).strength(3, 6).noLootTable().noOcclusion());
 
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceKey.create(Registries.CREATIVE_MODE_TAB, Reseau.id("cabane")), FabricCreativeModeTab.builder()

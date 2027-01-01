@@ -18,7 +18,7 @@ def b(s, x, y, z, w, h, d, m, r=(0, 0, 0), px=1.0, pivot=None, face=None):
 Modele.b = b
 import materiaux
 from materiaux import *
-import persos, armes, outils
+import persos, armes, outils, coffres
 
 def euler(R):
     """R = Rz Ry Rx, comme le jeu."""
@@ -112,6 +112,21 @@ def bloc3d(id, fn, k, icone=None):
 def machine(id, fn, k):
     """Une machine dont la façade regarde le joueur qui la pose."""
     bloc3d(id, fn, k, outils.icone32(fn)); ecrire(f'assets/cabane/blockstates/{id}.json', {'variants': {f'facing={f}': {'model': 'cabane:block/' + id, **({'y': y} if y else {})} for f, y in (('south', 0), ('west', 90), ('north', 180), ('east', 270))}})
+
+def coffre(metal):
+    """Un coffre à runes : le même dessin à quatre angles du couvercle, et chaque rune allumée dans un morceau à part."""
+    fn, n, z, y = coffres.COFFRES[metal]; id = 'coffre_' + metal; pose = dict(k=.86, o=(8, .5, 8)); E = []; vues = set()
+    for i, angle in enumerate((0, 25, 50, 74)):
+        cuboides(faire(fn(angle, (0,) * n)).boites, tex='block/' + id, chemin=f'block/{id}_{i}', ambientocclusion=False, **pose); vues.add(open(os.path.join(DEST, f'assets/cabane/textures/block/{id}.png'), 'rb').read())
+        for r in range(n):
+            m = Modele()
+            with coffres.couvercle(m, angle): coffres.allumee(m, n, r, z, y)
+            cuboides(m.boites, tex='block/rune_allumee', chemin=f'block/{id}_{i}_{r}', ambientocclusion=False, **pose)
+        for f, t in (('south', 0), ('west', 90), ('north', 180), ('east', 270)):
+            for r in (None, *range(n)):
+                E.append({'when': {'facing': f, 'couvercle': str(i), **({} if r is None else {f'rune{r}': 'true'})}, 'apply': {'model': f'cabane:block/{id}_{i}' + ('' if r is None else f'_{r}'), **({'y': t} if t else {})}})
+    assert len(vues) == 1, 'les quatre positions partagent la même texture'
+    ecrire(f'assets/cabane/blockstates/{id}.json', {'multipart': E}); objet(id, outils.icone32(fn()))
 
 def minerai(id, gangue, *roche):
     B = []
@@ -216,6 +231,11 @@ if __name__ == '__main__':
     for i_, fn in outils.PETITS.items(): objet(i_, outils.icone32(fn))
     for i_, g, *roche in (('minerai_ambrine', 'ambrine', 'stone'), ('minerai_ambrine_profond', 'ambrine', 'deepslate', 'deepslate_top'), ('minerai_givrine', 'givrine', 'deepslate', 'deepslate_top'), ('minerai_braisite', 'braisite', 'netherrack'), ('minerai_astrium', 'astrium', 'end_stone')): minerai(i_, outils.GANGUES[g], *roche)
     machine('broyeur', broyeur, .86); machine('forge', forge_r, .8)
+    for g in coffres.COFFRES: coffre(g)
+    for i_, k in (('rune', 1.), ('rune_charge', .55), ('rune_vide', 0.)): icone32(i_, outils.icone32(coffres.rune(k), ay=-18, ax=8))
+    # usure 0 : pleine ; au-delà des trois quarts, le signe est presque éteint
+    ecrire('assets/cabane/items/rune.json', {'model': {'type': 'minecraft:range_dispatch', 'property': 'minecraft:damage', 'fallback': {'type': 'minecraft:model', 'model': 'cabane:item/rune'},
+        'entries': [{'threshold': .0001, 'model': {'type': 'minecraft:model', 'model': 'cabane:item/rune_charge'}}, {'threshold': .75, 'model': {'type': 'minecraft:model', 'model': 'cabane:item/rune_vide'}}]}})
     bloc3d('spawner', cage(BARR, AMB), 1); bloc3d('attrape_etoiles', attrape, .45, 'attrape'); bloc3d('foreuse', lambda m: scale(m, 1, (0, 6, 0), foreuse), .42, 'foreuse'); bloc3d('souche', lambda m: scale(m, 1, (0, 2, 0), souche), .62); bloc3d('pousse_ancienne', lambda m: scale(m, 1, (0, 3, 0), pousse), .6, 'pousse')
     for n in ('seigneur', 'gardien', 'reine', 'bete', 'garde', 'araignee', 'spectre', 'marchande', 'forgeron', 'capitaine', 'mage', 'roi_os'): print(n, *creature(n, getattr(persos, n)))
     for n, fn, *t in (('ambrine', armes.ar_ambre, armes.BOI, armes.RES, armes.AMBL), ('givrine', armes.ar_givre, armes.AZ, armes.ARG, armes.GIL), ('braisite', armes.ar_braise, armes.BR, armes.BRC, armes.LAV), ('astrium', armes.ar_astre, armes.AS, armes.ORR, armes.ASL)): print(n, armure(n, fn, *t))

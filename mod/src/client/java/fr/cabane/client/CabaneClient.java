@@ -55,6 +55,7 @@ public final class CabaneClient implements ClientModInitializer {
 			if (id.getNamespace().equals("cabane") && Language.getInstance().has(aide)) lignes.add(Math.min(1, lignes.size()), Component.translatable(aide).withStyle(st -> st.withColor(0xB9C3DC)));
 		});
 		Hud.enregistrer();
+		EcranCoffre.enregistrer();
 		Creature3D.enregistrer();
 		Armure3D.enregistrer();
 	}

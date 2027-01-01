@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import com.mojang.blaze3d.platform.InputConstants;
+import fr.cabane.Coffres;
 
 /** Joue une vraie partie et photographie chaque écran. Ne tourne que dans les essais. */
 public final class EssaiEnJeu implements FabricClientGameTest {
@@ -71,6 +72,7 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 			verifier(c.computeOnClient(m -> !m.player.isSpectator() && VueXray.blocs.length == 0 && m.player.distanceToSqr(40.5, -57, .5) < 1), "le xray ne ramène pas au départ");
 			essaiNouveau(c, s, moi);
 			essaiMinerais(c, s, moi);
+			essaiCoffres(c, s, moi);
 			essaiSpawn(c, s, moi);
 			essaiCombat(c, s, moi);
 			essaiCryptes(c, s, moi, "facile", "cabane:brut_ambrine", 8);
@@ -348,6 +350,127 @@ public final class EssaiEnJeu implements FabricClientGameTest {
 		var pos = new net.minecraft.core.BlockPos(x, -59, 5);
 		var vise = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.NORTH, pos, false);
 		p.level().getBlockState(pos).useWithoutItem(p.level(), p, vise);
+	}
+
+	private static net.minecraft.world.Container coffre(net.minecraft.server.MinecraftServer m, int x) { return (net.minecraft.world.Container) m.overworld().getBlockEntity(new net.minecraft.core.BlockPos(x, -60, 604)); }
+
+	private static net.minecraft.world.item.ItemStack use(String id, int usure) {
+		var o = new net.minecraft.world.item.ItemStack(it("cabane:" + id));
+		o.setDamageValue(usure);
+		return o;
+	}
+
+	/** Les coffres à runes : vrai clic, recharge, réparation, sauvegarde, entonnoir et casse. */
+	private static void essaiCoffres(ClientGameTestContext c, TestSingleplayerContext s, String moi) {
+		var srv = s.getServer();
+		var sortes = Coffres.Sorte.values();
+		// Les durées annoncées : une pioche d'astrium presque cassée, toutes les runes pleines au départ.
+		int[] minutes = {60, 40, 30, 20};
+		for (var q : sortes) {
+			var l = new java.util.ArrayList<>(java.util.Collections.nCopies(q.total(), net.minecraft.world.item.ItemStack.EMPTY));
+			l.set(3, use("pioche_astrium", 2599));
+			l.set(4, use("stick_god", 5));
+			for (int i = q.cases(); i < q.total(); i++) l.set(i, use("rune", 0));
+			var cible = new net.minecraft.world.inventory.SimpleContainerData(1);
+			cible.set(0, -1);
+			long t = 0, d;
+			while (Coffres.abime(l.get(3)) && (d = Coffres.pas(l, q, cible, Long.MAX_VALUE)) > 0) t += d;
+			verifier(!l.get(3).isDamaged() && Math.abs(t - minutes[q.ordinal()] * 60L) <= 60 && l.get(4).getDamageValue() == 5, q + " répare en " + t + " s");
+		}
+		srv.runCommand("clear " + moi);
+		srv.runCommand("time set noon");
+		srv.runCommand("tp " + moi + " 605.5 -60 599.5 0 14");
+		c.waitTicks(20);
+		for (var q : sortes) srv.runCommand("setblock " + (602 + 2 * q.ordinal()) + " -60 604 cabane:" + q.id + "[facing=north]");
+		srv.runOnServer(m -> { for (var q : sortes) for (int i = 0; i < q.runes; i++) coffre(m, 602 + 2 * q.ordinal()).setItem(q.cases() + i, use("rune", i % 3 == 1 ? Coffres.VIDE : 0)); });
+		c.waitTicks(30);
+		c.takeScreenshot("coffres-monde");
+		for (var q : sortes) {
+			int x = 602 + 2 * q.ordinal();
+			srv.runCommand("tp " + moi + " " + x + ".5 -60 601.5 0 26");
+			srv.runOnServer(m -> {
+				var k = coffre(m, x);
+				k.setItem(0, use("epee_braisite", 365));
+				k.setItem(1, use("casque_givrine", 30));
+				k.setItem(2, use("pioche_astrium", 1180));
+				k.setItem(4, new net.minecraft.world.item.ItemStack(it("cabane:lingot_ambrine"), 64));
+				k.setItem(q.cases() - 1, new net.minecraft.world.item.ItemStack(it("cabane:lingot_astrium"), 5));
+				for (int i = 0; i < q.runes; i++) k.setItem(q.cases() + i, i == 0 || i == 4 ? net.minecraft.world.item.ItemStack.EMPTY : use("rune", 1080 * i));
+			});
+			c.waitTicks(10);
+			c.getInput().pressKey(o -> o.keyUse);
+			c.waitForScreen(EcranCoffre.class);
+			c.waitTicks(10);
+			c.takeScreenshot("coffre-attend-" + q.ordinal());
+			// Une rune posée répare aussitôt l'objet le plus abîmé, et lui seul.
+			srv.runOnServer(m -> coffre(m, x).setItem(q.cases(), use("rune", 0)));
+			c.waitFor(m -> m.gui.screen() instanceof EcranCoffre e && e.soignee >= 0);
+			c.waitTicks(3);
+			c.takeScreenshot("coffre-repare-" + q.ordinal());
+			srv.runOnServer(m -> {
+				var k = coffre(m, x);
+				verifier(k.getItem(2).getDamageValue() == 930 && k.getItem(0).getDamageValue() == 365 && k.getItem(q.cases()).getDamageValue() > 3400, q + " : réparation " + k.getItem(2).getDamageValue() + ", rune " + k.getItem(q.cases()).getDamageValue());
+			});
+			// L'écran fermé côté joueur seulement : le serveur garde le couvercle levé, le temps d'une photo.
+			c.setScreen(() -> null);
+			c.waitTicks(10);
+			c.takeScreenshot("coffre-ouvert-" + q.ordinal());
+			c.runOnClient(m -> m.player.closeContainer());
+			c.waitTicks(20);
+			srv.runOnServer(m -> verifier(m.overworld().getBlockState(new net.minecraft.core.BlockPos(x, -60, 604)).toString().contains("couvercle=0"), q + " reste ouvert"));
+		}
+		// Le coffre d'astrium, dix minutes plus tard : la pioche est neuve, l'épée attend la prochaine rune.
+		c.getInput().pressKey(o -> o.keyUse);
+		c.waitForScreen(EcranCoffre.class);
+		srv.runOnServer(m -> {
+			try {
+				var tout = Class.forName("fr.cabane.Donnees").getDeclaredField("tout");
+				tout.setAccessible(true);
+				var allume = tout.get(null).getClass().getDeclaredField("allume");
+				allume.setAccessible(true);
+				allume.setLong(tout.get(null), allume.getLong(tout.get(null)) + 600);
+			} catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+		});
+		c.waitTicks(30);
+		c.takeScreenshot("coffre-plus-tard");
+		c.getInput().resizeWindow(854, 480);
+		c.waitTicks(5);
+		c.takeScreenshot("petit-coffre");
+		c.getInput().resizeWindow(1280, 720);
+		srv.runOnServer(m -> {
+			var p = m.getPlayerList().getPlayers().get(0);
+			var k = coffre(m, 608);
+			verifier(k.getItem(2).getDamageValue() == 0 && k.getItem(0).getDamageValue() == 365, "dix minutes après : pioche " + k.getItem(2).getDamageValue() + ", épée " + k.getItem(0).getDamageValue());
+			// Maj-clic : la rune va dans la case libre, le reste dans le coffre ; rien d'autre n'entre dans une case à rune.
+			p.getInventory().setItem(9, use("rune", 1800));
+			p.getInventory().setItem(10, use("pelle_astrium", 0));
+			for (int i = 59; i < 61; i++) p.containerMenu.clicked(i, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, p);
+			verifier(k.getItem(58).is(it("cabane:rune")) && k.getItem(3).is(it("cabane:pelle_astrium")) && p.getInventory().getItem(9).isEmpty() && !p.containerMenu.getSlot(54).mayPlace(use("pelle_astrium", 0)), "maj-clic");
+			// Enregistré puis relu : tout y est, charge des runes comprise.
+			var e = m.overworld().getBlockEntity(new net.minecraft.core.BlockPos(608, -60, 604));
+			var relu = (net.minecraft.world.Container) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(e.getBlockPos(), e.getBlockState(), e.saveWithFullMetadata(m.registryAccess()), m.registryAccess());
+			for (int i = 0; i < 59; i++) verifier(net.minecraft.world.item.ItemStack.matches(k.getItem(i), relu.getItem(i)), "case " + i + " perdue à l'enregistrement");
+		});
+		c.runOnClient(m -> m.player.closeContainer());
+		// Un entonnoir remplit les cases ordinaires, jamais celles des runes.
+		srv.runOnServer(m -> { for (int i = 27; i < 31; i++) coffre(m, 602).setItem(i, net.minecraft.world.item.ItemStack.EMPTY); });
+		srv.runCommand("setblock 602 -59 604 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:'cabane:rune',count:1}]}");
+		c.waitTicks(40);
+		srv.runOnServer(m -> verifier(coffre(m, 602).getItem(3).is(it("cabane:rune")) && coffre(m, 602).getItem(27).isEmpty(), "entonnoir"));
+		// Cassé, il rend le coffre et tout ce qu'il contient.
+		srv.runCommand("setblock 608 -60 604 minecraft:air destroy");
+		c.waitTicks(5);
+		srv.runOnServer(m -> {
+			var tombe = new java.util.HashMap<String, Integer>();
+			for (var o : m.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, m.getPlayerList().getPlayers().get(0).getBoundingBox().inflate(12))) tombe.merge(o.getItem().getItem().toString(), o.getItem().getCount(), Integer::sum);
+			verifier(tombe.equals(java.util.Map.of("cabane:coffre_astrium", 1, "cabane:rune", 5, "cabane:pioche_astrium", 1, "cabane:pelle_astrium", 1, "cabane:epee_braisite", 1, "cabane:casque_givrine", 1, "cabane:lingot_ambrine", 64, "cabane:lingot_astrium", 5)), "coffre cassé : " + tombe);
+		});
+		srv.runCommand("kill @e[type=item]");
+		srv.runCommand("fill 600 -60 604 610 -59 604 minecraft:air");
+		srv.runCommand("kill @e[type=item]");
+		srv.runCommand("clear " + moi);
+		srv.runCommand("tp " + moi + " 0.5 -60 0.5");
+		c.waitTicks(20);
 	}
 
 	/** Donne la même expérience à tous les métiers. */

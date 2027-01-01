@@ -64,6 +64,8 @@ public final class Donnees {
 		Map<String, Lieu> lieux = new TreeMap<>();
 		/** Centre de l'île du spawn, nul tant qu'elle n'est pas construite. */
 		Lieu ile;
+		/** Secondes où le serveur a été allumé, jusqu'au dernier enregistrement. */
+		long allume;
 		/** Faux si cette île est la petite, d'avant Hautebrume. */
 		boolean archipel;
 	}
@@ -71,10 +73,15 @@ public final class Donnees {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static Path fichier;
 	static Tout tout = new Tout();
+	private static long depuis = System.nanoTime();
+
+	/** Secondes où le serveur a été allumé, depuis toujours. Le temps du jeu ne convient pas : il s'arrête quand personne n'est connecté. */
+	static long horloge() { return tout.allume + (System.nanoTime() - depuis) / 1_000_000_000; }
 
 	static void charger(Path monde) {
 		fichier = monde.resolve("cabane.json");
 		tout = new Tout();
+		depuis = System.nanoTime();
 		if (!Files.exists(fichier)) return;
 		try {
 			Tout lu = GSON.fromJson(Files.readString(fichier), Tout.class);
@@ -88,6 +95,9 @@ public final class Donnees {
 
 	static void sauver() {
 		if (fichier == null) return;
+		long neuves = horloge() - tout.allume;
+		tout.allume += neuves;
+		depuis += neuves * 1_000_000_000;
 		Path tmp = fichier.resolveSibling("cabane.json.tmp");
 		try {
 			Files.writeString(tmp, GSON.toJson(tout));
